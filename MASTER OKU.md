@@ -10,14 +10,15 @@ Referans sitesi `https://hayatimiz-oyun-youtube-arsivi.vercel.app/ana-sayfa` ile
 - `/koleksiyonlar` → **Oynatma Listeleri**
 - `/yonetim/mevcut-oyunlar` panel butonu → **Videolar**
 
-## Güncel Sürüm — v0.7.3 (29.11.2026)
+## Güncel Sürüm — v0.7.4 (29.11.2026)
 
-- `v0.7.3`: Kullanıcı seri ve liste kapaklarının YouTube görselini kırpıp/boşlukla gösterdiğini bildirdi. Canlıda seri banner'ı 429×102 kutuda 1280×720 görseli `cover` ile yaklaşık %58 kırpıyor, liste kapakları 429×150 kutuda 81 px yan boşluk bırakıyordu. `globals.css` içinde `.premiumSeriesBanner` ve `.playlistKapak` artık **320×180 / 16:9 / contain**, küçük seri kapak **112px / 16:9**; mobilde banner en fazla 280px. Gerçek YouTube kapakları, `/api/kapak` doğrulaması, `▶️ Sitede İzle` akışı ve `/seriler` / `/koleksiyonlar` rotaları aynen korundu; sahte/demo kapak yok. GitHub `592d438`, Vercel production `dpl_63H7GXTwp4mNFNZAXDZJ9tiQySJj` **Ready**, canlı başlık `Hayatımız Oyun - v0.7.3`.
-- Canlı doğrulama: **34** seri kartı / banner **320×180** / küçük kapak **110×62** / kırık **0**; **240** liste kartı / **240** kapak / kutu **320×180** / yan boşluk **0** / kırık **0**, natural örnek **1280×720**. **659** sezon satırı, **194** başlık, arşiv **9** / seri formu **7** / sezon sıralaması **3**, korunan seçiciler ve Supabase sayaçları korundu.
-- `v0.7.2`: Seri kapakları ölçülüydü; banner `104px` (mobil `92px`), küçük kapak `64px`, liste kapakları `150px` kutuda `contain` ile gösteriliyordu. Yeni `/api/kapak` sunucuda gerçek YouTube adaylarını `HEAD` ile doğruluyor; tarayıcı 404 placeholder isteği yapmıyor. `PlaylistCard` listeleri `/izle?liste=<id>&id=<videoId>` ile sitede açıyor; YouTube bağlantısı ikincil. GitHub `8dc5a01`, Vercel production `dpl_7h4qa51wRHBCuhPXkUMCzLvrbgvD` **Ready**.
-- `v0.7.1`: `SeriesPanel` büyük seri kapaklarında YouTube'un 404 placeholder JPEG davranışını gerçek çözünürlük ölçümüyle yakalıyor; 120×90 görsel yerine sıradaki gerçek kapaya geçiliyor. Özel kapaklar korunuyor, yeni depolama anahtarı/tablo yok.
-- `v0.7.0`: Public seri kartları büyütüldü; her kartta gerçek YouTube kimliğinden türetilen geniş kapak banner'ı var. Yönetim seri merkezinde sezon derinliği eklendi; `?seri=...&sezon=4` ile sezon açılır, tablo/önizleme daralır ama kayıt kümesi korunur. Yeni tablo/DDL/yeni kalıcı `hyo_*` anahtarı yok.
-- Doğrulama: `npm run test:surum` → `v0.7.3`, `npm run build` hatasız (40 statik sayfa, 11 API rotası), 34 seri kartı, 34 banner, 659 sezon satırı, 240 liste, 9/7/3 seçenek, sitede izleme ve konsol hatası **0**.
+- `v0.7.4`: Kullanıcı “şimdi de kapaklar küçük oldu” diye bildirdi. `v0.7.3` kapağı 320px ile sınırlandırmıştı; canlıda liste kartı iç genişliği **429px**, seri kartı iç genişliği **427px** olduğu hâlde kapak 320px kalıyordu. `globals.css` içinde `.playlistKapak` ve `.premiumSeriesBanner` artık **%100 genişlik / 16:9 / contain**, mobilde de %100; küçük seri kapak **160px / 16:9** (canlı **158×89**). Gerçek YouTube kapakları, `/api/kapak`, `▶️ Sitede İzle` ve özel kapak fallback'i aynen korundu. GitHub `8490160`, Vercel production `dpl_GqCJY4wGBMTwgrX8ZQafH1xAC1Pn` **Ready**, canlı başlık `Hayatımız Oyun - v0.7.4`.
+- Canlı doğrulama: **34** seri kartı / banner **427×240** / küçük kapak **158×89** / kırık **0**; **240** liste kartı / **240** kapak / kutu **429×241** / yan boşluk **1px** / kırık **0**, natural örnek **1280×720**. **659** sezon satırı, **194** başlık, arşiv **9** / seri formu **7** / sezon sıralaması **3**, korunan seçiciler ve Supabase sayaçları korundu.
+- `v0.7.3`: Kapaklar 16:9 orana geçti ama 320px ile sınırlıydı; seri banner'ı ve liste kutusu **320×180**, küçük kapak **110×62** ölçüldü. Gerçek YouTube kapakları ve `/api/kapak` korundu, konsol hatası **0**.
+- `v0.7.2`: Seri kapakları ölçülüydü; banner `104px` (mobil `92px`), küçük kapak `64px`, liste kapakları `150px` kutuda `contain` ile gösteriliyordu. `PlaylistCard` listeleri `/izle?liste=<id>&id=<videoId>` ile sitede açıyor; YouTube bağlantısı ikincil.
+- `v0.7.1`: `SeriesPanel` büyük seri kapaklarında YouTube'un 404 placeholder JPEG davranışını gerçek çözünürlük ölçümüyle yakalıyor; özel kapaklar korunuyor.
+- `v0.7.0`: Public seri kartları büyütüldü; yönetim seri merkezinde sezon derinliği eklendi. Yeni tablo/DDL/yeni kalıcı `hyo_*` anahtarı yok.
+- Doğrulama: `npm run test:surum` → `v0.7.4`, `npm run build` hatasız (40 statik sayfa, 11 API rotası), 34 seri kartı, 34 banner, 659 sezon satırı, 240 liste, 9/7/3 seçenek, sitede izleme ve konsol hatası **0**.
 
 ## Güncelleme Öncesi Yedek Kuralı
 
@@ -29,6 +30,7 @@ Referans sitesi `https://hayatimiz-oyun-youtube-arsivi.vercel.app/ana-sayfa` ile
 
 ## Sürüm Geçmişi (özet)
 
+- v0.7.4 — Kapaklar kart genişliğine yayıldı: liste **429×241**, seri banner **427×240**, küçük seri kapak **158×89**. 16:9 `contain`, gerçek YouTube kaynakları ve `/api/kapak` korundu. GitHub `8490160`, onaylı production deploy `dpl_GqCJY4wGBMTwgrX8ZQafH1xAC1Pn` **Ready**, canlı başlık `v0.7.4`, konsol hatası **0**.
 - v0.7.3 — Seri ve liste kapakları 16:9 orana geçti: banner/liste kutusu **320×180**, küçük seri kapak **110×62**, kırpma ve yan boşluk **0**. Gerçek YouTube kaynakları, `/api/kapak` ve sitede oynatma korundu. GitHub `592d438`, onaylı production deploy `dpl_63H7GXTwp4mNFNZAXDZJ9tiQySJj` **Ready**, canlı başlık `v0.7.3`, konsol hatası **0**.
 - v0.7.2 — Seri kapakları ölçülü hâle getirildi (banner 104px, mobil 92px, küçük kapak 64px); liste kapakları 150px kutuda tam gösteriliyor. Yeni `/api/kapak` 404 placeholder isteklerini sunucuda ele alıyor; liste kartları sitede oynatılıyor. GitHub `8dc5a01`, onaylı production deploy `dpl_7h4qa51wRHBCuhPXkUMCzLvrbgvD` **Ready**, canlı başlık `v0.7.2`, konsol hatası **0**.
 - v0.7.1 — YouTube 404 placeholder kapaklarında gerçek çözünürlük ölçümüyle fallback eklendi; özel kapaklar korundu. Yedek, temiz build, gerçek kayıtla doğrulama ve onaylı production deploy tamamlandı.

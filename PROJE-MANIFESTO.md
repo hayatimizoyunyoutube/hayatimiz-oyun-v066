@@ -1,5 +1,12 @@
 # PROJE-MANIFESTO.md
 
+## v0.7.4 — Kapakları kart genişliğinde büyüt
+
+- Kullanıcı `v0.7.3` sonrası “şimdi de kapaklar küçük oldu” diye bildirdi. Canlı ölçümde liste kartının iç genişliği **429px**, seri kartının iç genişliği **427px** iken kapaklar `min(100%, 320px)` kuralıyla 320px'te kalmıştı.
+- `globals.css` yalnızca sunum katmanında değişti: `.playlistKapak` ve `.premiumSeriesBanner` için `width: 100%`, `height: auto`, `aspect-ratio: 16 / 9`, `object-fit: contain`; gereksiz `max-width`/otomatik yatay boşluk kaldırıldı, mobil genişlik de **100%**. Küçük seri kapak **112px → 160px** (canlı **158×89**). Gerçek YouTube görselleri, `/api/kapak` doğrulaması, `PlaylistCard` bağlantıları, `SeriesPanel` aday seçimi ve `izleSayfa()` kuyruğu aynen duruyor; sahte/demo görsel veya yeni `hyo_*` anahtarı yok.
+- Canlı doğrulama: `/koleksiyonlar` **240** kart / **240** kapak, kutu **429×241**, oran **1.78**, yan boşluk **1px**, kırık **0**, natural örnek **1280×720**; `/seriler` **34** kart, banner **427×240**, img **425×238**, küçük kapak **158×89**, kırık **0**, **659** sezon satırı, **194** başlık. Arşiv **9** / seri formu **7** / sezon sıralaması **3**, korunan seçiciler, `Videolar` / `Oynatma Listeleri` etiketleri ve Supabase sayaçları değişmedi; konsol hatası **0**.
+- Öncesinde `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.7.3-1.zip` (**1.152.150 bayt**, **201 giriş**, sürüm `0.7.3`), kod sonrası doküman öncesi `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.7.4.zip` (**1.152.119 bayt**, **201 giriş**, sürüm `0.7.4`, `.env.local` dahil, hariç giriş **0**) alındı. `npm run test:surum` → `v0.7.4`, `npm run build` hatasız (40 statik sayfa, 11 API rotası). GitHub `8490160`, onaylı Vercel production `dpl_GqCJY4wGBMTwgrX8ZQafH1xAC1Pn` **Ready**, canlı başlık `Hayatımız Oyun - v0.7.4`.
+
 ## v0.7.3 — Kapakları 16:9 oranda kırpma/boşluksuz göster
 
 - Kullanıcı seri ve oynatma listesi kapaklarının “berbat”, YouTube'dan çekilen görsel yüzünden tam belli olmadığını bildirdi. Canlı ölçüm iki somut hatayı gösterdi: `.premiumSeriesBanner` **429×102** kutuya 1280×720 görseli `object-fit: cover` ile sığdırıp dikey yaklaşık **%58** kırpıyordu; `.playlistKapak` **429×150** kutuda `contain` ile gösterilip **81 px** yan boşluk bırakıyordu.

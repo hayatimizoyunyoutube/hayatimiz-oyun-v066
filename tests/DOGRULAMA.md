@@ -2,6 +2,16 @@
 
 ## Kontrol Edilenler
 
+### Kapakları kart genişliğinde büyüt — v0.7.4 (29.11.2026)
+
+- Kullanıcı şikâyeti: “şimdi de kapaklar küçük oldu.” Doğrulama yine doğrudan canlı origin'de yapıldı; yerel sunucu kullanılmadı.
+- Değişiklik öncesi canlı ölçüm: `/koleksiyonlar` kart genişliği **461px**, padding **15px**, iç genişlik **429px**, kapak kutusu **320×180**; `/seriler` kart genişliği **461px**, padding **16px**, iç genişlik **427px**, banner **320×180**, küçük kapak **112×63**. Yani 16:9 oran doğruydu ama kapak kartı doldurmuyordu.
+- Yedekler: kod değişikliği öncesi `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.7.3-1.zip` (**1.152.150 bayt**, **201 giriş**, sürüm `0.7.3`); kod sonrası doküman öncesi `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.7.4.zip` (**1.152.119 bayt**, **201 giriş**, sürüm `0.7.4`). İkisinde de `.env.local` dahil, `node_modules` / `.next` / `yedek` / `.git` hariç giriş **0**, çekirdek dosyalar tam.
+- `npm run test:surum` → `v0.7.4`; `npm run build` hatasız (Next.js 16.4.6, **40** statik sayfa, **11** API rotası). Değişen kaynak dosyalar `app/globals.css` ve `package.json`.
+- Canlı doğrulama (doğrudan `https://hayatimiz-oyun-five.vercel.app`, gerçek Supabase verisi geçici olarak localStorage'a yüklendi, sonra anahtarlar silindi): başlık `Hayatımız Oyun - v0.7.4`. `/koleksiyonlar`: **240** kart, **240** kapak, kutu **429×241**, oran **1.7801**, `object-fit: contain`, yan boşluk **1px**, kırık **0**, natural **1280×720**. `/seriler`: **34** kart, banner kutusu **427×240**, img **425×238**, oran **1.7857**, `object-fit: contain`, küçük kapak **158×89**, oran **1.7753**, `object-fit: contain`, kırık **0**, **659** sezon satırı, **194** başlık, form **7**, sezon sıralaması **3**.
+- Korunan sözleşmeler: `/oyun-arsivi` `select[name=sort]` **9**, `/seriler` formu **7**, `select[name=sezon-siralama]` **3**, `.videoCard h3`, `.videoCard .metaLine span:last-child`, `.premiumSeriesCard h3`, `.seasonTitle b`, `.seasonRows .premiumLine`, `Videolar` / `Oynatma Listeleri`. Gerçek kapak kaynakları, `/api/kapak`, sitede izleme akışı ve Supabase sayaçları değişmedi. Yeni kalıcı `hyo_*` anahtarı, tablo/DDL veya Supabase yazımı yok; konsol hatası **0**.
+- GitHub `8490160`, Vercel production `dpl_GqCJY4wGBMTwgrX8ZQafH1xAC1Pn` **Ready**, alias `https://hayatimiz-oyun-five.vercel.app`.
+
 ### Kapakları 16:9 oranda kırpma/boşluksuz göster — v0.7.3 (29.11.2026)
 
 - Kullanıcı şikâyeti: “Seriler oynatma listeleri kapaklar berbat tam belli olmuyor youtubedan çektiği için.” Eklenen ekran görüntüleri bu ortamda okunamadı; doğrulama doğrudan canlı origin'in DOM ve hesaplanmış stilleriyle yapıldı (yerel sunucu kullanılmadı).
