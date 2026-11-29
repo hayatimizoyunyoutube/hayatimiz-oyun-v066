@@ -1,5 +1,12 @@
 # PROJE-MANIFESTO.md
 
+## v0.7.6 — Üst kategori menüsünü viewport'a sabitle
+
+- Kullanıcı şikâyetini netleştirdi: mavi çerçeveli öğe `⌘ K` değil, **üst kategori menüsü** (`Ana Sayfa`, `Oyun Arşivi`, `Seriler`, vb.) ve istenen davranış üst barın yapışmasıydı. `v0.7.5` üst barı `sticky; top: 14px` bırakmıştı; yarı saydam cam yüzey ve üstteki boşluk, aşağı kaydırırken içeriğin arkadan geçmesine ve barın sanki sonradan gelmesine yol açıyordu.
+- `app/globals.css` içinde `.topbar` artık `position: fixed; top: 14px; left/right: 26px` (dar ekranlarda 14px). `:root` üzerinde `--ust-bar-yuksekligi: 150px`, `≤860px` kırılımında **116px**; `.appBody { padding-top: calc(var(--ust-bar-yuksekligi) + 20px) }` içeriği barın altına alıyor. `.seriesSortPanel` sticky üst değeri de aynı değişkene bağlandı. Kapak oranları, `/api/kapak`, `PlaylistCard` / `SeriesPanel` veri akışı, `izleSayfa()` kuyruğu, korunan seçiciler ve Supabase sayaçları aynen duruyor; sahte/demo içerik veya yeni `hyo_*` anahtarı yok.
+- Canlı doğrulama: **1000×700** viewport ve gerçek **34** seri kartıyla `scrollY=0`, `1200`, `6000` ve en alt **17536** için bar aynı yerde: **x=14, y=14, 963×134**, `position: fixed`, `.appBody` üst boşluğu **170px**, konsol hatası **0**. **659** sezon satırı, **194** başlık, arşiv **9** / seri formu **7** / sezon sıralaması **3** korundu.
+- Öncesinde `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.7.5-1.zip` (**1.156.702 bayt**, **201 giriş**, sürüm `0.7.5`), kod sonrası doküman öncesi `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.7.6.zip` (**1.156.822 bayt**, **201 giriş**, sürüm `0.7.6`, `.env.local` dahil, hariç giriş **0**) alındı. `npm run test:surum` → `v0.7.6`, `npm run build` hatasız (40 statik sayfa, 11 API rotası). GitHub `44ead83`, onaylı Vercel production `dpl_9GGJpsomw7qvDYGk7fL8vBYdgm78` **Ready**, canlı başlık `Hayatımız Oyun - v0.7.6`.
+
 ## v0.7.5 — Global arama butonunu viewport'a sabitle
 
 - Kullanıcı “şu üst buton aşağı kaydırınca geliyor sabit kalsın” diye bildirdi. Canlı DOM incelemesinde `⌘ K` butonunun CSS'te `position: fixed` olduğu, ancak `.appShell` üzerindeki `giriş` animasyonunun `transform: translateY(6px) → transform: none` bitiş değeriyle kimlik matrisi bıraktığı görüldü. Bu yüzden `fixed` buton viewport yerine yaklaşık **18.200px**'lik `.appShell` kabına sabitleniyor ve sayfa aşağı kaydırıldığında görünüyordu.

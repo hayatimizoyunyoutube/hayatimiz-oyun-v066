@@ -2,6 +2,16 @@
 
 ## Kontrol Edilenler
 
+### Üst kategori menüsünü viewport'a sabitle — v0.7.6 (29.11.2026)
+
+- Kullanıcı şikâyetini netleştirdi: sorun `⌘ K` değil, **üst kategori menüsü** ve istenen davranış üst barın yapışmasıydı. Doğrulama doğrudan canlı origin'de yapıldı; yerel sunucu kullanılmadı.
+- Değişiklik öncesi canlı inceleme: `.topbar` `position: sticky; top: 14px`, `margin: 14px 26px 0`, yarı saydam cam görünümündeydi. DOM'da teknik olarak aynı yerde ölçülse de üstteki 14px boşluk ve arkadan geçen içerik, kaydırma sırasında barın sonradan gelmesine yol açıyordu. `.appBody` üst boşluğu yoktu.
+- Yedekler: kod değişikliği öncesi `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.7.5-1.zip` (**1.156.702 bayt**, **201 giriş**, sürüm `0.7.5`); kod sonrası doküman öncesi `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.7.6.zip` (**1.156.822 bayt**, **201 giriş**, sürüm `0.7.6`). İkisinde de `.env.local` dahil, `node_modules` / `.next` / `yedek` / `.git` hariç giriş **0**, çekirdek dosyalar tam.
+- Değişiklik: `app/globals.css` içinde `.topbar` `position: fixed; top: 14px; left/right: 26px` yapıldı (dar ekranlarda 14px), `margin` kaldırıldı. `:root { --ust-bar-yuksekligi: 150px }`, `≤860px` kırılımında **116px**; `.appBody { padding-top: calc(var(--ust-bar-yuksekligi) + 20px) }` içeriği barın altına aldı. `.seriesSortPanel` sticky üst değeri de değişkene bağlandı. `npm run test:surum` → `v0.7.6`; `npm run build` hatasız (Next.js 16.4.6, **40** statik sayfa, **11** API rotası).
+- Canlı doğrulama (doğrudan `https://hayatimiz-oyun-five.vercel.app`, **1000×700** viewport, gerçek **34** seri kartı): başlık `Hayatımız Oyun - v0.7.6`. `scrollY=0`, `1200`, `6000` ve en alt **17536** için üst bar aynı yerde: **x=14, y=14, 963×134**, `position: fixed`, `.appBody` üst boşluğu **170px**. Konsol hatası **0**.
+- Korunan sözleşmeler: `/oyun-arsivi` `select[name=sort]` **9**, `/seriler` formu **7**, `select[name=sezon-siralama]` **3**, `.videoCard h3`, `.videoCard .metaLine span:last-child`, `.premiumSeriesCard h3`, `.seasonTitle b`, `.seasonRows .premiumLine`, `Videolar` / `Oynatma Listeleri`. Kategori menüsü, kapak ölçüleri, `/api/kapak`, sitede izleme akışı ve Supabase sayaçları değişmedi. Yeni kalıcı `hyo_*` anahtarı, tablo/DDL veya Supabase yazımı yok.
+- GitHub `44ead83`, Vercel production `dpl_9GGJpsomw7qvDYGk7fL8vBYdgm78` **Ready**, alias `https://hayatimiz-oyun-five.vercel.app`.
+
 ### Global arama butonunu viewport'a sabitle — v0.7.5 (29.11.2026)
 
 - Kullanıcı şikâyeti: “şu üst buton aşağı kaydırınca geliyor sabit kalsın.” Doğrulama doğrudan canlı origin'de yapıldı; yerel sunucu kullanılmadı. Ekran görüntüsü bu ortamda okunamadı; canlı DOM ve computed stiller kullanıldı.
