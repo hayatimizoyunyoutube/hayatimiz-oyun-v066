@@ -1,6 +1,12 @@
 # PROJE-MANIFESTO.md
 
-## v0.7.7 — Gerçek izleme ve liste özellikleri
+## v0.7.8 — Mini/PiP geri alındı
+
+- Kullanıcı `3` (PiP/mini oynatıcı) ve `7` (`/izle` mini oynatıcı) özelliklerini beğenmedi; **tamamen kaldırıldı**. `SiteApp.js` içindeki `miniOynatici` / `pipOynatici` state’leri, scroll/resize tabanlı sentinel etkisi, `🪟 Mini (PiP)` butonu, iframe `allow` içindeki `picture-in-picture`, `.playerSentinel` ve `.playerYerTutucu` öğeleri ile `globals.css` içindeki `.watchLayout.miniOynatici` kuralları silindi.
+- Kalan gerçek özellikler korundu: `6` Supabase `izleme_konumu` tarih bazlı birleştirme, `12` gerçek oynatıcı bitişinden özet paneli, `25` doğrulanmış kapak hover önizlemesi, `26` YouTube `contentDetails.duration` kaynaklı toplam süre. `10` intro/outro için gerçek zaman damgası hâlâ yok; butonlar gizli. `?liste=`, `?devam=1`, tiyatro/hız/altyazı, aynı iframe ve router sözleşmeleri değişmedi; yeni tablo/DDL/`hyo_*` anahtarı yok.
+- Canlı doğrulama: `/izle?id=yt-mx173yfd-ay2cx` iframe **1**, `allow` içinde picture-in-picture **yok**, mini buton **0**, sentinel/yer tutucu **0**, `.watchLayout.miniOynatici` **false**, panel `position: static`, `scrollY=1091` sonrası mini **false**, konsol hatası **0**. `/koleksiyonlar` **240** kart / **240** kapak / **239** süre satırı; `/seriler` **34** kart / **659** sezon satırı / **194** başlık; arşiv **1319** video; arşiv **9**, seri formu **7**, sezon sıralaması **3**. Yedekler `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.7.7-1.zip` (**1.168.725 bayt / 202 giriş / 0.7.7**) ve `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.7.8.zip` (**1.168.025 bayt / 202 giriş / 0.7.8**). `npm run test:surum` → `v0.7.8`, `npm run build` hatasız (**40 statik sayfa, 12 API rotası**). GitHub `1598d84`, Vercel production `dpl_AkLNrFYBFVgkweiKawvyT6avC8LC` **Ready**, canlı başlık `Hayatımız Oyun - v0.7.8`.
+
+## v0.7.7 — Gerçek izleme ve liste özellikleri (mini/PiP `v0.7.8`'de kaldırıldı)
 
 - Kullanıcı 7 özellik seçti: **3** (PiP/mini oynatıcı), **6** (cihazlar arası izleme ilerlemesi), **7** (`/izle` mini oynatıcı), **10** (intro/outro atla), **12** (izleme sonu özeti), **25** (kapak hover önizlemesi), **26** (toplam süre). Bunlardan **3/6/7/12/25/26** gerçek veri ve gerçek oynatıcı olaylarıyla tamamlandı; **10** için gerçek zaman damgası bulunamadı, bu yüzden ilgili butonlar gizli kaldı ve rastgele saniye uydurulmadı.
 - Oynatıcı akışında tek iframe korundu: `🪟 Mini (PiP)` butonu mevcut iframe'i `position: fixed` küçük kutuya taşıyor, scroll ile aynı davranış otomatik tetikleniyor; `?liste=`, `?devam=1`, tiyatro/hız/altyazı ve `router.replace` sözleşmeleri değişmedi. Supabase `izleme_konumu` birleştirmesi `tarih` alanına göre **en yeni kaydı** seçiyor; yeni `hyo_*` anahtarı, tablo veya DDL yok.

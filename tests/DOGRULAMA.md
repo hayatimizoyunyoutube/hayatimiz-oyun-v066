@@ -2,7 +2,16 @@
 
 ## Kontrol Edilenler
 
-### İzleme ve oynatma listesi özellikleri — v0.7.7 (29.11.2026)
+### Mini/PiP kaldırma — v0.7.8 (29.11.2026)
+
+- Doğrulama doğrudan canlı origin `https://hayatimiz-oyun-five.vercel.app` üzerinde yapıldı; yerel sunucu kullanılmadı. Kullanıcı `3` ve `7` numaralı özellikleri beğenmediği için mini/PiP tamamen kaldırıldı; aşağıdaki ölçümler yeni build içindir.
+- Yedekler: kod değişikliği öncesi `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.7.7-1.zip` (**1.168.725 bayt**, **202 giriş**, sürüm `0.7.7`); doküman değişikliği öncesi `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.7.8.zip` (**1.168.025 bayt**, **202 giriş**, sürüm `0.7.8`). İkisinde de `.env.local` dahil, `node_modules` / `.next` / `yedek` / `.git` hariç giriş **0**, çekirdek dosyalar tam.
+- Değişiklik: `components/site/SiteApp.js` ve `app/globals.css`; sürüm `package.json` içinde `0.7.8`. `npm run test:surum` → `v0.7.8`; `npm run build` hatasız (Next.js 16.4.6, **40** statik sayfa, **12** API rotası). Kod kaynağında `miniOynatici`, `pipOynatici`, `playerSentinel`, `playerYerTutucu`, `picture-in-picture`, `Mini (PiP)` aramaları **0** eşleşme.
+- Canlı `/izle?id=yt-mx173yfd-ay2cx`: başlık `Hayatımız Oyun - v0.7.8`, `.playerPanel iframe` **1**, `allow="accelerometer; autoplay; clipboard-write; encrypted-media"` (picture-in-picture **yok**). `Mini (PiP)` / `Büyük Oynatıcıya dön` butonu **0**, `.playerSentinel` **0**, `.playerYerTutucu` **0**, `.watchLayout.miniOynatici` **false**, panel `position: static`. Hız butonu **5**, altyazı seçicisi **1**, jenerik/bitiş atla butonu **0** (gerçek veri yok). `scrollY=1091` sonrasında mini **false**, panel `x=26, y=-437, 699×450`, iframe **1**, konsol hatası **0**.
+- Kalan özellikler ve korunan sözleşmeler: `/koleksiyonlar` **240** kart / **240** kapak / **239** `.listeSure` satırı (ilk örnek **2 sa 34 dk (1/1)**); `/seriler` **34** kart / **34** başlık / **659** sezon satırı / **194** başlık, form **7**, sezon sıralaması **3**; `/oyun-arsivi?sort=newest` `select[name=sort]` **9**, **1319** video kartı / başlık / `metaLine span:last-child`. `Videolar` / `Oynatma Listeleri` etiketleri, korunan seçiciler ve konsol hatası **0** doğrulandı. `6`, `12`, `25`, `26` kodda korundu; `10` için gerçek zaman damgası verisi hâlâ yok.
+- GitHub `1598d84`, Vercel production `dpl_AkLNrFYBFVgkweiKawvyT6avC8LC` **Ready**, alias `https://hayatimiz-oyun-five.vercel.app`. Not: Aşağıdaki `v0.7.7` kaydı tarihseldir; mini/PiP ölçümleri `v0.7.8`'de geçersizdir.
+
+### İzleme ve oynatma listesi özellikleri — v0.7.7 (29.11.2026, mini/PiP daha sonra kaldırıldı)
 
 - Doğrulama doğrudan canlı origin `https://hayatimiz-oyun-five.vercel.app` üzerinde yapıldı; yerel sunucu kullanılmadı. Gerçek Supabase verisi tarayıcı oturumuna geçici olarak yüklendi (`1319` video, `240` liste), iş sonunda anahtarlar temizlendi.
 - Yedekler: kod değişikliği öncesi `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.7.6-1.zip` (**1.159.567 bayt**, **201 giriş**, sürüm `0.7.6`); doküman değişikliği öncesi `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.7.7.zip` (**1.164.088 bayt**, **202 giriş**, sürüm `0.7.7`). İkisinde de `.env.local` dahil, `node_modules` / `.next` / `yedek` / `.git` hariç giriş **0**.
