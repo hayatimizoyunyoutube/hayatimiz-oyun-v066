@@ -1,5 +1,12 @@
 # PROJE-MANIFESTO.md
 
+## v0.7.7 — Gerçek izleme ve liste özellikleri
+
+- Kullanıcı 7 özellik seçti: **3** (PiP/mini oynatıcı), **6** (cihazlar arası izleme ilerlemesi), **7** (`/izle` mini oynatıcı), **10** (intro/outro atla), **12** (izleme sonu özeti), **25** (kapak hover önizlemesi), **26** (toplam süre). Bunlardan **3/6/7/12/25/26** gerçek veri ve gerçek oynatıcı olaylarıyla tamamlandı; **10** için gerçek zaman damgası bulunamadı, bu yüzden ilgili butonlar gizli kaldı ve rastgele saniye uydurulmadı.
+- Oynatıcı akışında tek iframe korundu: `🪟 Mini (PiP)` butonu mevcut iframe'i `position: fixed` küçük kutuya taşıyor, scroll ile aynı davranış otomatik tetikleniyor; `?liste=`, `?devam=1`, tiyatro/hız/altyazı ve `router.replace` sözleşmeleri değişmedi. Supabase `izleme_konumu` birleştirmesi `tarih` alanına göre **en yeni kaydı** seçiyor; yeni `hyo_*` anahtarı, tablo veya DDL yok.
+- Süreler YouTube `contentDetails.duration` alanından sunucuda okunuyor; API anahtarı tarayıcıya gönderilmiyor. Kapak hover önizlemesi `/api/kapak` ile doğrulanmış aynı gerçek thumbnail'ı kullanıyor. Özet paneli yalnızca gerçek `currentTime` ilerlemesi ve oynatıcı `1→0` durum geçişiyle açılıyor.
+- Canlı doğrulama: `/koleksiyonlar` **240** kart / **240** kapak / **239** gerçek süre satırı; `/izle` **1** iframe, mini kutu **420×287**, gerçek `currentTime=9276.021` ve bitiş özeti; `/seriler` **34** kart / **659** sezon satırı / **194** başlık, arşiv **9**, seri formu **7**, sezon sıralaması **3**, konsol hatası **0**. Yedekler `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.7.6-1.zip` (**1.159.567 bayt / 201 giriş / 0.7.6**) ve `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.7.7.zip` (**1.164.088 bayt / 202 giriş / 0.7.7**). `npm run test:surum` → `v0.7.7`, `npm run build` hatasız (**40 statik sayfa, 12 API rotası**). GitHub `4fcd0c4`, Vercel production `dpl_Hv1HdVa4WL7PNucAczaKoth6cq3e` **Ready**, canlı başlık `Hayatımız Oyun - v0.7.7`.
+
 ## v0.7.6 — Üst kategori menüsünü viewport'a sabitle
 
 - Kullanıcı şikâyetini netleştirdi: mavi çerçeveli öğe `⌘ K` değil, **üst kategori menüsü** (`Ana Sayfa`, `Oyun Arşivi`, `Seriler`, vb.) ve istenen davranış üst barın yapışmasıydı. `v0.7.5` üst barı `sticky; top: 14px` bırakmıştı; yarı saydam cam yüzey ve üstteki boşluk, aşağı kaydırırken içeriğin arkadan geçmesine ve barın sanki sonradan gelmesine yol açıyordu.

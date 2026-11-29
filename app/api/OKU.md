@@ -12,6 +12,7 @@ Sunucu tarafı Supabase route'ları. Anahtarlar yalnızca bu katmanda okunur; ta
 - `kapak/route.js` — gerçek YouTube kapak adaylarını sunucuda `HEAD` ile doğrular; tarayıcıya yalnızca var olan görsel URL'si gider, API anahtarı kullanılmaz.
 - `youtube/route.js`, `youtube/kanal/route.js`, `youtube/kanal-listeleri/route.js` — gerçek playlist/kanal/listeleri sunucu anahtarıyla okur.
 - `youtube/yeni/route.js` — kanal bilgisi ve uploads listesinin ilk sayfasını okuyup en yeni 12 yayını döner; Shorts'u atlar, arşive yazmaz.
+- `youtube/sureler/route.js` — `GET /api/youtube/sureler?ids=<11 haneli kimlikler>` sunucu `YOUTUBE_API_KEY` ile `contentDetails.duration` okur; tarayıcıya yalnızca video ID → saniye eşlemesi döner, 50'şer kimliklik gruplarla çalışır.
 
 ## Görevler
 - `runtime = 'nodejs'`, `dynamic = 'force-dynamic'` kullanılır; derleme sırasında anahtar okunmaz.

@@ -10,8 +10,9 @@ Referans sitesi `https://hayatimiz-oyun-youtube-arsivi.vercel.app/ana-sayfa` ile
 - `/koleksiyonlar` → **Oynatma Listeleri**
 - `/yonetim/mevcut-oyunlar` panel butonu → **Videolar**
 
-## Güncel Sürüm — v0.7.6 (29.11.2026)
+## Güncel Sürüm — v0.7.7 (29.11.2026)
 
+- `v0.7.7`: Kullanıcının seçtiği 7 özellikten 6'sı gerçek veriyle tamamlandı. `SiteApp.js` aynı iframe'i koruyan mini/PiP modu, scroll ile otomatik mini oynatıcı, Supabase `izleme_konumu` için en yeni tarih birleştirmesi ve gerçek oynatıcı bitiş olayından özet paneli kazandı. `/api/youtube/sureler/route.js` sunucuda `YOUTUBE_API_KEY` ile gerçek `contentDetails.duration` okuyor; `PlaylistCard` doğrulanmış kapak hover önizlemesi ve gerçek toplam süre gösteriyor. Intro/outro atlama için kişisel not/chapter verisi bulunamadı; butonlar gizli, tahmini saniye üretilmiyor. GitHub `4fcd0c4`, Vercel production `dpl_Hv1HdVa4WL7PNucAczaKoth6cq3e` **Ready**, canlı başlık `Hayatımız Oyun - v0.7.7`.
 - `v0.7.6`: Kullanıcı sorunun `⌘ K` değil, **üst kategori menüsü** olduğunu netleştirdi; istenen davranış üst barın yapışmasıydı. `v0.7.5` üst barı `sticky` bırakmış, yarı saydam yüzey ve üst boşluk kaydırmada "sonradan gelme" hissi vermişti. `app/globals.css` içinde `.topbar` artık `position: fixed; top/left/right`; `--ust-bar-yuksekligi` değişkeni ve `.appBody { padding-top: calc(var(--ust-bar-yuksekligi) + 20px) }` içeriği barın altına aldı. `≤860px` kırılımında değişken **116px**, masaüstünde **150px**; `.seriesSortPanel` sticky üst değeri de değişkene bağlandı. Kapak oranları, `/api/kapak`, `▶️ Sitede İzle` ve özel kapak fallback'i aynen korundu. GitHub `44ead83`, Vercel production `dpl_9GGJpsomw7qvDYGk7fL8vBYdgm78` **Ready**, canlı başlık `Hayatımız Oyun - v0.7.6`.
 - Canlı doğrulama: **1000×700** viewport ve gerçek **34** seri kartıyla `scrollY=0`, `1200`, `6000` ve en alt **17536** için üst bar aynı yerde: **x=14, y=14, 963×134**, `position: fixed`, `.appBody` üst boşluğu **170px**, konsol hatası **0**. **659** sezon satırı, **194** başlık, arşiv **9** / seri formu **7** / sezon sıralaması **3**, korunan seçiciler ve Supabase sayaçları korundu.
 - `v0.7.5`: `⌘ K` butonu `.appShell` giriş animasyonundaki transform katmanı yüzünden sayfa sonuna sabitlenmişti; animasyon opacity-only yapıldı, buton viewport'ta sabit kaldı. GitHub `36ba811`, Vercel production `dpl_CW9hKdk1qAkdFvKUZEDVFcTGoUu8` **Ready**.
@@ -20,7 +21,7 @@ Referans sitesi `https://hayatimiz-oyun-youtube-arsivi.vercel.app/ana-sayfa` ile
 - `v0.7.2`: Seri kapakları ölçülüydü; banner `104px` (mobil `92px`), küçük kapak `64px`, liste kapakları `150px` kutuda `contain` ile gösteriliyordu. `PlaylistCard` listeleri `/izle?liste=<id>&id=<videoId>` ile sitede açıyor; YouTube bağlantısı ikincil.
 - `v0.7.1`: `SeriesPanel` büyük seri kapaklarında YouTube'un 404 placeholder JPEG davranışını gerçek çözünürlük ölçümüyle yakalıyor; özel kapaklar korunuyor.
 - `v0.7.0`: Public seri kartları büyütüldü; yönetim seri merkezinde sezon derinliği eklendi. Yeni tablo/DDL/yeni kalıcı `hyo_*` anahtarı yok.
-- Doğrulama: `npm run test:surum` → `v0.7.6`, `npm run build` hatasız (40 statik sayfa, 11 API rotası), 34 seri kartı, 34 banner, 659 sezon satırı, 240 liste, 9/7/3 seçenek, sabit üst bar, sitede izleme ve konsol hatası **0**.
+- Doğrulama: `npm run test:surum` → `v0.7.7`, `npm run build` hatasız (**40** statik sayfa, **12** API rotası), **34** seri kartı, **34** banner, **659** sezon satırı, **194** başlık, **240** liste, **1319** video, **9/7/3** seçenek, sabit üst bar (`x=14, y=14`, `.appBody` **170px**), **239** gerçek süre satırı, tek iframe ile mini/PiP, gerçek bitiş özeti ve konsol hatası **0**.
 
 ## Güncelleme Öncesi Yedek Kuralı
 
@@ -32,6 +33,7 @@ Referans sitesi `https://hayatimiz-oyun-youtube-arsivi.vercel.app/ana-sayfa` ile
 
 ## Sürüm Geçmişi (özet)
 
+- v0.7.7 — Mini/PiP oynatıcı, konum senkronizasyonu, gerçek bitiş özeti, kapak hover önizlemesi ve YouTube sürelerinden toplam süre eklendi; intro/outro verisi yok. GitHub `4fcd0c4`, onaylı production deploy `dpl_Hv1HdVa4WL7PNucAczaKoth6cq3e` **Ready**, canlı başlık `v0.7.7`.
 - v0.7.6 — Üst kategori menüsü `sticky` yerine `fixed` yapıldı; `--ust-bar-yuksekligi` ve `.appBody` üst boşluğuyla içerik barın altına alındı. Scroll boyunca bar aynı yerde, konsol hatası **0**. GitHub `44ead83`, onaylı production deploy `dpl_9GGJpsomw7qvDYGk7fL8vBYdgm78` **Ready**, canlı başlık `v0.7.6`.
 - v0.7.5 — `⌘ K` butonu `.appShell` animasyonundaki transform yüzünden sayfa sonuna sabitlenmişti; giriş animasyonu opacity-only yapıldı, buton scroll'dan bağımsız viewport'ta sabit. GitHub `36ba811`, onaylı production deploy `dpl_CW9hKdk1qAkdFvKUZEDVFcTGoUu8` **Ready**, canlı başlık `v0.7.5`, konsol hatası **0**.
 - v0.7.4 — Kapaklar kart genişliğine yayıldı: liste **429×241**, seri banner **427×240**, küçük seri kapak **158×89**. 16:9 `contain`, gerçek YouTube kaynakları ve `/api/kapak` korundu. GitHub `8490160`, onaylı production deploy `dpl_GqCJY4wGBMTwgrX8ZQafH1xAC1Pn` **Ready**, canlı başlık `v0.7.4`, konsol hatası **0**.
