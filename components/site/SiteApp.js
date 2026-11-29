@@ -72,6 +72,16 @@ function yerelGun(tarih = new Date()) {
   return `${yıl}-${ay}-${gün}`;
 }
 
+// Gerçek oynatıcı saniyesini not/özet etiketine çevirir; tahmini süre üretmez.
+function saniyeEtiketi(girdi) {
+  const toplam = Math.max(0, Math.floor(Number(girdi) || 0));
+  const saat = Math.floor(toplam / 3600);
+  const dakika = Math.floor((toplam % 3600) / 60);
+  const saniye = toplam % 60;
+  const iki = (değer) => String(değer).padStart(2, '0');
+  return saat ? `${iki(saat)}:${iki(dakika)}:${iki(saniye)}` : `${iki(dakika)}:${iki(saniye)}`;
+}
+
 // Arşiv filtre + sıralama mantığı. Filtre tıklamasında sonucu önceden bilmek için bileşen dışında tutulur.
 function videolarıFiltrele(videolar, params, oynatmaListeleri = []) {
   const arama = (params.get('q') || '').toLocaleLowerCase('tr');
@@ -277,8 +287,15 @@ export default function SiteApp() {
   const [izlemeKonumlari, setIzlemeKonumlari] = useState({});
   const [profilFotograflari, setProfilFotograflari] = useState({});
   const [degisiklikGecmisi, setDegisiklikGecmisi] = useState([]);
+  const [videoSureleri, setVideoSureleri] = useState({});
+  const [miniOynatici, setMiniOynatici] = useState(false);
+  const [pipOynatici, setPipOynatici] = useState(false);
+  const [izlemeOzeti, setIzlemeOzeti] = useState(null);
+  const [oturumSaniye, setOturumSaniye] = useState(0);
   const konumRef = useRef({});
   const sonKonumKaydi = useRef({ videoId: '', saniye: 0 });
+  const oturumRef = useRef({ videoId: '', sonZaman: 0, saniye: 0, sonDurum: -1 });
+  const izlemeKimligiRef = useRef('');
   const devamKomutuRef = useRef('');
   const kisiselHidrasyonRef = useRef(false);
   const kisiselHidrasyonIcin = useRef('');
@@ -332,6 +349,24 @@ export default function SiteApp() {
             const anahtar = (alan === STORAGE.favoriler || alan === STORAGE.izlemeListesi)
               ? `${alan}:${eposta}` : alan;
             const mevcut = oku(anahtar, undefined);
+            // İzleme konumu cihazlar arasında en yeni gerçek kayıtla birleştirilir.
+            // Bulut boşsa yerel korunur; aynı video için daha yeni tarih kazanır.
+            if (alan === STORAGE.izlemeKonumu) {
+              const bulut = değer && typeof değer === 'object' && !Array.isArray(değer) ? değer : {};
+              const yerel = mevcut && typeof mevcut === 'object' && !Array.isArray(mevcut) ? mevcut : {};
+              const birleşik = { ...bulut };
+              Object.entries(yerel).forEach(([videoId, kayıt]) => {
+                const eski = birleşik[videoId];
+                const eskiZaman = Date.parse(eski?.tarih || '') || 0;
+                const yeniZaman = Date.parse(kayıt?.tarih || '') || 0;
+                if (!eski || yeniZaman >= eskiZaman) birleşik[videoId] = kayıt;
+              });
+              if (yazStore(anahtar, birleşik)) {
+                konumRef.current = birleşik;
+                setIzlemeKonumlari(birleşik);
+              }
+              return;
+            }
             const boş = mevcut === undefined || mevcut === null
               || (Array.isArray(mevcut) && mevcut.length === 0)
               || (mevcut && typeof mevcut === 'object' && !Array.isArray(mevcut) && Object.keys(mevcut).length === 0);
@@ -352,10 +387,7 @@ export default function SiteApp() {
             else if (alan === STORAGE.oneriler) setOneriler(Array.isArray(sonraki) ? sonraki : []);
             else if (alan === STORAGE.degisiklikGecmisi) setDegisiklikGecmisi(Array.isArray(sonraki) ? sonraki : []);
             else if (alan === STORAGE.profilFotografi) setProfilFotograflari(sonraki);
-            else if (alan === STORAGE.izlemeKonumu) {
-              konumRef.current = sonraki && typeof sonraki === 'object' ? sonraki : {};
-              setIzlemeKonumlari(konumRef.current);
-            } else if (alan === STORAGE.bildirimTercihi) setBildirimIzni(Boolean(sonraki));
+            else if (alan === STORAGE.bildirimTercihi) setBildirimIzni(Boolean(sonraki));
             else if (alan === STORAGE.oynatmaListeleriGorunumu) {
               setListeGörünümü({
                 gizli: Array.isArray(sonraki?.gizli) ? sonraki.gizli.map(String) : [],
@@ -505,11 +537,19 @@ export default function SiteApp() {
   // sayfa yenilemesi değil, client-side replace ile yapılır.
   useEffect(() => {
     if (!pathname.startsWith('/izle')) return;
-    setAktifIzlemeId(new URLSearchParams(queryKey).get('id') || '');
+    const kimlik = new URLSearchParams(queryKey).get('id') || '';
+    if (izlemeKimligiRef.current !== kimlik) {
+      izlemeKimligiRef.current = kimlik;
+      setIzlemeOzeti(null);
+      setOturumSaniye(0);
+      oturumRef.current = { videoId: '', sonZaman: 0, saniye: 0, sonDurum: -1 };
+    }
+    setAktifIzlemeId(kimlik);
   }, [pathname, queryKey]);
 
   // YouTube gömülü oynatıcı hazır olduğunu bildirir; hız kontrolü gerçek iframe'e
-  // postMessage ile gönderilir. Harici oynatıcı veya yeni sekme açılmaz.
+  // postMessage ile gönderilir. Gerçek currentTime hem konum kaydı hem oturum
+  // özeti için kullanılır; video bitişi yalnızca oynatıcının durumundan gelir.
   useEffect(() => {
     if (!pathname.startsWith('/izle')) return undefined;
     function oynaticiMesaji(olay) {
@@ -521,12 +561,12 @@ export default function SiteApp() {
         return;
       }
       if (veri?.event === 'onReady' || veri?.event === 'infoDelivery') setOynaticiHazir(true);
+      const videoId = new URLSearchParams(window.location.search).get('id') || '';
       if (veri?.event === 'infoDelivery') {
         const zaman = Number(veri?.info?.currentTime);
         if (Number.isFinite(zaman) && zaman >= 0) {
           setOynaticiZaman(zaman);
           // Yalnızca gerçek video kimliği ve 5 saniyelik değişimde yerel konum yazılır.
-          const videoId = new URLSearchParams(window.location.search).get('id') || '';
           const önceki = sonKonumKaydi.current;
           if (videoId && (önceki.videoId !== videoId || Math.abs(zaman - önceki.saniye) >= 5)) {
             sonKonumKaydi.current = { videoId, saniye: Math.floor(zaman) };
@@ -538,6 +578,36 @@ export default function SiteApp() {
               konumRef.current = sonraki;
               setIzlemeKonumlari(sonraki);
             }
+          }
+          // Süre, yalnızca oynatıcı gerçekten ilerlediğinde toplanır; atlamalar sayılmaz.
+          const oturum = oturumRef.current;
+          if (oturum.videoId !== videoId) {
+            oturum.videoId = videoId;
+            oturum.sonZaman = zaman;
+            oturum.saniye = 0;
+          } else {
+            const fark = zaman - oturum.sonZaman;
+            if (fark > 0 && fark < 5) oturum.saniye += fark;
+            oturum.sonZaman = zaman;
+          }
+          setOturumSaniye(Math.floor(oturum.saniye));
+        }
+      }
+      if (veri?.event === 'infoDelivery' || veri?.event === 'onStateChange') {
+        const hamDurum = veri?.event === 'onStateChange' ? veri?.info : veri?.info?.playerState;
+        const durum = Number(hamDurum);
+        if (Number.isFinite(durum) && durum >= -1 && durum <= 3 && videoId) {
+          const oturum = oturumRef.current;
+          const önceDurum = oturum.sonDurum;
+          oturum.sonDurum = durum;
+          // 1 = oynatılıyor, 0 = bitti. Yalnızca gerçek oynatıcı bitişinde özet açılır.
+          if (önceDurum === 1 && durum === 0) {
+            setIzlemeOzeti({
+              videoId,
+              saniye: Math.floor(oturum.sonZaman || konumRef.current[videoId]?.saniye || 0),
+              oturumSaniye: Math.floor(oturum.saniye),
+              tarih: new Date().toISOString(),
+            });
           }
         }
       }
@@ -552,11 +622,41 @@ export default function SiteApp() {
     if (!pathname.startsWith('/izle') || !oynaticiHazir) return;
     const hız = Number(new URLSearchParams(queryKey).get('speed') || 1);
     const iframe = window.document.querySelector('.playerPanel iframe');
+    // Gerçek oynatıcı bitiş olayını almak için IFrame API dinleyicisi kaydedilir.
+    iframe?.contentWindow?.postMessage(
+      JSON.stringify({ event: 'listening', id: 'hyo-oynatici' }),
+      'https://www.youtube.com',
+    );
+    iframe?.contentWindow?.postMessage(
+      JSON.stringify({ event: 'command', func: 'addEventListener', args: ['onStateChange'] }),
+      'https://www.youtube.com',
+    );
     iframe?.contentWindow?.postMessage(
       JSON.stringify({ event: 'command', func: 'setPlaybackRate', args: [hız] }),
       'https://www.youtube.com',
     );
   }, [pathname, queryKey, oynaticiHazir]);
+
+  // /izle sayfasında oynatıcı görüş alanından çıkınca gerçek iframe küçük
+  // oyuncuya dönüşür; iframe yeniden oluşturulmadığı için oynatma sürer.
+  useEffect(() => {
+    if (!pathname.startsWith('/izle')) {
+      setMiniOynatici(false);
+      return undefined;
+    }
+    function konumKontrol() {
+      const nokta = window.document.querySelector('.playerSentinel');
+      if (!nokta) return;
+      setMiniOynatici(nokta.getBoundingClientRect().bottom < 64);
+    }
+    konumKontrol();
+    window.addEventListener('scroll', konumKontrol, { passive: true });
+    window.addEventListener('resize', konumKontrol);
+    return () => {
+      window.removeEventListener('scroll', konumKontrol);
+      window.removeEventListener('resize', konumKontrol);
+    };
+  }, [pathname, queryKey]);
 
   // ?devam=1 ile açılan kart, yalnızca gerçek konum kaydı varsa oynatıcıya seekTo gönderir.
   useEffect(() => {
@@ -692,6 +792,34 @@ export default function SiteApp() {
         if (!iptal && json?.ok && json.kapaklar) setKapakÇözümleri(json.kapaklar);
       } catch {
         // Kapak doğrulama başarısızsa kayıtlı mqdefault kapakları kalır.
+      }
+    })();
+    return () => { iptal = true; };
+  }, [oynatmaListeleri, türListeleri]);
+  // Liste kartlarındaki toplam süre, YouTube'un gerçek contentDetails.duration
+  // değerlerinden gelir. Süre okunamayan videolar toplama katılmaz; tahmin yok.
+  useEffect(() => {
+    const kimlikler = [...new Set([
+      ...oynatmaListeleri.flatMap((liste) => (liste.videoIds || []).slice(0, 50).map(String)),
+      ...türListeleri.flatMap(([, satırlar]) => satırlar.slice(0, 50).map((video) => String(video.youtubeId || ''))),
+    ].filter((kimlik) => /^[\w-]{11}$/.test(kimlik)))];
+    if (!kimlikler.length) return undefined;
+    let iptal = false;
+    void (async () => {
+      const bulunan = {};
+      for (let indis = 0; indis < kimlikler.length; indis += 50) {
+        if (iptal) return;
+        const parça = kimlikler.slice(indis, indis + 50);
+        try {
+          const yanıt = await fetch(`/api/youtube/sureler?ids=${encodeURIComponent(parça.join(','))}`, { cache: 'force-cache' });
+          const json = await yanıt.json();
+          if (json?.ok && json.sureler && typeof json.sureler === 'object') Object.assign(bulunan, json.sureler);
+        } catch {
+          // Süre alınamazsa kartta süre satırı gösterilmez; akış etkilenmez.
+        }
+      }
+      if (!iptal && Object.keys(bulunan).length) {
+        setVideoSureleri((önceki) => ({ ...önceki, ...bulunan }));
       }
     })();
     return () => { iptal = true; };
@@ -1544,6 +1672,7 @@ export default function SiteApp() {
                   videoSayisi={liste.videoSayisi}
                   seri={liste.seri}
                   seriAdı={liste.seriAdı}
+                  sureler={videoSureleri}
                 />
               ))}
             </section>
@@ -1556,7 +1685,7 @@ export default function SiteApp() {
           {türListeleri.length ? (
             <section className="playlistGrid">
               {türListeleri.map(([ad, satırlar, kapak]) => (
-                <PlaylistCard key={ad} ad={ad} videolar={satırlar} kapak={kapakÇözümleri[String(satırlar[0]?.youtubeId || '')] || kapak} param="genre" />
+                <PlaylistCard key={ad} ad={ad} videolar={satırlar} kapak={kapakÇözümleri[String(satırlar[0]?.youtubeId || '')] || kapak} param="genre" sureler={videoSureleri} />
               ))}
             </section>
           ) : (
@@ -2115,6 +2244,15 @@ export default function SiteApp() {
       : (listeKaydı && listeSırası.length
         ? listeSırası.map((kayıt, indis) => ({ no: indis + 1, kayıt, oyun: '' }))
         : Array.from({ length: Number(video.episodes || 0) }, (_, indis) => ({ no: indis + 1, kayıt: null, oyun: '' })));
+    // Jenerik/bitiş atlaması yalnızca bu videonun gerçek zaman damgalı notlarından üretilir.
+    const buVideoNotlari = videoNotlari.filter((not) => not.videoId === video.id);
+    const jenerikNot = buVideoNotlari
+      .filter((not) => /jenerik|intro|açılış|acilis|opening/i.test(String(not.metin || '')))
+      .sort((a, b) => Number(a.saniye || 0) - Number(b.saniye || 0))[0] || null;
+    const bitisNot = buVideoNotlari
+      .filter((not) => /outro|bitiş|bitis|jenerik son|final/i.test(String(not.metin || '')))
+      .sort((a, b) => Number(b.saniye || 0) - Number(a.saniye || 0))[0] || null;
+    const miniAktif = pipOynatici || miniOynatici;
     function izlemeParametresi(değişken, değer) {
       const hedef = new URLSearchParams(queryKey);
       if (değer) hedef.set(değişken, değer);
@@ -2158,7 +2296,10 @@ export default function SiteApp() {
             <Link className="btn" href="/oyun-arsivi">🎬 Videolara Dön</Link>
           </div>
         </Hero>
-        <section className={`watchLayout${tiyatro ? ' tiyatroModu' : ''}`}>
+        <section className={`watchLayout${tiyatro ? ' tiyatroModu' : ''}${miniAktif ? ' miniOynatici' : ''}`}>
+          <div className="playerKutu">
+            <span className="playerSentinel" aria-hidden="true" />
+            <div className="playerYerTutucu" aria-hidden="true" />
           <article className="panel playerPanel">
             {gömme
               ? <iframe key={gömme} title={video.title} src={gömme} allow="accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture" allowFullScreen />
@@ -2186,9 +2327,39 @@ export default function SiteApp() {
                     <option value="en">İngilizce</option>
                   </select>
                 </label>
+                <button
+                  className={`miniBtn${pipOynatici ? ' active' : ''}`}
+                  type="button"
+                  aria-label={pipOynatici ? 'Büyük oynatıcıya dön' : 'Mini oynatıcı (resim içinde resim)'}
+                  aria-pressed={pipOynatici}
+                  onClick={() => setPipOynatici((açık) => !açık)}
+                >
+                  {pipOynatici ? '↩️ Büyük Oynatıcı' : '🪟 Mini (PiP)'}
+                </button>
+                {jenerikNot ? (
+                  <button
+                    className="miniBtn"
+                    type="button"
+                    aria-label={`Jeneriği atla, ${saniyeEtiketi(jenerikNot.saniye)} anına git`}
+                    onClick={() => notaAtla(Number(jenerikNot.saniye || 0))}
+                  >
+                    ⏭️ Jeneriği Atla · {saniyeEtiketi(jenerikNot.saniye)}
+                  </button>
+                ) : null}
+                {bitisNot ? (
+                  <button
+                    className="miniBtn"
+                    type="button"
+                    aria-label={`Bitiş bölümüne atla, ${saniyeEtiketi(bitisNot.saniye)} anına git`}
+                    onClick={() => notaAtla(Number(bitisNot.saniye || 0))}
+                  >
+                    ⏭️ Bitişe Atla · {saniyeEtiketi(bitisNot.saniye)}
+                  </button>
+                ) : null}
               </div>
             ) : null}
           </article>
+          </div>
           <aside className="panel episodeSidebar">
             <h2>▶️ {listeKaydı ? listeKaydı.ad : (seriAdı || 'Bölümler')}</h2>
             {bölümler.map(({ no, kayıt, oyun }, indis) => {
@@ -2235,6 +2406,28 @@ export default function SiteApp() {
           onSil={videoNotuSil}
           onAtla={notaAtla}
         />
+        {izlemeOzeti?.videoId === video.id ? (
+          <section className="panel izlemeOzeti" aria-label="İzleme özeti">
+            <div className="sectionHead compact">
+              <div>
+                <h2>📊 İzleme Özeti</h2>
+                <p>Oynatıcı gerçek olarak bittiğinde bu oturumun verilerinden oluşturuldu; tahmin veya örnek içerik yok.</p>
+              </div>
+              <span className="badge">GERÇEK VERİ</span>
+            </div>
+            <div className="ozetSatirlari">
+              <span><b>🎬 Video</b> {video.title}</span>
+              {kuyrukAdı ? <span><b>🎞️ Seri / Liste</b> {kuyrukAdı}</span> : null}
+              <span><b>⏱️ Bu oturum</b> {saniyeEtiketi(izlemeOzeti.oturumSaniye)}</span>
+              <span><b>📍 Son oynatma konumu</b> {saniyeEtiketi(izlemeOzeti.saniye)}</span>
+              <span><b>🕒 Kayıtlı not</b> {buVideoNotlari.length}</span>
+            </div>
+            <div className="actions">
+              {sonraki ? <button className="btn primary" type="button" onClick={() => aynıOynatıcıdaAç(sonraki.id)}>⏭️ Sonraki: {sonraki.title}</button> : null}
+              <button className="btn" type="button" onClick={() => setIzlemeOzeti(null)}>✖️ Özeti Kapat</button>
+            </div>
+          </section>
+        ) : null}
         <AciklamaTaslagi video={video} notlar={videoNotlari} />
       </>
     );
