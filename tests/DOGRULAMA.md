@@ -2,6 +2,16 @@
 
 ## Kontrol Edilenler
 
+### Global arama butonunu viewport'a sabitle — v0.7.5 (29.11.2026)
+
+- Kullanıcı şikâyeti: “şu üst buton aşağı kaydırınca geliyor sabit kalsın.” Doğrulama doğrudan canlı origin'de yapıldı; yerel sunucu kullanılmadı. Ekran görüntüsü bu ortamda okunamadı; canlı DOM ve computed stiller kullanıldı.
+- Değişiklik öncesi canlı inceleme: `/seriler` sayfa yüksekliği yaklaşık **18.200px**, `.komutAcici` (`⌘ K`) `position: fixed`, `bottom: 18px` olmasına rağmen `scrollY=0` için `y≈18145`, `scrollY=1200` için `y≈16959` ölçüldü. Zincir incelemesinde `.appShell` computed `transform: matrix(1, 0, 0, 1, 0, 0)` göründü; kaynak `@keyframes giriş` `translateY(6px) → transform: none` uyguluyordu. Yani `fixed` konumlandırma sayfa kabına göre hesaplanıyordu.
+- Yedekler: kod değişikliği öncesi `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.7.4-1.zip` (**1.153.692 bayt**, **201 giriş**, sürüm `0.7.4`); kod sonrası doküman öncesi `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.7.5.zip` (**1.153.692 bayt**, **201 giriş**, sürüm `0.7.5`). İkisinde de `.env.local` dahil, `node_modules` / `.next` / `yedek` / `.git` hariç giriş **0**, çekirdek dosyalar tam.
+- Değişiklik: `app/globals.css` içinde `@keyframes giriş` yalnızca `opacity: 0 → 1` olacak şekilde düzenlendi; transform katmanı kaldırıldı. `npm run test:surum` → `v0.7.5`; `npm run build` hatasız (Next.js 16.4.6, **40** statik sayfa, **11** API rotası). Değişen kaynak dosyalar `app/globals.css` ve `package.json`.
+- Canlı doğrulama (doğrudan `https://hayatimiz-oyun-five.vercel.app`, **1000×700** viewport): başlık `Hayatımız Oyun - v0.7.5`. `scrollY=0` için buton **x=922, y=646, 51×37**, `position: fixed`, `bottom: 18px`, `.appShell` transform `none`; `scrollY=1200` için aynı değerler. Gerçek veri yüklü uzun `/seriler` sayfasında **34** seri kartı varken de `x=922, y=646`, transform `none`. Konsol hatası **0**.
+- Korunan sözleşmeler: `/oyun-arsivi` `select[name=sort]` **9**, `/seriler` formu **7**, `select[name=sezon-siralama]` **3**, `.videoCard h3`, `.videoCard .metaLine span:last-child`, `.premiumSeriesCard h3`, `.seasonTitle b`, `.seasonRows .premiumLine`, `Videolar` / `Oynatma Listeleri`. `TopBar` sticky görünümü, kapak ölçüleri, `/api/kapak`, sitede izleme akışı ve Supabase sayaçları değişmedi. Yeni kalıcı `hyo_*` anahtarı, tablo/DDL veya Supabase yazımı yok.
+- GitHub `36ba811`, Vercel production `dpl_CW9hKdk1qAkdFvKUZEDVFcTGoUu8` **Ready**, alias `https://hayatimiz-oyun-five.vercel.app`.
+
 ### Kapakları kart genişliğinde büyüt — v0.7.4 (29.11.2026)
 
 - Kullanıcı şikâyeti: “şimdi de kapaklar küçük oldu.” Doğrulama yine doğrudan canlı origin'de yapıldı; yerel sunucu kullanılmadı.

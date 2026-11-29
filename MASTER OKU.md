@@ -10,15 +10,16 @@ Referans sitesi `https://hayatimiz-oyun-youtube-arsivi.vercel.app/ana-sayfa` ile
 - `/koleksiyonlar` → **Oynatma Listeleri**
 - `/yonetim/mevcut-oyunlar` panel butonu → **Videolar**
 
-## Güncel Sürüm — v0.7.4 (29.11.2026)
+## Güncel Sürüm — v0.7.5 (29.11.2026)
 
-- `v0.7.4`: Kullanıcı “şimdi de kapaklar küçük oldu” diye bildirdi. `v0.7.3` kapağı 320px ile sınırlandırmıştı; canlıda liste kartı iç genişliği **429px**, seri kartı iç genişliği **427px** olduğu hâlde kapak 320px kalıyordu. `globals.css` içinde `.playlistKapak` ve `.premiumSeriesBanner` artık **%100 genişlik / 16:9 / contain**, mobilde de %100; küçük seri kapak **160px / 16:9** (canlı **158×89**). Gerçek YouTube kapakları, `/api/kapak`, `▶️ Sitede İzle` ve özel kapak fallback'i aynen korundu. GitHub `8490160`, Vercel production `dpl_GqCJY4wGBMTwgrX8ZQafH1xAC1Pn` **Ready**, canlı başlık `Hayatımız Oyun - v0.7.4`.
-- Canlı doğrulama: **34** seri kartı / banner **427×240** / küçük kapak **158×89** / kırık **0**; **240** liste kartı / **240** kapak / kutu **429×241** / yan boşluk **1px** / kırık **0**, natural örnek **1280×720**. **659** sezon satırı, **194** başlık, arşiv **9** / seri formu **7** / sezon sıralaması **3**, korunan seçiciler ve Supabase sayaçları korundu.
+- `v0.7.5`: Kullanıcı “şu üst buton aşağı kaydırınca geliyor sabit kalsın” diye bildirdi. Canlı DOM'da `⌘ K` global arama butonu `position: fixed` olmasına rağmen `.appShell` giriş animasyonunun `transform` katmanı yüzünden viewport yerine yaklaşık **18.200px**'lik sayfa kabına sabitlenmişti. `app/globals.css` içinde `@keyframes giriş` artık yalnızca `opacity` değiştiriyor; `.appShell` computed `transform` **`none`** ve buton gerçek viewport'ta sabit. Üst bar `sticky`, kapak oranları, `/api/kapak`, `▶️ Sitede İzle` ve özel kapak fallback'i aynen korundu. GitHub `36ba811`, Vercel production `dpl_CW9hKdk1qAkdFvKUZEDVFcTGoUu8` **Ready**, canlı başlık `Hayatımız Oyun - v0.7.5`.
+- Canlı doğrulama: **1000×700** viewport'ta buton `scrollY=0` ve `scrollY=1200` için aynı yerde: **x=922, y=646, 51×37**, `bottom: 18px`, `position: fixed`, `.appShell` transform `none`; uzun `/seriler` sayfasında **34** kart yüklüyken de aynı sonuç, konsol hatası **0**. **659** sezon satırı, **194** başlık, arşiv **9** / seri formu **7** / sezon sıralaması **3**, korunan seçiciler ve Supabase sayaçları korundu.
+- `v0.7.4`: Kapaklar kart genişliğine yayıldı: liste **429×241**, seri banner **427×240**, küçük kapak **158×89**; 16:9 `contain`, kırpma/boşluk/konsol hatası **0**. GitHub `8490160`, onaylı production deploy `dpl_GqCJY4wGBMTwgrX8ZQafH1xAC1Pn` **Ready**.
 - `v0.7.3`: Kapaklar 16:9 orana geçti ama 320px ile sınırlıydı; seri banner'ı ve liste kutusu **320×180**, küçük kapak **110×62** ölçüldü. Gerçek YouTube kapakları ve `/api/kapak` korundu, konsol hatası **0**.
 - `v0.7.2`: Seri kapakları ölçülüydü; banner `104px` (mobil `92px`), küçük kapak `64px`, liste kapakları `150px` kutuda `contain` ile gösteriliyordu. `PlaylistCard` listeleri `/izle?liste=<id>&id=<videoId>` ile sitede açıyor; YouTube bağlantısı ikincil.
 - `v0.7.1`: `SeriesPanel` büyük seri kapaklarında YouTube'un 404 placeholder JPEG davranışını gerçek çözünürlük ölçümüyle yakalıyor; özel kapaklar korunuyor.
 - `v0.7.0`: Public seri kartları büyütüldü; yönetim seri merkezinde sezon derinliği eklendi. Yeni tablo/DDL/yeni kalıcı `hyo_*` anahtarı yok.
-- Doğrulama: `npm run test:surum` → `v0.7.4`, `npm run build` hatasız (40 statik sayfa, 11 API rotası), 34 seri kartı, 34 banner, 659 sezon satırı, 240 liste, 9/7/3 seçenek, sitede izleme ve konsol hatası **0**.
+- Doğrulama: `npm run test:surum` → `v0.7.5`, `npm run build` hatasız (40 statik sayfa, 11 API rotası), 34 seri kartı, 34 banner, 659 sezon satırı, 240 liste, 9/7/3 seçenek, sabit arama butonu, sitede izleme ve konsol hatası **0**.
 
 ## Güncelleme Öncesi Yedek Kuralı
 
@@ -30,6 +31,7 @@ Referans sitesi `https://hayatimiz-oyun-youtube-arsivi.vercel.app/ana-sayfa` ile
 
 ## Sürüm Geçmişi (özet)
 
+- v0.7.5 — `⌘ K` butonu `.appShell` animasyonundaki transform yüzünden sayfa sonuna sabitlenmişti; giriş animasyonu opacity-only yapıldı, buton scroll'dan bağımsız viewport'ta sabit. GitHub `36ba811`, onaylı production deploy `dpl_CW9hKdk1qAkdFvKUZEDVFcTGoUu8` **Ready**, canlı başlık `v0.7.5`, konsol hatası **0**.
 - v0.7.4 — Kapaklar kart genişliğine yayıldı: liste **429×241**, seri banner **427×240**, küçük seri kapak **158×89**. 16:9 `contain`, gerçek YouTube kaynakları ve `/api/kapak` korundu. GitHub `8490160`, onaylı production deploy `dpl_GqCJY4wGBMTwgrX8ZQafH1xAC1Pn` **Ready**, canlı başlık `v0.7.4`, konsol hatası **0**.
 - v0.7.3 — Seri ve liste kapakları 16:9 orana geçti: banner/liste kutusu **320×180**, küçük seri kapak **110×62**, kırpma ve yan boşluk **0**. Gerçek YouTube kaynakları, `/api/kapak` ve sitede oynatma korundu. GitHub `592d438`, onaylı production deploy `dpl_63H7GXTwp4mNFNZAXDZJ9tiQySJj` **Ready**, canlı başlık `v0.7.3`, konsol hatası **0**.
 - v0.7.2 — Seri kapakları ölçülü hâle getirildi (banner 104px, mobil 92px, küçük kapak 64px); liste kapakları 150px kutuda tam gösteriliyor. Yeni `/api/kapak` 404 placeholder isteklerini sunucuda ele alıyor; liste kartları sitede oynatılıyor. GitHub `8dc5a01`, onaylı production deploy `dpl_7h4qa51wRHBCuhPXkUMCzLvrbgvD` **Ready**, canlı başlık `v0.7.2`, konsol hatası **0**.

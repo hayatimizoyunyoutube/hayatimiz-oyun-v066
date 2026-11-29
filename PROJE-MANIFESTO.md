@@ -1,5 +1,12 @@
 # PROJE-MANIFESTO.md
 
+## v0.7.5 — Global arama butonunu viewport'a sabitle
+
+- Kullanıcı “şu üst buton aşağı kaydırınca geliyor sabit kalsın” diye bildirdi. Canlı DOM incelemesinde `⌘ K` butonunun CSS'te `position: fixed` olduğu, ancak `.appShell` üzerindeki `giriş` animasyonunun `transform: translateY(6px) → transform: none` bitiş değeriyle kimlik matrisi bıraktığı görüldü. Bu yüzden `fixed` buton viewport yerine yaklaşık **18.200px**'lik `.appShell` kabına sabitleniyor ve sayfa aşağı kaydırıldığında görünüyordu.
+- `app/globals.css` içinde `@keyframes giriş` artık yalnızca `opacity` değiştiriyor. `.appShell` computed `transform` değeri **`none`** oldu; `⌘ K` butonu sayfa uzunluğundan bağımsız olarak viewport'ta kalıyor. `TopBar` `sticky` yapısı, kapak oranları, `/api/kapak`, `PlaylistCard` / `SeriesPanel` veri akışı, `izleSayfa()` kuyruğu, korunan seçiciler ve Supabase sayaçları aynen duruyor; sahte/demo içerik veya yeni `hyo_*` anahtarı yok.
+- Canlı doğrulama: **1000×700** viewport'ta `scrollY=0` ve `scrollY=1200` için buton aynı yerde: **x=922, y=646, 51×37**, `bottom: 18px`, `position: fixed`, `.appShell` transform `none`. Uzun `/seriler` sayfasında **34** seri kartı yüklüyken de aynı sonuç; **659** sezon satırı, **194** başlık, arşiv **9** / seri formu **7** / sezon sıralaması **3**, konsol hatası **0**.
+- Öncesinde `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.7.4-1.zip` (**1.153.692 bayt**, **201 giriş**, sürüm `0.7.4`), kod sonrası doküman öncesi `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.7.5.zip` (**1.153.692 bayt**, **201 giriş**, sürüm `0.7.5`, `.env.local` dahil, hariç giriş **0**) alındı. `npm run test:surum` → `v0.7.5`, `npm run build` hatasız (40 statik sayfa, 11 API rotası). GitHub `36ba811`, onaylı Vercel production `dpl_CW9hKdk1qAkdFvKUZEDVFcTGoUu8` **Ready**, canlı başlık `Hayatımız Oyun - v0.7.5`.
+
 ## v0.7.4 — Kapakları kart genişliğinde büyüt
 
 - Kullanıcı `v0.7.3` sonrası “şimdi de kapaklar küçük oldu” diye bildirdi. Canlı ölçümde liste kartının iç genişliği **429px**, seri kartının iç genişliği **427px** iken kapaklar `min(100%, 320px)` kuralıyla 320px'te kalmıştı.
