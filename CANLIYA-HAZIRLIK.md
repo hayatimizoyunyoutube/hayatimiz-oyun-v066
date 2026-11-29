@@ -23,6 +23,8 @@
 - `v0.6.7`: kullanıcı canlıda kendisini “Kullanıcılar” listesinde görmediğini ve Supabase’in “Kurulmadı” yazdığını bildirdi. Kurucu artık oturumdan türetilen kilitli satırla listeleniyor; yeni yerel kullanıcı kaydı yazılmıyor. Supabase kartı yükleme sırasında “Kontrol ediliyor”, sonuçta “Bağlı”, hata varsa “Hata” gösteriyor. Temiz profilde 1 kurucu / 0 saklı kullanıcı, konsol hatası **0** doğrulandı.
 - `v0.6.8`: kullanıcı canlı sonrası yerel içeriklerin kaldığını, rol atamanın olmadığını ve Supabase’e yazılmadığını bildirdi. Eski `hyo_*` anahtarları bir kez temizleniyor, oturum korunuyor. Kullanıcı ekleme / rol / silme işlemleri `roller` + `kullanicilar` tablolarına yazılıyor; kullanıcılar ekranına `☁️ Supabase'e Yaz` düğmesi eklendi. Yerel doğrulamada Supabase **1 kurucu / 10 rol / diğer 8 tablo 0 satır**, konsol hatası **0**. GitHub `1a510af`, Vercel production `dpl_9ujYhtbQ4ovMppoedARfwcPhLe82` **Ready**; canlıda eski anahtarlar temizlendi, kurucu listede, `☁️ Supabase'e Yaz` düğmesi var, HTTP 200, konsol hatası **0**.
 
+- `v0.7.0`: kullanıcı public seri kapaklarının büyük/profesyonel görünmesini ve yönetimde sezon seçilince o sezonun bölümlerinin görünüp düzenlenebilmesini istedi. Büyük banner gerçek YouTube kapak basamaklarından geliyor; yönetimde sezon filtresi, satır bazlı ekleme/düzenleme/silme/çıkarma ve video formunda sezon bağlamı eklendi. GitHub `af46bfd` push edildi; Vercel production `dpl_5NBZEya8NYpSDgPxYzAtvwAT6My5` **Ready**, alias `https://hayatimiz-oyun-five.vercel.app`. Canlı `/`, `/seriler`, `/oyun-arsivi?sort=newest`, `/api/supabase/durum` HTTP **200**, başlık `Hayatımız Oyun - v0.7.0`; canlı **34 seri / 34 banner / 659 sezon satırı / 9+7+3 seçenek**, `/yonetim/seriler?seri=Astroneer&sezon=4` 2 satır ve üç aksiyonla açıldı; Supabase **10 rol / 1319 video / 34 seri / 240 liste / 1 kullanıcı / 7 site ayarı / diğer 4 tablo 0**, konsol hatası **0**. Test anahtarları canlı origin'den temizlendi.
+
 - `v0.6.9`: kullanıcı profil fotoğrafının kaydedilmediğini ve eşlenmeyen başka alanları bildirdi. Profil fotoğrafı ve 13 kişisel alan daha `site_ayarlari` içinde `kisi:<e-posta>:<alan>` anahtarlarıyla Supabase'e eşitleniyor; girişte geri yükleme, silmede satır silme çalışıyor. Tek seferlik yerel temizlik işareti sürümden bağımsızlaştırıldı. Yerel test: yazma → geri yükleme → silme → video eşitlemesi sonrası koruma geçti, konsol hatası **0**. GitHub `2622637`, Vercel production `dpl_CdEBGxyerL5MgiNEvkHp6ES43Kvn` **Ready**; canlıda fotoğraf yazıldı, temiz profilde geri geldi, silindiğinde satır kalktı; son sayılar **10 rol / 1 kullanıcı / 3 site ayarı / diğer 7 tablo 0**, konsol hatası **0**.
 
 ### Alınan yedekler
@@ -46,6 +48,7 @@
 | `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.6.9-1.zip` | Canlı doğrulama notları öncesi durum | **1.131.591 bayt**, **197 giriş**, sürüm `0.6.9` |
 | `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.6.9-2.zip` | `v0.7.0` kapak/sezon değişiklikleri öncesi durum | **1.131.864 bayt**, **197 giriş**, sürüm `0.6.9` |
 | `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.7.0.zip` | `v0.7.0` doküman güncellemesi öncesi durum | **1.134.576 bayt**, **200 giriş**, sürüm `0.7.0` |
+| `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.7.0-1.zip` | `v0.7.0` canlı doğrulama notları öncesi durum | **1.138.775 bayt**, **200 giriş**, sürüm `0.7.0` |
 | `yedek/localstorage-temizlik-2026-11-29-v0.6.5.json` | Yerel depolama anahtar metadata kaydı | Oturum değerleri kaydedilmedi |
 | `yedek/supabase-veri-2026-11-29.json` | Supabase 10 tablonun tamamı | **2.307.995 bayt** |
 
@@ -100,7 +103,7 @@ Kullanıcı ardından “Sadece DROP, geri oluşturma yok” seçti. `public/sql
 
 | Sürüm | Özet |
 | --- | --- |
-| **v0.7.0** | Seri kartlarında büyük gerçek YouTube banner'ı; yönetimde sezon seçimine göre bölüm görüntüleme/ekleme/düzenleme/silme/çıkarma. Video formu sezon bağlamını koruyor, yeni tablo/DDL/`hyo_*` anahtarı yok. |
+| **v0.7.0** | Seri kartlarında büyük gerçek YouTube banner'ı; yönetimde sezon seçimine göre bölüm görüntüleme/ekleme/düzenleme/silme/çıkarma. Video formu sezon bağlamını koruyor, yeni tablo/DDL/`hyo_*` anahtarı yok. GitHub `af46bfd`, Vercel production `dpl_5NBZEya8NYpSDgPxYzAtvwAT6My5` **Ready**. |
 | **v0.6.9** | Profil fotoğrafı ve 13 kişisel alan `site_ayarlari` içinde `kisi:<e-posta>:<alan>` anahtarlarıyla Supabase'e eşitleniyor; girişte geri yükleme ve silmede satır silme var. Temizlik işareti sürümden bağımsız. |
 | **v0.6.8** | Eski `hyo_*` yerel içerikleri açılışta bir kez temizleniyor, oturum korunuyor. Kullanıcı/rol işlemleri Supabase `roller` + `kullanicilar` tablolarına yazılıyor; `☁️ Supabase'e Yaz` düğmesi eklendi. Kurucu oturumdan listeleniyor ve Supabase'e yazılıyor. |
 | **v0.6.7** | Kurucu, yerel kayıt olmasa bile oturumdan türetilen kilitli satırla “Kullanıcılar” listesinde görünüyor. Supabase ekranı yükleme sırasında “Kurulmadı” yerine “Kontrol ediliyor” diyor; sonuçta “Bağlı”, hatada “Hata”. Yeni yedek, temiz build, `v0.6.7` başlıkları. |
@@ -136,9 +139,9 @@ Daha eski sürüm kayıtları `CHANGELOG.md` ve `MASTER OKU.md` içinde duruyor.
 - 3 YouTube takip rotası ve `ADMIN_NAV_GRUPLARI` içindeki `YouTube` grubu
 - Yeni kalıcı `hyo_*` anahtarı eklenmedi; eski `hyo_seri_duzeltme_v3` bilinçli olarak kaldırıldı
 
-## 7. Canlıya alma durumu — v0.6.9 deploy tamamlandı; v0.7.0 bekliyor
+## 7. Canlıya alma durumu — v0.7.0 deploy tamamlandı
 
-1. Bu `v0.6.6` build’i referans alın; yeni özelliklerden önce temel sürüm dondurulsun.
+1. Güncel referans `v0.7.0` build’idir; production alias bu sürümü serving ediyor.
 2. Supabase satır sıfırlaması gerçek yönetici oturumuyla, dışa aktarma doğrulandıktan sonra yapıldı. Kullanıcı DROP ve ardından CREATE SQL'ini çalıştırdı; `/api/supabase/durum` HTTP **200**, 10 tablo / 0 satır doğrulandı. Canlıya alırken bu boş ve tutarlı durumu koru.
 3. Canlı ortamda `YOUTUBE_API_KEY` yalnızca sunucu ortam değişkeni olarak tanımlansın.
 4. Deploy kullanıcı açık onayıyla yapıldı: GitHub `hayatimizoyunyoutube/hayatimiz-oyun-v066` → `main`, Vercel production `https://hayatimiz-oyun-five.vercel.app`. Sonraki deploy'lar yine açık onay sonrası yapılsın.
