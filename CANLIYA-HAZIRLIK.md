@@ -1,7 +1,7 @@
 # CANLIYA-HAZIRLIK.md
 
 > Hazırlanma tarihi: 29.11.2026  
-> Şu anki paket sürümü: **v0.6.7**  
+> Şu anki paket sürümü: **v0.6.8**  
 > Bu dosya canlıya geçiş durum özetidir. Commit, push ve Vercel production deploy tamamlandı. Supabase verisi dışa aktarıldı, satırlar sıfırlandı ve kullanıcı DROP SQL'ini kendi çalıştırdı; ardından `v0.6.6` CREATE SQL'i çalıştırıldı. 10 tablo boş olarak geri kuruldu ve doğrulandı. 3100/3000 yerel depolaması da tamamen temizlendi. GitHub: `https://github.com/hayatimizoyunyoutube/hayatimiz-oyun-v066`; canlı: `https://hayatimiz-oyun-five.vercel.app`.
 
 ## 1. Bu turda yapılanlar
@@ -18,6 +18,7 @@
 - Vercel: bağlı `hayatimiz-oyun` projesine production deploy yapıldı (`dpl_B4DXWrXa2cTX83TAvJSkrh9BCnNQ`), proje GitHub reposuna bağlandı. 6 gerekli env anahtarı production'da mevcut; `YOUTUBE_API_KEY` yalnızca sunucuda.
 - Canlı doğrulama: ana sayfa ve `/api/supabase/durum` HTTP **200**, 10 tablo `ok` / 0 satır; `/giris-yap` → `/yonetim`, kurucu oturumu, konsol hatası **0**.
 - `v0.6.7`: kullanıcı canlıda kendisini “Kullanıcılar” listesinde görmediğini ve Supabase’in “Kurulmadı” yazdığını bildirdi. Kurucu artık oturumdan türetilen kilitli satırla listeleniyor; yeni yerel kullanıcı kaydı yazılmıyor. Supabase kartı yükleme sırasında “Kontrol ediliyor”, sonuçta “Bağlı”, hata varsa “Hata” gösteriyor. Temiz profilde 1 kurucu / 0 saklı kullanıcı, konsol hatası **0** doğrulandı.
+- `v0.6.8`: kullanıcı canlı sonrası yerel içeriklerin kaldığını, rol atamanın olmadığını ve Supabase’e yazılmadığını bildirdi. Eski `hyo_*` anahtarları bir kez temizleniyor, oturum korunuyor. Kullanıcı ekleme / rol / silme işlemleri `roller` + `kullanicilar` tablolarına yazılıyor; kullanıcılar ekranına `☁️ Supabase'e Yaz` düğmesi eklendi. Yerel doğrulamada Supabase **1 kurucu / 10 rol / diğer 8 tablo 0 satır**, konsol hatası **0**.
 
 ### Alınan yedekler
 
@@ -34,6 +35,7 @@
 | `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.6.6-2.zip` | Anahtar dosyasını repodan çıkarma öncesi durum | **1.120.025 bayt**, **196 giriş**, sürüm `0.6.6` |
 | `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.6.6-3.zip` | GitHub/Vercel doküman güncellemesi öncesi durum | **1.120.036 bayt**, **196 giriş**, sürüm `0.6.6` |
 | `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.6.6-4.zip` | `v0.6.7` kurucu listesi / Supabase etiketi öncesi durum | **1.121.193 bayt**, **196 giriş**, sürüm `0.6.6` |
+| `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.6.7.zip` | `v0.6.8` yerel temizlik / Supabase kullanıcı yazımı öncesi durum | **1.122.963 bayt**, **196 giriş**, sürüm `0.6.7` |
 | `yedek/localstorage-temizlik-2026-11-29-v0.6.5.json` | Yerel depolama anahtar metadata kaydı | Oturum değerleri kaydedilmedi |
 | `yedek/supabase-veri-2026-11-29.json` | Supabase 10 tablonun tamamı | **2.307.995 bayt** |
 
@@ -88,6 +90,7 @@ Kullanıcı ardından “Sadece DROP, geri oluşturma yok” seçti. `public/sql
 
 | Sürüm | Özet |
 | --- | --- |
+| **v0.6.8** | Eski `hyo_*` yerel içerikleri açılışta bir kez temizleniyor, oturum korunuyor. Kullanıcı/rol işlemleri Supabase `roller` + `kullanicilar` tablolarına yazılıyor; `☁️ Supabase'e Yaz` düğmesi eklendi. Kurucu oturumdan listeleniyor ve Supabase'e yazılıyor. |
 | **v0.6.7** | Kurucu, yerel kayıt olmasa bile oturumdan türetilen kilitli satırla “Kullanıcılar” listesinde görünüyor. Supabase ekranı yükleme sırasında “Kurulmadı” yerine “Kontrol ediliyor” diyor; sonuçta “Bağlı”, hatada “Hata”. Yeni yedek, temiz build, `v0.6.7` başlıkları. |
 | **v0.6.6** | Kullanıcı DROP sonrası tabloların yeni siteye göre Türkçe kurulmasını istedi. Şema dosyası ve dönüşüm kodu sezon/YouTube alanlarıyla güncellendi; yerel depolama tamamen temizlendi. Yeni yedek, temiz build, `v0.6.6` başlıkları. SQL çalıştırıldı; 10 tablo / 0 satır, 6 politika, 6 tetikleyici, 7 indeks doğrulandı. |
 | **v0.6.5** | Kullanıcı "Sadece DROP, geri oluşturma yok" seçti. DROP-only SQL dosyası hazırlandı; o anda SQL Editor oturumu olmadığı için çalıştırılmadı, tablolar hâlâ duruyordu. Kullanıcı daha sonra kendi SQL Editor'unda çalıştırdı. Yeni yedek alındı, temiz build hatasız, başlıklar `v0.6.5`. |

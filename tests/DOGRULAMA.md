@@ -2,6 +2,15 @@
 
 ## Kontrol Edilenler
 
+### Yerel temizlik, rol atama ve Supabase yazımı — v0.6.8 (29.11.2026)
+
+- Kullanıcı şikâyeti: canlıya alındıktan sonra eski yerel içerikler duruyor, satırda rol seçimi yok, kullanıcı ekleme çalışmıyor, roller Supabase'e yazılmıyor.
+- Değişiklik öncesi yedek: `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.6.7.zip`; **1.122.963 bayt**, **196 giriş**, sürüm `0.6.7`, `.env.local` dahil, hariç giriş **0**.
+- `lib/constants.js`: `hyo_temizlik_surumu_v1` bayrağı eklendi. `SiteApp.js` ilk mount'ta bayrak eskiyse tüm `hyo_*` anahtarlarını siler, `hyo_session_v1` ve bayrağı korur. Test: 3 eski anahtar (`hyo_videos_v1`, `hyo_oynatma_listeleri_v1`, `hyo_users_v1`) eklendi, yenileme sonrası yalnızca oturum + bayrak kaldı, konsol hatası **0**.
+- `app/api/supabase/islem/route.js`: `tur: 'kullanicilar'` desteği; `yereldenTablolara({ kullanicilar })` ile `roller` ve `kullanicilar` tabloları `supabaseEsitle` ile eşitlenir. `SiteApp.js` kullanıcı kaydet/sil sonrası `kullanicilariSupabeseYansit` çağırır; kurucu oturumdan listeye eklenir. `AdminUsersManager` yeni `onSupabaseYaz` prop’u ve `☁️ Supabase'e Yaz` düğmesi.
+- `npm run surum:artir` → `v0.6.7 → v0.6.8`; `npm run test:surum` → `Paket sürümü: v0.6.8`; `npm run build` hatasız, **40 statik sayfa + 9 API rotası**. `next start -p 3202` ile başlık `Hayatımız Oyun - v0.6.8`.
+- Canlı benzeri yerel test: kullanıcı ekleme sonrası Supabase’de `moderator`, rolü `editor` → `denetci` değişince Supabase anında `denetci`, silme sonrası Supabase’de yalnızca **1 kurucu** (`mertdundaroyunda@gmail.com`, rol `kurucu`), **10 rol**, diğer 8 tablo **0 satır**. Kullanıcı listesinde kurucu kilitli, diğer satırda rol seçici var; konsol hatası **0**. Korunan seçiciler ve 9/7/3 seçenek sayıları değişmedi. Canlı doğrulama aşağıdaki turda kaydedilecek.
+
 ### Kurucu listesi ve Supabase yükleme durumu — v0.6.7 (29.11.2026)
 
 - Kullanıcı şikâyeti: canlı `/yonetim/kullanicilar` ekranı kurucuyu göstermiyor, `/yonetim/supabase` ilk açılışta “Kurulmadı” diyor, canlı tarayıcıda eski yerel içerikler duruyor. Üçü ayrı neden: boş `hy_users_v1`, yükleme öncesi varsayılan etiket, tarayıcıya özel localStorage.

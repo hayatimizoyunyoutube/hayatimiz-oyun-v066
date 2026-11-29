@@ -40,7 +40,7 @@ function normalize(postalar) {
   return String(postalar || '').trim().toLowerCase();
 }
 
-export default function AdminUsersManager({ kullanıcılar, oturum, onKaydet, onSil, onYenile, onBildir }) {
+export default function AdminUsersManager({ kullanıcılar, oturum, onKaydet, onSil, onYenile, onSupabaseYaz, onBildir }) {
   const [ad, setAd] = useState('');
   const [eposta, setEposta] = useState('');
   const [rol, setRol] = useState('uye');
@@ -114,6 +114,7 @@ export default function AdminUsersManager({ kullanıcılar, oturum, onKaydet, on
         text="Emoji rolleriyle kullanıcı ekle, düzenle, sil ve banla. Aynı e-posta adresi tekrar kaydedilirse kayıt güncellenir; kurucu hesabı korunur."
       >
         <button className="btn" type="button" onClick={onYenile}>Yerel Veriden Çek</button>
+        <button className="btn primary" type="button" onClick={onSupabaseYaz}>☁️ Supabase'e Yaz</button>
       </SectionHead>
       <p className="adminUsersStatus">Veri durumu: yerel kullanıcı kaydı aktif • {kullanıcılar.length} kullanıcı • {yönetimSayısı} yönetim erişimli • {ALL_ROLES.length} rol tanımlı • {say('banned')} banlı</p>
 

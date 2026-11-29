@@ -9,6 +9,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const VIDEO_TABLOLARI = ['videolar', 'seriler', 'oynatma_listeleri'];
+const KULLANICI_TABLOLARI = ['roller', 'kullanicilar'];
 const DÜZENLEME_ÖNEKİ = 'duzenleme:';
 
 export async function POST(request) {
@@ -55,6 +56,21 @@ export async function POST(request) {
         mesaj: `${tablolar.videolar.length} video, ${tablolar.seriler.length} seri ve ${tablolar.oynatma_listeleri.length} oynatma listesi Supabase'e yansıtıldı.`,
         sonuclar,
         silinenİşaret: kaldırılan.length,
+      });
+    }
+    if (payload.tur === 'kullanicilar') {
+      if (!Array.isArray(payload.kullanicilar)) {
+        return Response.json({ ok: false, mesaj: 'kullanicilar dizisi gönderilmedi.' }, { status: 400 });
+      }
+      const tablolar = yereldenTablolara({ kullanicilar: payload.kullanicilar });
+      const sonuclar = [];
+      for (const tablo of KULLANICI_TABLOLARI) {
+        sonuclar.push(await supabaseEsitle(tablo, tablolar[tablo], TABLO_ANAHTARLARI[tablo]));
+      }
+      return Response.json({
+        ok: true,
+        mesaj: `${tablolar.kullanicilar.length} kullanıcı ve ${tablolar.roller.length} rol Supabase'e yansıtıldı.`,
+        sonuclar,
       });
     }
     if (payload.tur === 'duzenleme') {

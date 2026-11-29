@@ -1,5 +1,12 @@
 # PROJE-MANIFESTO.md
 
+## v0.6.8 — Yerel temizlik, rol atama ve Supabase kullanıcı yazımı
+
+- Kullanıcı “canlıya aldıktan sonra yerel içerikler hâlâ duruyor, rol verme yok, Supabase’e yazılsın” bildirdi. Deploy tarayıcı depolarını silemediği için `SiteApp.js` içinde `hyo_temizlik_surumu_v1` bayraklı tek seferlik temizlik eklendi: eski `hyo_*` anahtarları silinir, `hyo_session_v1` korunur, bayrak sürümü yazar. Testte 3 eski anahtar temizlendi, oturum kaldı, konsol hatası **0**.
+- Kullanıcı ekleme, rol değiştirme, ban ve silme artık `yetkiliMi(oturum)` kontrolünden geçip `/api/supabase/islem` üzerinden `roller` + `kullanicilar` tablolarına yazılıyor. Kurucu oturumdan türetilip listeye ekleniyor; yerel kullanıcı kaydı oluşturulmuyor. `AdminUsersManager` üzerinde açık `☁️ Supabase'e Yaz` düğmesi var.
+- Doğrulama: eklenen kullanıcı `moderator` olarak Supabase’de göründü, `editor → denetci` değişikliği anında yansıdı, silme sonrası Supabase’de yalnızca **1 kurucu**, **10 rol**, diğer 8 tabloda **0 satır** kaldı. `npm run test:surum` → `v0.6.8`, `npm run build` hatasız (40 statik sayfa + 9 API rotası). Korunan seçiciler ve 9/7/3 seçenek sayıları değişmedi.
+- Öncesinde `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.6.7.zip` alındı: **1.122.963 bayt**, **196 giriş**, sürüm `0.6.7`, `.env.local` dahil, hariç giriş **0**.
+
 ## v0.6.7 — Kurucu kullanıcı listesi ve Supabase yükleme durumu
 
 - Kullanıcı canlıda `/yonetim/kullanicilar` ekranında kendisini görmediğini bildirdi. Sebep: yerel depolama temizlenince `hy_users_v1` boşaldı; kurucu girişi oturumdan çalışsa da liste yalnızca kayıtlı kullanıcıları okuyordu.

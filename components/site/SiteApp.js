@@ -309,6 +309,19 @@ export default function SiteApp() {
   }, [oturum?.email]);
 
   useEffect(() => {
+    // Canlıya geçişten sonra eski tarayıcılarda kalan hyo_* içerikleri bir kez temizlenir.
+    // Oturum korunur; böylece kurucu yeniden giriş yapmak zorunda kalmaz.
+    try {
+      const bayrak = window.localStorage.getItem(STORAGE.temizlikBayragi);
+      if (bayrak !== VERSION) {
+        Object.keys(window.localStorage)
+          .filter((anahtar) => anahtar.startsWith('hyo_')
+            && anahtar !== STORAGE.session
+            && anahtar !== STORAGE.temizlikBayragi)
+          .forEach((anahtar) => window.localStorage.removeItem(anahtar));
+        window.localStorage.setItem(STORAGE.temizlikBayragi, VERSION);
+      }
+    } catch { /* depolama kapalıysa yerel veri zaten okunamıyor */ }
     const kayıtlar = oku(STORAGE.videos, []);
     const listeler = oku(STORAGE.oynatmaListeleri, []);
     const kararlar = oku(STORAGE.seriCakismalari, {});
@@ -658,6 +671,33 @@ export default function SiteApp() {
       });
     } catch (hata) {
       bildir(`⚠️ Supabase güncellenemedi: ${hata.message || 'Bilinmeyen hata'}`);
+    }
+  }
+  // Kullanıcı ve rol değişiklikleri roller + kullanicilar tablolarına yazılır.
+  // Kurucu oturumdan türetilir; yerel kullanıcı kaydı oluşturulmaz.
+  function supabaseKullaniciListesi(kayitlar) {
+    const liste = Array.isArray(kayitlar) ? [...kayitlar] : [];
+    const kurucuMu = String(oturum?.email || '').toLocaleLowerCase('tr') === ADMIN_EMAIL.toLocaleLowerCase('tr');
+    const kayitVar = liste.some((k) => String(k?.email || '').toLocaleLowerCase('tr') === ADMIN_EMAIL.toLocaleLowerCase('tr'));
+    if (kurucuMu && !kayitVar) {
+      liste.unshift({
+        email: ADMIN_EMAIL,
+        displayName: oturum?.displayName || 'Hayatımız Oyun Kurucu',
+        role: 'kurucu',
+      });
+    }
+    return liste;
+  }
+  async function kullanicilariSupabeseYansit(kayitlar) {
+    if (!yetkiliMi(oturum)) return;
+    try {
+      const sonuç = await supabaseApi('islem', {
+        method: 'POST',
+        body: { tur: 'kullanicilar', kullanicilar: supabaseKullaniciListesi(kayitlar) },
+      });
+      bildir(`☁️ Supabase: ${sonuç?.mesaj || 'Kullanıcılar güncellendi.'}`);
+    } catch (hata) {
+      bildir(`⚠️ Supabase kullanıcıları güncellenemedi: ${hata.message || 'Bilinmeyen hata'}`);
     }
   }
   function videolarıKaydet(sonraki, olay = '', detay = '', listeler = null) {
@@ -3114,12 +3154,14 @@ export default function SiteApp() {
           : [...kullanicilar, kullanıcı];
         if (!kaydet(STORAGE.users, sonraki, `${olay}.`, olay, `${kullanıcı.email} → ${rolEtiketi(kullanıcı.role, kullanıcı.email)}`)) return false;
         setKullanicilar(sonraki);
+        void kullanicilariSupabeseYansit(sonraki);
         return true;
       }
       function kullanıcıSil(email) {
         const sonraki = kullanicilar.filter((k) => k.email !== email);
         if (!kaydet(STORAGE.users, sonraki, 'Kullanıcı silindi.', 'Kullanıcı silindi', email)) return false;
         setKullanicilar(sonraki);
+        void kullanicilariSupabeseYansit(sonraki);
         return true;
       }
       function yerelKullanıcıÇek() {
@@ -3140,6 +3182,7 @@ export default function SiteApp() {
             onKaydet={kullanıcıKaydet}
             onSil={kullanıcıSil}
             onYenile={yerelKullanıcıÇek}
+            onSupabaseYaz={() => kullanicilariSupabeseYansit(kullanicilar)}
             onBildir={bildir}
           />
         </AdminShell>
