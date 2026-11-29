@@ -28,6 +28,36 @@ export default function SeriesPanel({ ad, videolar, sezonlar = [], durum = 'Diğ
   function kapakHatasi() {
     setKapakIndis((önceki) => Math.min(önceki + 1, kapakAdaylari.length));
   }
+  // YouTube bazı videolarda maxresdefault/sddefault için HTTP 404 döndürür ama
+  // gövdedeki 120x90 placeholder JPEG yüzünden tarayıcı `load` üretir. Olaylara
+  // güvenmek yerine adayları gerçekten yükleyip ölçüyoruz; özel kapak korunur.
+  useEffect(() => {
+    if (!kapakAdaylari.length) {
+      setKapakIndis(0);
+      return undefined;
+    }
+    let iptal = false;
+    (async () => {
+      for (let indis = 0; indis < kapakAdaylari.length; indis += 1) {
+        const aday = kapakAdaylari[indis];
+        const yuklendi = await new Promise((coz) => {
+          const img = new Image();
+          img.onload = () => coz(/^https?:\/\/i\.ytimg\.com\//i.test(aday)
+            ? img.naturalWidth >= 200
+            : img.naturalWidth > 0);
+          img.onerror = () => coz(false);
+          img.src = aday;
+        });
+        if (iptal) return;
+        if (yuklendi) {
+          setKapakIndis(indis);
+          return;
+        }
+      }
+      if (!iptal) setKapakIndis(kapakAdaylari.length);
+    })();
+    return () => { iptal = true; };
+  }, [kapakAdaylari]);
   const sıradaki = videolar.find((video) => Number(video.watched || 0) < Number(video.episodes || 0));
   const sıradakiEtiket = sıradaki
     ? `${sıradaki.title} • ${Number(sıradaki.watched || 0) + 1}. bölüm`
@@ -91,7 +121,13 @@ export default function SeriesPanel({ ad, videolar, sezonlar = [], durum = 'Diğ
       <div className="premiumSeriesShade" />
       <div className="premiumSeriesBanner">
         {kapak
-          ? <img src={kapak} alt={`${ad} seri kapak görseli`} loading="lazy" referrerPolicy="no-referrer" onError={kapakHatasi} />
+          ? <img
+              src={kapak}
+              alt={`${ad} seri kapak görseli`}
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              onError={kapakHatasi}
+            />
           : <span className="premiumBannerFallback">🎬 SERİ KAPAĞI</span>}
         <span className="premiumBannerLabel">🎞️ GERÇEK YOUTUBE KAPAĞI</span>
       </div>
