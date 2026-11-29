@@ -18,7 +18,7 @@
 - Vercel: bağlı `hayatimiz-oyun` projesine production deploy yapıldı (`dpl_B4DXWrXa2cTX83TAvJSkrh9BCnNQ`), proje GitHub reposuna bağlandı. 6 gerekli env anahtarı production'da mevcut; `YOUTUBE_API_KEY` yalnızca sunucuda.
 - Canlı doğrulama: ana sayfa ve `/api/supabase/durum` HTTP **200**, 10 tablo `ok` / 0 satır; `/giris-yap` → `/yonetim`, kurucu oturumu, konsol hatası **0**.
 - `v0.6.7`: kullanıcı canlıda kendisini “Kullanıcılar” listesinde görmediğini ve Supabase’in “Kurulmadı” yazdığını bildirdi. Kurucu artık oturumdan türetilen kilitli satırla listeleniyor; yeni yerel kullanıcı kaydı yazılmıyor. Supabase kartı yükleme sırasında “Kontrol ediliyor”, sonuçta “Bağlı”, hata varsa “Hata” gösteriyor. Temiz profilde 1 kurucu / 0 saklı kullanıcı, konsol hatası **0** doğrulandı.
-- `v0.6.8`: kullanıcı canlı sonrası yerel içeriklerin kaldığını, rol atamanın olmadığını ve Supabase’e yazılmadığını bildirdi. Eski `hyo_*` anahtarları bir kez temizleniyor, oturum korunuyor. Kullanıcı ekleme / rol / silme işlemleri `roller` + `kullanicilar` tablolarına yazılıyor; kullanıcılar ekranına `☁️ Supabase'e Yaz` düğmesi eklendi. Yerel doğrulamada Supabase **1 kurucu / 10 rol / diğer 8 tablo 0 satır**, konsol hatası **0**.
+- `v0.6.8`: kullanıcı canlı sonrası yerel içeriklerin kaldığını, rol atamanın olmadığını ve Supabase’e yazılmadığını bildirdi. Eski `hyo_*` anahtarları bir kez temizleniyor, oturum korunuyor. Kullanıcı ekleme / rol / silme işlemleri `roller` + `kullanicilar` tablolarına yazılıyor; kullanıcılar ekranına `☁️ Supabase'e Yaz` düğmesi eklendi. Yerel doğrulamada Supabase **1 kurucu / 10 rol / diğer 8 tablo 0 satır**, konsol hatası **0**. GitHub `1a510af`, Vercel production `dpl_9ujYhtbQ4ovMppoedARfwcPhLe82` **Ready**; canlıda eski anahtarlar temizlendi, kurucu listede, `☁️ Supabase'e Yaz` düğmesi var, HTTP 200, konsol hatası **0**.
 
 ### Alınan yedekler
 
@@ -36,6 +36,7 @@
 | `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.6.6-3.zip` | GitHub/Vercel doküman güncellemesi öncesi durum | **1.120.036 bayt**, **196 giriş**, sürüm `0.6.6` |
 | `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.6.6-4.zip` | `v0.6.7` kurucu listesi / Supabase etiketi öncesi durum | **1.121.193 bayt**, **196 giriş**, sürüm `0.6.6` |
 | `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.6.7.zip` | `v0.6.8` yerel temizlik / Supabase kullanıcı yazımı öncesi durum | **1.122.963 bayt**, **196 giriş**, sürüm `0.6.7` |
+| `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.6.8-1.zip` | Canlı doğrulama notları öncesi durum | **1.125.185 bayt**, **196 giriş**, sürüm `0.6.8` |
 | `yedek/localstorage-temizlik-2026-11-29-v0.6.5.json` | Yerel depolama anahtar metadata kaydı | Oturum değerleri kaydedilmedi |
 | `yedek/supabase-veri-2026-11-29.json` | Supabase 10 tablonun tamamı | **2.307.995 bayt** |
 
