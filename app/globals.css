@@ -69,7 +69,7 @@ button, input, select, textarea { font: inherit; }
 
 .appShell { min-height: 100vh; animation: giriş 300ms ease both; }
 .appLoading { display: grid; place-items: center; min-height: 60vh; color: var(--muted); font-size: 12px; }
-@keyframes giriş { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes giriş { from { opacity: 0; } to { opacity: 1; } }
 @keyframes yüksel { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
 /* Üst bar — kart görünümü, ortalanmış kategori menüsü, arama yok */
