@@ -2,7 +2,7 @@
 
 > Hazırlanma tarihi: 29.11.2026  
 > Şu anki paket sürümü: **v0.6.6**  
-> Bu dosya canlıya geçiş öncesi durum özetidir. Deploy, commit ve push yapılmadı. Supabase verisi dışa aktarıldı, satırlar sıfırlandı ve kullanıcı DROP SQL'ini kendi çalıştırdı; ardından `v0.6.6` CREATE SQL'i çalıştırıldı. 10 tablo boş olarak geri kuruldu ve doğrulandı. 3100/3000 yerel depolaması da tamamen temizlendi.
+> Bu dosya canlıya geçiş durum özetidir. Commit, push ve Vercel production deploy tamamlandı. Supabase verisi dışa aktarıldı, satırlar sıfırlandı ve kullanıcı DROP SQL'ini kendi çalıştırdı; ardından `v0.6.6` CREATE SQL'i çalıştırıldı. 10 tablo boş olarak geri kuruldu ve doğrulandı. 3100/3000 yerel depolaması da tamamen temizlendi. GitHub: `https://github.com/hayatimizoyunyoutube/hayatimiz-oyun-v066`; canlı: `https://hayatimiz-oyun-five.vercel.app`.
 
 ## 1. Bu turda yapılanlar
 
@@ -14,6 +14,9 @@
 - Kullanıcı “localdeki herşeyi sil” dedi. 3100 ve 3000 origin'lerinde localStorage + sessionStorage tamamen temizlendi; metadata yedeği alındı.
 - `public/sql/hayatimiz-oyun-turkce-tablolar.sql` yeni site modeliyle güncellendi: yalnızca 10 uygulama tablosu boş kuruluyor, sezon/YouTube alanları ve kaynak ayrımı eklendi. `lib/supabase/donusum.js` ve yönetim payload'u aynı alanları iki yönlü eşliyor. SQL çalıştırıldı; 10 tablo / 0 satır doğrulandı.
 - Güncellemeler bu dosyada ve `CHANGELOG.md` / `MASTER OKU.md` / `PROJE-MANIFESTO.md` / `tests/DOGRULAMA.md` içinde toplandı.
+- GitHub: yeni public repo `hayatimizoyunyoutube/hayatimiz-oyun-v066` oluşturuldu, `main` dalına 190 dosyalık tek commit push edildi. `.env.local`, `yedek/`, `_anahtarlar/` ve anahtar dosyası repoya girmedi; HEAD içerik taramasında API key/JWT/token deseni bulunamadı.
+- Vercel: bağlı `hayatimiz-oyun` projesine production deploy yapıldı (`dpl_B4DXWrXa2cTX83TAvJSkrh9BCnNQ`), proje GitHub reposuna bağlandı. 6 gerekli env anahtarı production'da mevcut; `YOUTUBE_API_KEY` yalnızca sunucuda.
+- Canlı doğrulama: ana sayfa ve `/api/supabase/durum` HTTP **200**, 10 tablo `ok` / 0 satır; `/giris-yap` → `/yonetim`, kurucu oturumu, konsol hatası **0**.
 
 ### Alınan yedekler
 
@@ -26,6 +29,9 @@
 | `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.6.4-2.zip` | `v0.6.5` DROP hazırlığı öncesi durum | **1.112.688 bayt**, **195 giriş**, sürüm `0.6.4` |
 | `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.6.5.zip` | `v0.6.6` şema/kod değişikliği öncesi durum | **1.116.352 bayt**, **196 giriş**, sürüm `0.6.5` |
 | `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.6.6.zip` | CREATE doğrulama sonrası doküman güncellemesi öncesi durum | **1.119.442 bayt**, **196 giriş**, sürüm `0.6.6` |
+| `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.6.6-1.zip` | `.gitignore` güvenlik düzeltmesi öncesi durum | **1.120.018 bayt**, **196 giriş**, sürüm `0.6.6` |
+| `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.6.6-2.zip` | Anahtar dosyasını repodan çıkarma öncesi durum | **1.120.025 bayt**, **196 giriş**, sürüm `0.6.6` |
+| `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.6.6-3.zip` | GitHub/Vercel doküman güncellemesi öncesi durum | **1.120.036 bayt**, **196 giriş**, sürüm `0.6.6` |
 | `yedek/localstorage-temizlik-2026-11-29-v0.6.5.json` | Yerel depolama anahtar metadata kaydı | Oturum değerleri kaydedilmedi |
 | `yedek/supabase-veri-2026-11-29.json` | Supabase 10 tablonun tamamı | **2.307.995 bayt** |
 
@@ -104,18 +110,18 @@ Daha eski sürüm kayıtları `CHANGELOG.md` ve `MASTER OKU.md` içinde duruyor.
 - 3 YouTube takip rotası ve `ADMIN_NAV_GRUPLARI` içindeki `YouTube` grubu
 - Yeni kalıcı `hyo_*` anahtarı eklenmedi; eski `hyo_seri_duzeltme_v3` bilinçli olarak kaldırıldı
 
-## 6. Canlıya alma önerisi — henüz deploy yok
+## 6. Canlıya alma durumu — deploy tamamlandı
 
 1. Bu `v0.6.6` build’i referans alın; yeni özelliklerden önce temel sürüm dondurulsun.
 2. Supabase satır sıfırlaması gerçek yönetici oturumuyla, dışa aktarma doğrulandıktan sonra yapıldı. Kullanıcı DROP ve ardından CREATE SQL'ini çalıştırdı; `/api/supabase/durum` HTTP **200**, 10 tablo / 0 satır doğrulandı. Canlıya alırken bu boş ve tutarlı durumu koru.
 3. Canlı ortamda `YOUTUBE_API_KEY` yalnızca sunucu ortam değişkeni olarak tanımlansın.
-4. Deploy yalnızca açık onay sonrası yapılsın. Bu dosya hazırlanırken commit/push/deploy yapılmadı.
+4. Deploy kullanıcı açık onayıyla yapıldı: GitHub `hayatimizoyunyoutube/hayatimiz-oyun-v066` → `main`, Vercel production `https://hayatimiz-oyun-five.vercel.app`. Sonraki deploy'lar yine açık onay sonrası yapılsın.
 5. Yeni özellikler için her değişiklikten önce yeni bir yedek alınsın ve sürüm bir artırılsın.
 
 ## 7. Kesinlikle yapılmayanlar
 
-- Commit, push, deploy
-- Supabase tablolarını benim DROP etmem: SQL kullanıcı tarafından çalıştırıldı; yeni CREATE SQL'i uzakta çalıştırılmadı
+- Onaysız commit, push, deploy (bu turda kullanıcı onayı alındı)
+- Supabase tablolarını benim DROP/CREATE etmem: SQL kullanıcı oturumunda çalıştırıldı; ben yalnızca read-only doğrulama yaptım
 - Dışa aktarma sonrası onaysız silme çağrısı
 - Arşive otomatik YouTube yazımı
 - Yeni kalıcı `hyo_*` anahtarı ekleme
