@@ -1,0 +1,122 @@
+# CANLIYA-HAZIRLIK.md
+
+> Hazırlanma tarihi: 29.11.2026  
+> Şu anki paket sürümü: **v0.6.6**  
+> Bu dosya canlıya geçiş öncesi durum özetidir. Deploy, commit ve push yapılmadı. Supabase verisi dışa aktarıldı, satırlar sıfırlandı ve kullanıcı DROP SQL'ini kendi çalıştırdı; ardından `v0.6.6` CREATE SQL'i çalıştırıldı. 10 tablo boş olarak geri kuruldu ve doğrulandı. 3100/3000 yerel depolaması da tamamen temizlendi.
+
+## 1. Bu turda yapılanlar
+
+- Test/debug izleri tarandı.
+- `hyo_seri_duzeltme_v3` anahtarının her açılışta yeniden oluşmasına yol açan tek seferlik göç kodu kaldırıldı; eski bayrak varsa açılışta temizleniyor.
+- Tarayıcıdaki tüm `hyo_*` localStorage anahtarları 3100 ve 3000 origin’lerinden silindi; kodu düzeltildiği için `hyo_seri_duzeltme_v3` geri gelmiyor.
+- Supabase’in 10 tablosu salt okunur olarak dışa aktarıldı. Ardından gerçek yönetici oturumuyla satırlar sıfırlandı; tablolar ve şema korundu.
+- Kullanıcı “Sadece DROP, geri oluşturma yok” seçti. `public/sql/hayatimiz-oyun-turkce-tablolari-sil.sql` hazırlandı; kullanıcı kendi SQL Editor'unda çalıştırdı. `/api/supabase/durum` HTTP 500 ve `public.roller` bulunamadı hatasıyla tabloların kalktığı doğrulandı.
+- Kullanıcı “localdeki herşeyi sil” dedi. 3100 ve 3000 origin'lerinde localStorage + sessionStorage tamamen temizlendi; metadata yedeği alındı.
+- `public/sql/hayatimiz-oyun-turkce-tablolar.sql` yeni site modeliyle güncellendi: yalnızca 10 uygulama tablosu boş kuruluyor, sezon/YouTube alanları ve kaynak ayrımı eklendi. `lib/supabase/donusum.js` ve yönetim payload'u aynı alanları iki yönlü eşliyor. SQL çalıştırıldı; 10 tablo / 0 satır doğrulandı.
+- Güncellemeler bu dosyada ve `CHANGELOG.md` / `MASTER OKU.md` / `PROJE-MANIFESTO.md` / `tests/DOGRULAMA.md` içinde toplandı.
+
+### Alınan yedekler
+
+| Yedek | İçerik | Doğrulama |
+| --- | --- | --- |
+| `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.6.3.zip` | Özet dosyası öncesi durum | **1.108.390 bayt**, **194 giriş**, sürüm `0.6.3` |
+| `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.6.3-1.zip` | `v0.6.4` kod değişikliği öncesi durum | **1.111.150 bayt**, **195 giriş**, sürüm `0.6.3` |
+| `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.6.4.zip` | `v0.6.4` sonrası durum | **1.112.410 bayt**, **195 giriş**, sürüm `0.6.4` |
+| `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.6.4-1.zip` | Son doküman güncellemesi öncesi durum | **1.112.500 bayt**, **195 giriş**, sürüm `0.6.4` |
+| `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.6.4-2.zip` | `v0.6.5` DROP hazırlığı öncesi durum | **1.112.688 bayt**, **195 giriş**, sürüm `0.6.4` |
+| `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.6.5.zip` | `v0.6.6` şema/kod değişikliği öncesi durum | **1.116.352 bayt**, **196 giriş**, sürüm `0.6.5` |
+| `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.6.6.zip` | CREATE doğrulama sonrası doküman güncellemesi öncesi durum | **1.119.442 bayt**, **196 giriş**, sürüm `0.6.6` |
+| `yedek/localstorage-temizlik-2026-11-29-v0.6.5.json` | Yerel depolama anahtar metadata kaydı | Oturum değerleri kaydedilmedi |
+| `yedek/supabase-veri-2026-11-29.json` | Supabase 10 tablonun tamamı | **2.307.995 bayt** |
+
+ZIP’lerde `.env.local` dahil; `node_modules`, `.next`, `yedek` ve `.git` hariç. Çekirdek dosyalar eksiksiz, hariç tutulması gereken dizin girişi **0**.
+
+## 2. Test / debug izi ve temizlik sonucu
+
+| Kontrol | Sonuç |
+| --- | --- |
+| `components`, `lib`, `app` içinde `console.log`, `debugger`, `TODO`, `FIXME`, `XXX` | **0** |
+| `localStorage` (3100 ve 3000, son doğrulama) | **0 anahtar**; `hyo_*`, eski `hy_*`, tema ve bakım anahtarları dahil her şey temizlendi |
+| `hyo_seri_duzeltme_v3` değeri | **`null`**, yeniden yazılmıyor |
+| `sessionStorage` (3100 ve 3000) | **0 anahtar**, oturum da temizlendi |
+| İstemci kodunda API anahtarı | **yok**; `YOUTUBE_API_KEY` yalnızca 4 sunucu rotasında `process.env` üzerinden okunuyor |
+| `NEXT_PUBLIC_YOUTUBE_*` kullanımı | **0** |
+| Arşive otomatik YouTube yazımı | **yok**; YouTube çekimi salt okunur |
+| 3100 / 3000 başlığı | **`Hayatımız Oyun - v0.6.6`** |
+| Konsol hatası | **0** |
+
+Notlar:
+
+- Kaynakta “örnek veri üretilmez”, “sahte kapak yok” gibi ifadeler güvenlik/güven notudur; gerçek demo verisi değildir.
+- `AdminSupabaseManager.js` içindeki “Next.js sunucusunu yeniden başlatıp buradan test et.” satırı meşru bağlantı testi talimatıdır.
+- `SiteApp.js` içindeki “sayfa yenilenince demo videolar geri gelmez.” satırı boş durum açıklamasıdır; uygulamada demo video üretilmez.
+- Eski `v0.5.8` / `v0.6.1` başlıklı tarayıcı sekmeleri yenilenmemiş eski sekmelerdi; sunucular `v0.6.6` sunuyor.
+- Kullanıcı Supabase sıfırlaması için gerçek yönetici olarak giriş yapmıştı; son temizlikte `hyo_session_v1` hem `localStorage` hem `sessionStorage` içinden de silindi. Bu anahtar test/demo verisi değildi; istenirse yeniden giriş yapılarak oluşur.
+
+## 3. Supabase dışa aktarımı
+
+`/api/supabase/veri` salt okunur uç noktasıyla alınan anlık görüntü: `yedek/supabase-veri-2026-11-29.json`.
+
+| Tablo | Satır |
+| --- | ---: |
+| `roller` | 0 |
+| `videolar` | 1319 |
+| `seriler` | 35 |
+| `oynatma_listeleri` | 36 |
+| `yayin_takvimi` | 0 |
+| `kullanicilar` | 0 |
+| `guncelleme_notlari` | 0 |
+| `bakim_ayarlari` | 0 |
+| `aktiviteler` | 0 |
+| `site_ayarlari` | 5 |
+
+Dışa aktarma sonrası gerçek yönetici oturumuyla `/api/supabase/temizle` çağrıldı: `videolar` **1319**, `seriler` **35**, `oynatma_listeleri` **36**, `site_ayarlari` **5** olmak üzere toplam **1.395 satır** silindi. Yeniden okumada 10 tablonun tamamı **0 satır**, HTTP **200**, konsol hatası **0**. Tablo veya şema silinmedi.
+
+Kullanıcı ardından “Sadece DROP, geri oluşturma yok” seçti. `public/sql/hayatimiz-oyun-turkce-tablolari-sil.sql` dosyası 10 Türkçe tabloyu `CASCADE` ile silmek için hazırlandı; `service_role` REST ile DDL yapamadığı için SQL Editor gerekli. Kullanıcı SQL'i kendi çalıştırdı. DROP hazırlığı sırasında bir ara doğrulamada tabloların yeniden dolu görüldüğü kaydedilmişti (1311 video, 35 seri, 36 liste, 3 site ayarı); DROP sonrası `/api/supabase/durum` HTTP **500** ve `public.roller` bulunamadı hatası döndü; 10 tablo artık yok. Dışa aktarma yedeği duruyor.
+
+`v0.6.6` ile `public/sql/hayatimiz-oyun-turkce-tablolar.sql` bu boş duruma dönmek için güncellendi. Dosya yalnızca 10 uygulama tablosunu DROP edip boş kurar; `videolar` sezon ve YouTube alanları, `oynatma_listeleri` `kaynak`/`youtube_url` alanlarıyla genişledi. SQL çalıştırıldı; 10 tablo boş ve doğrulanmış durumda.
+
+## 4. Şu ana kadar yapılan güncellemeler
+
+| Sürüm | Özet |
+| --- | --- |
+| **v0.6.6** | Kullanıcı DROP sonrası tabloların yeni siteye göre Türkçe kurulmasını istedi. Şema dosyası ve dönüşüm kodu sezon/YouTube alanlarıyla güncellendi; yerel depolama tamamen temizlendi. Yeni yedek, temiz build, `v0.6.6` başlıkları. SQL çalıştırıldı; 10 tablo / 0 satır, 6 politika, 6 tetikleyici, 7 indeks doğrulandı. |
+| **v0.6.5** | Kullanıcı "Sadece DROP, geri oluşturma yok" seçti. DROP-only SQL dosyası hazırlandı; o anda SQL Editor oturumu olmadığı için çalıştırılmadı, tablolar hâlâ duruyordu. Kullanıcı daha sonra kendi SQL Editor'unda çalıştırdı. Yeni yedek alındı, temiz build hatasız, başlıklar `v0.6.5`. |
+| **v0.6.4** | `hyo_seri_duzeltme_v3` artık yazılmıyor; eski bayrak açılışta temizleniyor. Tüm `hyo_*` anahtarları temizlendi. Supabase dışa aktarıldı ve gerçek yönetici oturumuyla 10 tablo sıfırlandı; tablolar/şema korundu. |
+| **v0.6.3** | Üst barda oturumun gerçek görünen adı ve hesaba ait profil fotoğrafı avatar + isim olarak gösteriliyor. Fotoğraf yoksa başharf; oturum yoksa misafir butonları korunuyor. |
+| **v0.6.2** | `🎬 Videolar` aynı arşiv sayfasını `?sort=newest` ile açıyor; varsayılan sıralama en yeni YouTube yayını, 9 seçenek korundu. Gerçek YouTube kapakları tek kaynaktan geliyor. |
+| **v0.6.1** | Ana sayfa dört bloğa indirildi; yönetim sekmeleri 6 gruba toplandı, tüm rotalar korundu. |
+| **v0.6.0** | YouTube kota bayrağı kullanıcının yerel tarihine göre günlük sıfırlanıyor. |
+| **v0.5.9** | YouTube çekimi yalnızca `/yonetim/youtube-yeni` içinde, sunucu proxy’siyle salt okunur çalışıyor. |
+| **v0.5.8** | Profilde gerçek notlardan indirme/istatistikler; `/izle` içinde sonraki bölüm kuyruğu. |
+| **v0.5.7** | Açıklama taslağı, devam paneli, onay merkezi ve yerel profil fotoğrafı. |
+
+Daha eski sürüm kayıtları `CHANGELOG.md` ve `MASTER OKU.md` içinde duruyor.
+
+## 5. Korunan sözleşmeler
+
+- `select[name=sort]`: **9** seçenek
+- `/seriler` formu: **7** seçenek
+- `select[name=sezon-siralama]`: **3** seçenek
+- `.videoCard h3`, `.videoCard .metaLine span:last-child`
+- `.premiumSeriesCard h3`, `.seasonTitle b`, `.seasonRows .premiumLine`
+- `Videolar`, `Oynatma Listeleri` etiketleri
+- 3 YouTube takip rotası ve `ADMIN_NAV_GRUPLARI` içindeki `YouTube` grubu
+- Yeni kalıcı `hyo_*` anahtarı eklenmedi; eski `hyo_seri_duzeltme_v3` bilinçli olarak kaldırıldı
+
+## 6. Canlıya alma önerisi — henüz deploy yok
+
+1. Bu `v0.6.6` build’i referans alın; yeni özelliklerden önce temel sürüm dondurulsun.
+2. Supabase satır sıfırlaması gerçek yönetici oturumuyla, dışa aktarma doğrulandıktan sonra yapıldı. Kullanıcı DROP ve ardından CREATE SQL'ini çalıştırdı; `/api/supabase/durum` HTTP **200**, 10 tablo / 0 satır doğrulandı. Canlıya alırken bu boş ve tutarlı durumu koru.
+3. Canlı ortamda `YOUTUBE_API_KEY` yalnızca sunucu ortam değişkeni olarak tanımlansın.
+4. Deploy yalnızca açık onay sonrası yapılsın. Bu dosya hazırlanırken commit/push/deploy yapılmadı.
+5. Yeni özellikler için her değişiklikten önce yeni bir yedek alınsın ve sürüm bir artırılsın.
+
+## 7. Kesinlikle yapılmayanlar
+
+- Commit, push, deploy
+- Supabase tablolarını benim DROP etmem: SQL kullanıcı tarafından çalıştırıldı; yeni CREATE SQL'i uzakta çalıştırılmadı
+- Dışa aktarma sonrası onaysız silme çağrısı
+- Arşive otomatik YouTube yazımı
+- Yeni kalıcı `hyo_*` anahtarı ekleme
+- Sahte profil, sahte kapak veya demo içerik üretme

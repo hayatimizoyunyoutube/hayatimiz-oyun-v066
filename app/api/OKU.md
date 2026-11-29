@@ -1,0 +1,26 @@
+# OKU.md — app\api
+
+## Amaç
+Sunucu tarafı Supabase route'ları. Anahtarlar yalnızca bu katmanda okunur; tarayıcıya ham anahtar gönderilmez.
+
+## İçindeki dosyalar
+- `supabase/durum/route.js` — anahtar durumunu, bağlantı testini ve tablo kayıt sayılarını döner.
+- `supabase/veri/route.js` — `GET` tabloları yerel modele çevirir; `POST` yerel veriyi tablolara eşitler.
+- `supabase/temizle/route.js` — `DELETE` tüm Türkçe tabloları boşaltır; tabloları silmez.
+- `youtube/route.js`, `youtube/kanal/route.js`, `youtube/kanal-listeleri/route.js` — gerçek playlist/kanal/listeleri sunucu anahtarıyla okur.
+- `youtube/yeni/route.js` — kanal bilgisi ve uploads listesinin ilk sayfasını okuyup en yeni 12 yayını döner; Shorts'u atlar, arşive yazmaz.
+
+## Görevler
+- `runtime = 'nodejs'`, `dynamic = 'force-dynamic'` kullanılır; derleme sırasında anahtar okunmaz.
+- Yazma ve silme istekleri `x-hyo-oturum` header'ındaki yerel yönetim rolünü kontrol eder.
+- Anahtarlar yoksa `durum` endpoint'i `200` ve `ok:false` döner, konsol hatası oluşmaz; yazma/silme endpoint'leri `503` veya `403` ile net mesaj verir. İstemci yerel veriyi değiştirmez.
+- RAWG ve YouTube route'ları da aynı kuralı izler; anahtarlar yalnızca `process.env` üzerinden okunur, istemciye veya JSON yanıtına eklenmez.
+
+## Güncelleme Geçmişi
+- v0.5.9 — `youtube/yeni/route.js` korundu; çağrı artık yalnızca yönetim panelinden yapılır, sunucu anahtarı ve salt okunur sınırlar değişmedi.
+- v0.5.8 — `youtube/yeni/route.js` eklendi; ilk sayfa ve 12 yayın sınırı, kota dostu salt okuma.
+- v0.1.0 — Aşama 2: klasör ve OKU.md oluşturuldu.
+- v0.2.0 — Supabase durum, veri ve temizleme route'ları eklendi.
+
+## Son Değişiklik Tarihi
+- 29.11.2026

@@ -1,0 +1,441 @@
+# PROJE-MANIFESTO.md
+
+## v0.6.6 — Türkçe şema yeni site modeliyle güncellendi
+
+- Kullanıcı önce DROP SQL'ini kendi çalıştırdı; `/api/supabase/durum` HTTP 500 ve `public.roller` bulunamadı hatasıyla tabloların kalktığını doğruladık. Ardından "yeni siteye göre güncelle, tabloları Türkçe oluştur" ve "localdeki herşeyi sil" dedi.
+- `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.6.5.zip` alındı: **1.116.352 bayt**, **196 giriş**, sürüm `0.6.5`, `.env.local` dahil, hariç tutulan giriş 0. Yerel depolama için ayrıca `yedek/localstorage-temizlik-2026-11-29-v0.6.5.json` metadata kaydı yazıldı; oturum değerleri güvenlik için kaydedilmedi.
+- 3100 ve 3000 origin'lerinde `localStorage.clear()` + `sessionStorage.clear()` çalıştırıldı; yenileme sonrası anahtar 0, video kartı 0, misafir görünümü, konsol hatası 0. Bu, kullanıcının kendi tarayıcı profilini kapsamaz; orası için manuel site verisi temizlemesi gerekir.
+- `public/sql/hayatimiz-oyun-turkce-tablolar.sql` artık yalnızca 10 uygulama tablosunu DROP edip boş kuruyor; public şemasındaki başka tablolara, `auth.users` ve `storage`'a dokunmuyor. `videolar` tablosuna sezon (`sezon_adi`, `sezon_no`, `seri_elle`) ve gerçek YouTube (`youtube_id`, `youtube_url`, `youtube_yayin_tarihi`, `canli_yayin`, `kaynak`) alanları; `oynatma_listeleri`'ne `kaynak` ve `youtube_url` eklendi. 7 indeks, 6 okuma politikası, 6 tetikleyici; örnek veri yok.
+- `lib/supabase/donusum.js` alanları iki yönlü eşliyor. Gerçek YouTube listeleri varsa `kaynak='YouTube'` ile saklanıyor; yoksa videolardan türetilen seri/tür/genel grupları `kaynak='Yerel'` oluyor. Supabase'den çekerken yalnızca gerçek YouTube listeleri yerel listeye geri yazılıyor; türetilenler `/koleksiyonlar` tarafından videolardan yeniden üretiliyor.
+- v0.6.6 SQL'i çalıştırıldı. Supabase Management API read-only sorgusu ve `/api/supabase/durum` ile 10 tablonun tamamı ve 0 satır doğrulandı; yeni alanlar, 6 okuma politikası, 6 tetikleyici ve 7 indeks mevcut. Kullanıcı tarafından `.env.local` içine konan okuma token'ı yalnızca doğrulama için kullanıldı; değeri gösterilmedi. Uzak DDL'yi ben çalıştırmadım. Commit, push ve deploy yok. Korunan seçiciler ve 9/7/3 seçenek sayıları değişmedi.
+
+## v0.6.5 — DROP-only SQL hazır, uzakta çalıştırılmadı
+
+- Kullanıcı Supabase için "Sadece DROP, geri oluşturma yok" seçti; amaç 10 Türkçe tabloyu kalıcı kaldırmak, siteyi Supabase'siz bırakmak.
+- Mevcut `SUPABASE_SERVICE_ROLE_KEY` yalnızca PostgREST veri işlemleri yapar; `DROP TABLE` DDL olduğu için bu anahtarla REST'ten çalıştırılamaz. Supabase SQL Editor oturumu gerekiyor. Açılan dashboard sekmesi GitHub giriş ekranına düştüğü için o anda çalıştırılmadı; kullanıcı daha sonra kendi SQL Editor'unda çalıştırdı.
+- `public/sql/hayatimiz-oyun-turkce-tablolari-sil.sql` eklendi: `roller`, `videolar`, `seriler`, `oynatma_listeleri`, `yayin_takvimi`, `kullanicilar`, `guncelleme_notlari`, `bakim_ayarlari`, `aktiviteler`, `site_ayarlari` tablolarını `CASCADE` ile siler, yeniden kurmaz. `auth.users`, `storage` ve diğer şemalara dokunmaz.
+- Değişiklik öncesi yedek `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.6.4-2.zip` alındı ve doğrulandı. Dışa aktarma `yedek/supabase-veri-2026-11-29.json` hâlâ duruyor. Hiçbir DROP yapılmadı. Son doğrulamada tablolar yeniden doldu görüldü: `videolar` 1311, `seriler` 35, `oynatma_listeleri` 36, `site_ayarlari` 3; diğer 6 tablo 0. Bu tablo kümesi uygulamanın `/api/supabase/islem` yazma rotasıyla tutarlı; kaynak kesinleştirilemedi. DROP çalıştırılırsa bu kayıtlar da silinecek.
+- Korunan seçiciler, 9/7/3 seçenek sayıları, rotalar, etiketler ve `hyo_*` anahtar durumu değişmedi. Commit, push ve deploy yok.
+
+## v0.6.4 — Yerel depolama sıfırlandı
+
+- Kullanıcı “tüm local içerikleri sil” dedi; 3100 ve 3000 origin’lerindeki tüm `hyo_*` localStorage anahtarları silindi. `hyo_seri_duzeltme_v3` dahil hiçbir anahtar kalmadı ve `sessionStorage` de temiz.
+- `hyo_seri_duzeltme_v3` her açılışta yeniden yazılıyordu. Bu tek seferlik göç işareti kaldırıldı: düzeltme artık her açılışta mevcut yerel kayıtlardan yeniden hesaplanıyor, eski bayrak varsa siliniyor, yazım başarısızsa eski kayıtlar korunuyor. Böylece anahtar kalıcı olarak boş kalıyor.
+- `STORAGE.seriDuzeltme` yalnızca eski bayrağı temizlemek için kullanılıyor; yeni kalıcı anahtar eklenmedi. Korunan tüm seçiciler, seçenek sayıları, rotalar ve etiketler değişmedi.
+- Supabase’in 10 tablosu `yedek/supabase-veri-2026-11-29.json` içine dışa aktarıldı: 1.319 video, 35 seri, 36 oynatma listesi ve 5 site ayarı. Sıfırlama kullanıcının gerçek yönetici oturumuyla yapıldı: toplam 1.395 satır silindi, 10 tablonun tamamı 0 satır, şema ve tablolar korundu.
+
+## v0.6.3 — Üst barda gerçek profil kimliği
+
+- Kullanıcı “profil kısmında fotoğraf ve isim gözüksün” dediği için çözüm üst bara taşındı: oturum açıkken sağdaki bağlantı artık sabit `👤 Profil` metni yerine `26x26` yuvarlak avatar ve hesabın gerçek görünen adını gösteriyor. Bağlantı hâlâ `/profil` sayfasına gidiyor ve `aria-label` erişilebilir adı veriyor.
+- Avatar kaynağı ya mevcut `hyo_profil_fotografi_v1` kaydındaki o e-postaya ait gerçek data URL ya da görünen adın ilk harfi. Misafir oturumda hiçbir sahte profil üretilmiyor; `👤 Misafir`, `🔐 Giriş Yap` ve `➕ Kayıt Ol` aynen duruyor.
+- `TopBar` artık `foto` prop’unu alıyor; `SiteApp` bu değeri `profilFotoAnahtarı()` ile tek kaynaktan türetiyor. Profil kartı, fotoğraf ekleme/silme, 4 MB sınırı ve 256×256 JPEG sıkıştırma değişmedi.
+- Korunan sözleşmeler aynen durur: `select[name=sort]` 9 seçenek, `/seriler` formu 7 seçenek, `select[name=sezon-siralama]` 3 seçenek, `.videoCard h3`, `.videoCard .metaLine span:last-child`, `.premiumSeriesCard h3`, `.seasonTitle b`, `.seasonRows .premiumLine`, `Videolar` ve `Oynatma Listeleri`. Yeni kalıcı `hyo_*` anahtarı, uzak Supabase yazımı ve arşive otomatik ekleme yok.
+
+## v0.6.2 — Doğru başlangıç ve gerçek kapaklar
+
+- Menüdeki `🎬 Videolar` artık `/oyun-arsivi?sort=newest` adresine gidiyor. Kullanıcı “Videolar” dediğinde son YouTube yayınlarını, canlılar önce olacak şekilde görüyor; aynı sayfa ve aynı 9 sıralama seçeneği korundu. Üst menü etiketleri (`Videolar`, `Oynatma Listeleri`) ve aktif menü davranışı değişmedi; `TopBar.etkin()` sorgu dizisini ayırarak pathname'e göre karşılaştırıyor.
+- Arşiv Hero başlığı `🎬 Son Videolar` oldu. `FilterPanel` ve `videolarıFiltrele()` varsayılanı `newest`; `/seriler` içindeki `az` varsayılanları bilinçli olarak korundu.
+- Kapak üretimi tek bir sunucu güvenli yardımcıya taşındı: `lib/youtubeListeler.js` içindeki `videoKapağı()` yalnızca gerçek `cover` alanından veya gerçek YouTube kimliği/URL'sinden `hqdefault.jpg` türetiyor. `listeKapağı()` kapaksız listelerde listedeki ilk gerçek video kapağını kullanıyor; hiçbiri yoksa emoji yer tutucu gösteriliyor. Sahte/üretilmiş kapak URL'si yok.
+- Koleksiyon ve seri kartları, yönetim video tablosu, yönetim seri listesi/tablosu/önizlemesi ve yönetim oynatma listesi satırı aynı kapak kaynağını kullanıyor. Yönetimde Düzenle, Sil, seriye taşıma, sürükle-bırak ve ↑↓ elle sıralama aksiyonları aynen duruyor.
+- 3 YouTube takip rotası (`/yonetim/youtube-yeni`, `/yonetim/duzenleme-takibi`, `/yonetim/bolum-takibi`) ve `ADMIN_NAV_GRUPLARI` içindeki `YouTube` grubu korundu. `YOUTUBE_API_KEY` yalnızca sunucuda; salt okunur çekimde arşive/Supabase'e yazım yok. Yeni kalıcı `hyo_*` anahtarı eklenmedi; geçici doğrulama anahtarları temizlendi.
+
+## v0.6.1 — Arayüz sadeleştirme ve yönetim grupları
+
+- Ana sayfa yalnızca dört bloktan oluşur: Hero+arama, 4'lü istatistik, tek `DevamEtPaneli`, tek arşiv vitrini. Aynı veriyi tekrar gösteren yan paneller, ikinci devam bloğu, Hızlı İşlemler ve takvim kartı kaldırıldı. Bağlantılar TopBar ve ilgili sayfalarda zaten mevcut.
+- Yönetim sekmeleri `ADMIN_NAV_GRUPLARI` ile Panel / Onay / İçerik / YouTube / Takvim / Sistem olmak üzere 6 gruba ayrıldı. `ADMIN_NAV` ve 20 rota değişmedi; yalnızca görünüm gruplandı. Aktif grubun bağlantıları otomatik açılır.
+- Kullanıcıya yönelik metinlerde iç QA jargonu kullanılmaz: “boş video tasarımı”, “demo/örnek kart basılmaz”, “%100 Site Sağlığı / yerel güvenli mod”, “Hazır ✅” kaldırıldı.
+- Korunan sözleşmeler aynen durur: `select[name=sort]` 9 seçenek, `.videoCard h3`, `.videoCard .metaLine span:last-child`, `.premiumSeriesCard h3`, `.seasonTitle b`, `.seasonRows .premiumLine`, `Videolar` ve `Oynatma Listeleri`. Yeni `hyo_*` anahtarı veya uzak yazım eklenmedi.
+
+## v0.6.0 — Kota bayrağı günlük sıfırlanıyor
+
+- `SiteApp` açılışta `hyo_youtube_durum_v1` kaydının `gun` alanını kullanıcının yerel tarihiyle karşılaştırır. UTC tarihi kullanıldığında Türkiye’de gece yarısından sonra eski gün hâlâ “bugün” sayılıyordu; `yerelGun()` bu hatayı giderir. Eski günün `kotaDolu: true` değeri yeni günde state'e taşınmaz; buton yeniden kullanılabilir. Aynı gün içinde gerçekten API kotası dolarsa bayrak korunur ve mesaj gösterilmeye devam eder.
+- Çözüm yalnızca mevcut anahtarın okunmasını/state'e güvenli yansıtılmasını değiştirir; yeni kalıcı `hyo_*` anahtarı, uzak yazım veya otomatik çekim eklenmez.
+
+## v0.5.9 — YouTube çekimi yönetime özel
+
+- Yeni içerik çekimi ziyaretçi tarafından kaldırıldı: genel `NAV` girişi, ana sayfa önizlemesi, `/youtube` sayfası ve `YouTubeYeniIcerikler.js` yok. `/youtube` adresi `next.config.mjs` içinde `/yonetim/youtube-yeni` adresine kalıcı (308) yönlendirilir.
+- `AdminYoutubeYeni` paneli ve `🔄 Yeni İçerikleri Çek` butonu yalnızca `AdminShell` içinde, yönetim yetkisiyle açılır. Yönetim panelindeki hızlı işlem kartı ve `ADMIN_NAV` girişi bu rotayı gösterir.
+- `/api/youtube/yeni` korunur; ilk uploads sayfasını okur, 12 gerçek yayınla sınırlar, Shorts'u atlar ve hiçbir zaman arşive/solucu depolamaya yazmaz. API anahtarı yalnızca sunucu ortamındadır; yeni `hyo_*` anahtarı eklenmedi, mevcut kota sayacı korundu.
+- Korunan sözleşmeler aynıdır: `Videolar`, `Oynatma Listeleri`, `.videoCard h3`, `.videoCard .metaLine span:last-child`, `.premiumSeriesCard h3`, `.seasonTitle b`, `.seasonRows .premiumLine` ve 9 sıralama seçeneği değişmedi. Sürüm `v0.5.9`; temiz build 40 statik sayfa ve 9 dinamik API rotası üretti.
+
+## v0.5.8 — Defter, istatistik, akıllı sıra ve gerçek YouTube akışı (v0.5.9'da yönetime taşındı)
+
+- `NotDefteri` yalnızca arşivde karşılığı olan zaman damgalı notları video bazında kronolojik gruplar; Markdown/CSV dosyaları tarayıcıda üretilir, indirme dışında hiçbir kaydı değiştirmez. Yeni video veya sahte başlık üretilmez.
+- `IzlemeIstatistikleri` konum saniyeleri, `watched/episodes`, favoriler, izleme listesi ve notlardan sayılar türetir; örnek ilerleme veya varsayılan süre eklemez, yazım yapmaz.
+- `SonrakiBolumKuyrugu` `izlemeSırası()` sonucunu kullanır; tamamlanan kayıtları atlar, URL'de `series` olmasa bile videonun gerçek seri adından sıra kurar. `aynıOynatıcıdaAç(id, devamEt)` yeni iframe için `oynaticiHazir`/`devamKomutuRef` durumunu sıfırlar ve yalnızca istenirse `?devam=1` ekler.
+- `/youtube` ve `/api/youtube/yeni` kanalın uploads listesinin ilk sayfasını okur; Shorts'u atlar, 12 gerçek yayını gösterir, otomatik çağrılmaz. API anahtarı yalnızca sunucu ortamındadır; sonuç ne arşive ne yeni bir `hyo_*` anahtarına yazılır, sayfa yenilenince sıfırlanır. Mevcut YouTube kota sayacı paylaşılan `dışApiGet` nedeniyle eskisi gibi güncellenir.
+- Korunan etiketler, seçiciler ve 9 sıralama seçeneği aynıdır; `Videolar`, `Oynatma Listeleri`, `.videoCard`, `.premiumSeriesCard`, `.seasonTitle`, `.seasonRows` sözleşmeleri bozulmadı. Sürüm `v0.5.8`, 40 statik sayfa ve 9 dinamik API rotası derlendi.
+
+## v0.5.7 — Kişisel alan, gerçek devam, tek onay görünümü
+
+- Üç yeni özellik yalnızca mevcut gerçek kayıtlardan beslenir: açıklama taslağı video alanları ve zaman damgalı notlardan üretilir, devam paneli `hyo_izleme_konumu_v1` saniyelerini okur, onay merkezi öneri/çakışma/tekrar kuyruklarını toplar.
+- Onay merkezi salt okunur; hiçbir depolama anahtarına yazmaz, kararlar mevcut yönetim panellerinde verilir. Yönlendirme dışında yeni bir yazım yolu açılmaz.
+- İzleme listesi profil sayfasına taşındı; ayrı rota ve üst menü girişi kaldırıldı, eski adres sunucuda 308 ile `/profil`'e yönlendirilir.
+- Fotoğraf ve favori/izleme listesi oturum e-postasına bağlıdır. Eski global listeler yalnızca ilk girişte tek sefer taşınır; sonraki hesaplar boş başlar. Yazım başarısızsa state değişmez.
+- Korunan etiketler, seçiciler ve 9 sıralama seçeneği aynıdır; sürüm `v0.5.7`, statik sayfa sayısı 39'dur.
+
+## v0.5.6 — Eski adres kaybolmaz
+
+- Kaldırılan özelliğin eski URL'si sessizce 404 üretmez; `/alan-sozlugu` kalıcı yönlendirmeyle (308) `/site-rehberi`'ye gider.
+- Yönlendirme sunucu yapılandırmasındadır; kaldırılan bileşen/rota geri getirilmez, depolamaya yazılmaz, korunan etiket ve seçiciler değişmez.
+
+## v0.5.5 — Gereksiz yük kaldırıldı
+
+- Alan sözlüğü bir bütün olarak kaldırıldı: rota dosyası, bileşen, üst menü girişi ve site rehberi kartı birlikte çıkarıldı; yarım bırakılmış bağlantı yok.
+- Kaldırma yalnızca arayüz ve rota kapsamında; depolama anahtarı silinmedi, oturum/kullanıcı verisine yazılmadı, korunan etiket ve seçiciler değiştirilmedi.
+- Eski sürüm kayıtları geçmiş olarak korunur; güncel durum `package.json` ve bu belgenin en üstündeki sürümdür.
+
+## v0.5.4 — Klavye eşit değerde
+
+- Komut paletinde ok tuşları ve Enter, fareyle aynı gerçek sonuçlara erişir; seçim yardımcı teknolojiye `aria-activedescendant` ile bildirilir.
+- `İçeriğe geç` bağlantısı yalnızca odakta görünür; korunan başlıklar, meta satırları ve sıralama seçenekleri değiştirilmez.
+
+## v0.5.3 — Çakışma uyarısı karar bırakır
+
+- Yayın çakışması yalnızca gerçek saatler ve gerçek oyun/bölüm kimlikleri üzerinden tespit edilir; eksik saat için varsayılan değer üretilmez.
+- Uyarı paneli salt bilgidir; yayın kayıtları otomatik silinmez, taşınmaz veya değiştirilmez.
+
+## v0.5.2 — Rapor dışa aktarma gerçek veriden
+
+- İndirilen dosya, ekranda hesaplanan aynı aralığı ve kayıtları içerir; ayrı bir örnek veri üretilmez.
+- Dışa aktarma salt okunur; yerel depoya veya uzak servise yazmaz.
+
+## v0.5.1 — Geçmiş gerçek yazımlardan
+
+- Anlık görüntüler yalnızca gerçekleşen yazımlardan alınır; örnek veya tahmini geçmiş üretilmez.
+- Geri alma önce şemayı doğrular, ardından iki adımlı kullanıcı onayı ister; geri alma işleminin kendisi de kayda geçer.
+- Geri alma yerel kalır; uzak Supabase'e ek yazım yapmaz.
+
+## v0.5.0 — Sağlık taraması salt okunur
+
+- API sağlığı paneli yalnızca gerçek arşiv kayıtlarıyla istek yapar; veri yoksa uç noktaya gidilmez.
+- Panel hiçbir depolama anahtarına yazmaz; sonuçlar ölçülen HTTP kodu, gecikme ve mesajdan ibarettir.
+
+## v0.4.9 — Toplu doğrulama onaylı
+
+- RAWG sorgusu yalnızca sunucu proxy'sinden geçer; API anahtarı istemciye sızmaz.
+- Farklar önce gösterilir; onaylanmayan hiçbir kayda yazım yapılmaz, sorgu sayısı sınırlıdır (en fazla 8).
+
+## v0.4.8 — Kaldığın yerden devam
+
+- Konum yalnızca gerçek YouTube `infoDelivery` mesajından gelir; sahte veya tahmini saniye üretilmez.
+- “Devam Et” mevcut `seekTo` komutunu kullanır; otomatik atlama yapılmaz, kullanıcı kararı esastır.
+
+## v0.4.7 — Birleştirme kullanıcı kararıyla
+
+- Yinelenen kayıt otomatik silinmez; hangi kaydın korunacağına kullanıcı karar verir.
+- Kaldırılan kimlikler favori, izleme listesi ve oynatma listelerinde tek seferde yeniden yönlendirilir.
+
+## v0.4.6 — Filtre hafızası gerçek değerlerden
+
+- Profiller yalnızca formdaki dolu alanları saklar; boş filtreyle hayalet profil oluşmaz.
+- Korunan sıralama seçenekleri ve sorgu adları değiştirilmez.
+
+## v0.4.5 — Geri yükleme onaylı
+
+- Yedek dosyası okunur, şema doğrulanır ve kayıt farkı önizlenir.
+- Onay verilmeden hiçbir localStorage anahtarı yazılmaz; çoklu yazımda bir anahtar başarısızsa hiçbiri uygulanmaz.
+
+## v0.4.4 — Sözlük kaynak koddan
+
+- Alan, depolama, durum, rol ve rota adları doğrudan `constants.js` ve `auth.js` içinden okunur.
+- Gizli yapılandırma değerleri sözlüğe girmez; yalnızca kullanıcıya anlamlı gerçek alan adları gösterilir.
+
+## v0.4.3 — Haftalık rapor gerçek kayıtlardan
+
+- Sayaçlar yalnızca tarihi bulunan aktivite, not, öneri ve yayın kayıtlarını kullanır.
+- Tarihi olmayan veya aralık dışındaki kayıtlar dışlanır; rapor örnek veri üretmez.
+
+## v0.4.2 — Aksiyonun sonucu görünür
+
+- Komut paleti yalnızca gerçek video kimliklerine aksiyon üretir; hayalet kayıt yazmaz.
+- Yazım başarısızsa başarı mesajı gösterilmez, palet `Yerel yazım başarısız` uyarısını verir.
+
+## v0.4.1 — Dış veri önizlemede kalır
+
+- RAWG yanıtı form alanlarıyla yan yana gösterilir; kullanıcı onaylamadan hiçbir alan değiştirilmez.
+- Onay yalnızca formu günceller; kalıcı yazım mevcut kaydet akışı ve `yaz()` kontrolüyle yapılır. API anahtarı tarayıcıya gönderilmez.
+
+## v0.4.0 — Zaman çizelgesi gerçek tarihlerden
+
+- Sezon sırası `sezonluSeriler()` çıktısından, tarihler kayıtlı `youtubePublishedAt` / `releaseDate` alanlarından gelir.
+- Tarihi olmayan sezon tahmin edilmez; açıkça `Gerçek yayın tarihi yok` olarak işaretlenir.
+
+## v0.3.9 — Bütünlük gerçek çapraz referanslardan
+
+- Sağlık skoru yalnızca kayıtlı videolar, listeler, notlar ve kişisel listeler arasındaki gerçek ilişkilerden üretilir.
+- Tarayıcı yalnızca okur; hiçbir kontrol kayıtları otomatik düzeltmez veya silmez.
+
+## v0.3.8 — Toplu düzenleme önizlemeli ve sınırlı
+
+- Sihirbaz yalnızca seçili `video.id` değerlerine yazar; önizleme eski/yeni değeri yan yana gösterir.
+- Tüm değişiklik tek `videolarıKaydet()` çağrısıyla kalıcı yazılır; yazım başarısızsa hiçbir kayıt değişmez.
+
+## v0.3.7 — Notlar gerçek oynatma zamanına bağlı
+
+- Video notları `videoId + saniye + metin` tutar; saniye `infoDelivery.currentTime` veya kullanıcı girişinden gelir.
+- Zaman atlaması harici oynatıcı değil, mevcut gömülü iframe'e `postMessage('seekTo')` ile yapılır.
+
+## v0.3.6 — Kişisel liste gerçek kimliklerden
+
+- Favoriler ve izleme listesi yalnızca arşivde var olan `video.id` değerlerini saklar; hayalet kayıt üretilmez.
+- Tüm yazımlar `yaz()` sonucunu kontrol eder; başarısızlıkta state ve bildirim değişmez.
+
+## v0.3.5 — İstatistikler gerçek kayıtlardan
+
+- `AdminIstatistikler` video, yayın, liste, çakışma ve öneri sayılarını mevcut yerel veriden üretir.
+- Dağılımlar RAWG/YouTube örnek verisi değil, kayıtlı `genre`, `seriesName`, `releaseDate` alanlarından hesaplanır.
+
+## v0.3.4 — Editör önerileri onay kuyruğunda
+
+- `editor` rolü videoyu arşive doğrudan yazamaz; öneri `hyo_icerik_onerileri_v1` kuyruğuna gider.
+- `onayYetkili()` yalnızca kurucu/yönetici rollerinde `true`; editör kendi önerisini onaylayamaz.
+- Onay `videolarıKaydet()` ile gerçek kaydı oluşturur; red yalnızca kuyruktan siler, arşive dokunmaz.
+
+## v0.3.3 — İzinli yayın hatırlatmaları
+
+- `Notification.requestPermission()` yalnızca kullanıcı butona bastığında çağrılır; tercih `hyo_bildirim_tercihi_v1`.
+- Gerçek `hyo_events_v1` kayıtları için 15 dakika önce tek masaüstü bildirimi kurulur; kapatma/silme zamanlayıcıları temizler.
+
+## v0.3.2 — Seri çakışması kararları
+
+- `seriCakismalari()` gerçek YouTube liste adları, oyun adı örtüşmesi ve yayın tarihinden aday üretir; örnek veri yok.
+- Karar `hyo_seri_cakisma_kararlari_v1` ile `youtubeId` bazında kalıcıdır; otomatik eşleşmenin önüne geçer ve geri alınabilir.
+
+## v0.3.1 — Yazım hatasında state korunur
+
+- Tüm kaydet/sil/sırala/çekim akışları `yaz()` sonucunu kontrol eder; `YAZIM_HATASI` uyarısı verilir, state değişmez.
+- `AdminSupabaseManager` çekiminde `onVeri()` başarısızsa hata fırlatılır, “çekildi” mesajı basılmaz.
+
+## v0.3.0 — Etiket onayı
+
+- `etiketÖnerileriÜret()` yalnızca gerçek RAWG `genre` ve YouTube başlıklarından aday üretir.
+- Öneriler forma/depolamaya kendiliğinden yazılmaz; tekli/onay tümü ile onaylananlar `tags` alanına eklenir.
+
+## v0.2.9 — Aynı oynatıcıda tercih
+
+- `theater`/`speed`/`subtitle` URL parametreleri iframe ve düzene uygulanır; hız IFrame API `postMessage` komutuyla gerçek oynatıcıya gönderilir.
+- `aynıOynatıcıdaAç()` sonraki bölümde aynı iframe'i ve tercihleri korur.
+
+## v0.2.8 — Kayıt başarısı yalnızca gerçek yazımda
+
+- `lib/store.js` `yaz()` yazım sonucunu döndürür; depolama kapalıysa veya kotası doluysa çağıran akış uyarı verir.
+- `SiteApp.videolarıKaydet()` önce kalıcı yazımı doğrular; başarısızlıkta state ve Supabase yansıması yapılmaz.
+- `AdminSeriesManager` seri/sezon kaydetmede `onKaydet()` sonucunu kontrol eder; yalnızca gerçek kayıt sonrası başarı mesajı basılır.
+
+## v0.2.7 — Güncelle ve kaydet tek düğmede
+
+- `components/admin/AdminSeriesManager.js` içinde çıkış tarihi güncellemesi hesaplanan `sezonHaritası` ve `sıralıIdler` ile doğrudan `onKaydet()` çağırıyor; ayrıca kaydet düğmesine basmak gerekmiyor.
+- Düğme adları `📅 Çıkış Tarihine Göre Güncelle ve Kaydet` / `📅 Çıkış Tarihine Göre Sırala ve Kaydet` oldu; başarı bildirimi eklenildi.
+
+## v0.2.6 — Sezonları çıkış tarihine göre güncelleme
+
+- `components/admin/AdminSeriesManager.js` içinde `📅 Çıkış Tarihine Göre Güncelle` düğmesi eklendi; sezonların ilk gerçek `releaseDate` (yoksa `youtubePublishedAt`) değerine göre `sezonNo` ve oyun `seriesOrder` yeniden hesaplanıyor.
+- `sezonHaritasıÜret()` elle numara verilmemiş sezonları varsayılan olarak çıkış tarihine göre diziyor; elle numaralar korunuyor.
+- `📅 Tarihe Göre Sırala` artık sezonları da güncelliyor; kayıt sonrası `/seriler` ve `/izle` aynı sırayı kullanıyor.
+
+## v0.2.5 — Yönetim seri seçimi ve sezon düzenleme
+
+- `components/admin/AdminSeriesManager.js` varsayılan olarak yalnızca seçili serinin oyunlarını gösterir; `📦 Tüm Videolar (Taşıma)` ile başka seriden video eklenebilir. Seri değiştirince arama/kapsam sıfırlanır.
+- Oyun tablosunda `🎞️ Sezon` adı girişi ve `🎞️ Sezon Düzenle` paneli eklendi; ↑/↓ ile sezon sırası değiştirilir, kayıt sırasında `sezonAdı`/`sezonNo` video kayıtlarına yazılır.
+- `lib/youtubeListeler.js` elle atanan sezon adını ve sezon numarasını otomatik türetmenin önüne alır; `SiteApp.js` sezon verisini kaydeder.
+
+## v0.2.4 — Seri başlığı ve gerçek seri sırası
+
+- `components/site/SeriesPanel.js` içinde `.premiumSeriesCard h3` bir bağlantı oldu: genel görünüm `/izle?series=<ad>&sort=az`, yönetim `/yonetim/seriler?seri=<ad>`. `🛠️ Seriyi Düzenle` de aynı hedefe gider.
+- `components/admin/AdminSeriesManager.js` `?seri=` parametresiyle hedef seriyi açar, videolarını mevcut sırayla seçer ve seri listesinde işaretler.
+- `components/site/SiteApp.js` içinde `sort=series` artık `sezonluSeriler()` sırasını ve ilk yayın tarihini kullanır; alfabetik ad eşitlik bozucudur.
+- Kart içi sezon seçicisi ve toplu aç/kapat kontrolleri `.premiumSeriesHead` içine taşındı; görünürlük ve tıklama akışı tarayıcıda doğrulandı.
+
+## v0.2.3 — Seri kartında sezon sıralaması
+
+- `lib/youtubeListeler.js` içine `SEZON_SIRALAMA_MODLARI` ve `sezonlarıSırala()` eklendi: Oyun sırası (varsayılan), Çıkış tarihi (sezonun ilk gerçek yayın tarihi), A-Z. Sezon numaraları görüntülenen sıraya göre yeniden atanır.
+- `components/site/SeriesPanel.js` her seri kartında `select[name=sezon-siralama]` gösteriyor. Tercih yalnızca o kartın sırasını değiştirir; `/seriler` üst filtresi ve `/izle` oynatma sırası korunur. Sezon anahtarı `ad` olduğundan açık sezonlar sıralama değişince açık kalır.
+- `app/globals.css` seçici için `.seasonSortRow` / `.seasonSortLabel` / `.seasonSortSelect` stillerini ekledi. `.seasonTitle b`, `.seasonRows .premiumLine` seçicileri değişmedi.
+- Ters tarihli Uncharted verisiyle üç mod tarayıcıda doğrulandı; açık sezon kalıcılığı ve `/izle` yalıtımı kontrol edildi, konsol hatası 0, uzak kayıt değişmedi.
+
+## v0.2.2 — Sezon sırası doğrulaması
+
+- `lib/youtubeListeler.js` içinde `sezonEşleşmeSkoru()` çakışan oyun listelerinde videonun başlığıyla örtüşen sezonu seçer; `videoOyunNo()` sezon adında numara olmasa bile gerçek video başlığından oyun sırasını türetir ve `1.Bölüm` kuyruğunu ayıklar.
+- `oyunSıraNo()` artık sezon videolarını da alır; sıra zinciri: sezon adı → sezon videoları → liste sırası → ilk yayın tarihi. `sezonluSeriler()` ve `izlemeSırası()` aynı sırayı kullanır.
+- Çakışan liste ve ters yayın tarihleriyle yapılan tarayıcı testinde sezon/oyun sırası doğrulandı; konsol hatası 0, uzak kayıt değişmedi.
+
+## v0.2.1 — Sürüm artırma kuralı
+
+- Sürümün tek kaynağı `package.json` alanıdır; `lib/constants.js` ve `app/layout.js` aynı değeri kullanır.
+- `scripts/surum.mjs` sağdaki basamağı 9'a kadar artırır, sonra sırayla ortadaki ve en soldaki basamağı ilerletir. `npm run surum:artir` bir sonraki sürümü yazar; `npm run test:surum` kuralı ve tek kaynak bağlantısını sınar.
+- Bu turda sürüm `v0.2.0 → v0.2.1` oldu; build ve dört public rotada görünüm doğrulandı, deploy/commit/push yapılmadı.
+
+## v0.2.0 — Aşama 3
+
+### Oluşturulan Dosyalar
+
+- `public/hayatimiz-logo.png` (512), `app/icon.png` (64), `app/apple-icon.png` (180) — gerçek logodan üretilen şeffaf zeminli marka ve sekme ikonları; yer tutucu `app/icon.svg` kaldırıldı.
+- `components/admin/AdminPlaylistManager.js`, `app/yonetim/oynatma-listeleri/page.js` — oynatma listeleri yönetimi: arama, sürükle-bırak/↑↓ sıralama, düzenleme/silme ve gerçek YouTube bağlantıları.
+- `components/admin/AdminVideoTable.js`
+- `components/OKU.md`, `lib/OKU.md`, `app/(site)/OKU.md`, `app/yonetim/OKU.md`
+- `app/yonetim/aktivite/page.js`, `app/yonetim/aktivite/OKU.md`
+- `scripts/surum.mjs`, `scripts/surum-artir.mjs`, `scripts/surum-test.mjs`, `scripts/OKU.md` — sürüm artırma kuralı, tek kaynak güncelleyicisi ve testi.
+
+### Güncellenen Dosyalar
+
+- `lib/constants.js` — `STORAGE.oynatmaListeleriGorunumu` eklendi; liste ad/gizli override'ları kalıcı hale geldi.
+- `components/layout/TopBar.js` — marka alanı `next/image` ile gerçek `hayatimiz-logo.png` dosyasını kullanıyor.
+- `components/site/SeriesPanel.js` — sezon akordeonu (`aria-expanded`, `hidden`, toplu aç/kapat), kapalı varsayılan görünüm, kart içi sezon sıralama seçicisi ve korunan test seçicileri.
+- `components/admin/AdminSeriesManager.js` — `Seriyi Sil`, video başına `Düzenle` ve `Seriden Çıkar` aksiyonları; tüm videoları gösteren tablo, video araması ve seriler arası taşıma eklendi.
+- `components/admin/AdminPlaylistManager.js` — satır içi ad düzenleme ve yerel görünümden silme eklendi; gerçek YouTube URL'si olmayan yerel listelerde yanlış bağlantı üretilmiyor.
+- `app/globals.css` — gerçek logo için şeffaf `.brandMark`, kaydırmada sabit `.adminNav` ve `.seriesSortPanel`, sezon akordeonu (açık vurgu, chevron, toplu açma), kart içi sezon sıralama seçicisi (`.seasonSortRow` / `.seasonSortLabel` / `.seasonSortSelect`), gömülü izleme bölüm grupları (`.episodeGroupTitle`, `button.episodeRow`) ve yeni aksiyon/input stilleri.
+- `lib/seri.js` — `SERİ_TANIMLARI` içinde `It Takes Two`; `anaOyunAdı()` Easter Egg / sürpriz yumurta çapraz referanslarını ayırır, `seriTahmini()` bunu kullanır.
+- `lib/youtubeListeler.js` — `sıralıAdaylar()` / `sezonAdıBul()` `anaOyunAdı()` ile çalışır; `seriElle` işaretli elle düzeltilen kayıtlar korunur. `sezonEşleşmeSkoru()` çakışan listelerde video başlığına göre sezon seçer; `videoOyunNo()` ve `oyunSıraNo()` oyun sırasını videolardan türetir. `bölümNoBul()`, `izlemeSırası()` ve ortak `bölümleriSırala()` gerçek oyun/bölüm sırasını algılar; `sezonluSeriler()` de aynı sırayı kullanır. `SEZON_SIRALAMA_MODLARI` ve `sezonlarıSırala()` kart içi görüntüleme tercihini (oyun / ilk yayın tarihi / A-Z) yönetir.
+- `components/site/SiteApp.js` — `aktifIzlemeId` ile `/izle` içinde tek gömülü oynatıcı; `router.replace(..., { scroll: false })`, oyun başlıklı bölüm listesi ve `izlemeSırası()` tabanlı gerçek oyun/bölüm akışı. Harf dizini yerine `?q=` seri araması; `/izle?series=` gerçek video sırası; açılışta eski seri kayıtlarının düzeltilmesi; yönetim video/seri/liste sıralama geri çağrıları; `oynatmaListeleriniTüret()` kayıtlı el sırasını korur; `seriyiSil`, `videoyuSeridenÇıkar`, `listeyiDüzenle`, `listeyiSil` ve liste görünümü override akışı eklendi; video formundaki seri değişikliği `seriElle:true` işaretliyor, açılış eşleşmesi tek seferlik `hyo_seri_duzeltme_v3` kapısıyla çalışıyor, seri kaydı seçim dışı/eski seri kayıtlarını serisiz bırakıyor.
+- `components/site/SeriesPanel.js` — `Tüm Seriyi İzle` tüm seriye yönlendirir, kapak fallback'i ve sezon satırları korunur.
+- `components/admin/AdminSeriesManager.js`, `components/admin/AdminVideoTable.js` — seri araması, sürükle-bırak/↑↓ sıralama, kayıtlı sıra modu ve filtreler.
+- `lib/constants.js` — `ADMIN_NAV` içine `📺 Oynatma Listeleri` yönetim girişi.
+- `app/globals.css` — sürükleme/imleç durumları ve aktif bölüm satırı stilleri.
+- `components/site/SiteApp.js` — aktivite kaydı, gelişmiş video tablosu, toplu işlemler, rol yönetimi, veri sağlığı ve yedekleme.
+- `lib/constants.js` — `VERSION` artık `package.json` sürümünden türetiliyor (`v0.2.1`); `STORAGE.activity`, `MANAGEABLE_ROLES`, `ADMIN_NAV` aktivite maddesi korundu.
+- `lib/utils.js` — `videoCSV`, `dosyaİndir` yardımcıları.
+- `app/layout.js` — sürüm başlığı `VERSION` sabitinden geliyor; `data-scroll-behavior="smooth"` korundu.
+- `app/globals.css` — yönetim araçları stilleri ve Next.js 16 kaydırma uyarlaması.
+- `components/layout/TopBar.js`, `components/admin/AdminShell.js` — sürüm sabitinden beslenme.
+- `components/layout/TopBar.js` — kategori menüsü ortalanmış tek üst barda; arama alanı kaldırıldı, oturum aksiyonları sağda.
+- `components/site/SiteApp.js` — sol `Sidebar` render'ı kaldırıldı; üst bar `pathname` ile besleniyor.
+- `components/site/SiteApp.js` — ana sayfaya takvim, öne çıkan videolar, devam eden seriler, arşiv özeti ve son güncelleme bölümleri eklendi; giriş formu değişken adı düzeltildi.
+- `app/globals.css` — ana sayfa hero'su geniş ekranda `1.35fr / .65fr` iki kolon, arama formu 760px, buton yatay dolgusu 18px, `.homeHeroWrap`, `.homeCalendarCard` sınıfları.
+- `components/site/SiteApp.js` — takvim bloğu `SectionHead` yerine referans `homeCalendarCard` düzenine geçirildi.
+- `components/site/SiteApp.js` — alt bölümler `homeGrid` / `homeGridMain` / `homeGridRail` ızgarasına alındı; oran çubukları ve Popüler Seriler paneli eklendi.
+- `app/globals.css` — `.homeGrid`, `.homeGridRail`, `.homePanel`, `.statusBar` stilleri; geniş ekranda `1fr + 360px`, 1180px altında tek kolon + iki panel kolonu, 720px altında tek kolon.
+- `components/site/SiteApp.js` — Arşiv Özeti satırı gerçek oynatma listesi sayısını `koleksiyon` olarak gösteriyor.
+- `components/site/FilterPanel.js` — sıralama ve durum seçenekleri emojili referans etiketleriyle güncellendi; native GET fallback ve alan sıfırlama eklendi.
+- `components/site/SiteApp.js` — boş filtre sonucu `filterEmpty` mesajına geçirildi; filtre/sıralama yardımcı fonksiyonu dışa alındı ve boş sonuçta toast uyarısı eklendi.
+- `components/site/FilterPanel.js` — `uyari=1` gizli alanı native fallback için eklendi.
+- `app/globals.css` — `.filterEmpty` boş sonuç stili eklendi.
+- `app/globals.css` — referans `/oyun-arsivi` paleti tüm yüzeylere uygulandı (zemin, üst bar, hero, panel, input, kart, rozet ve ilerleme çubukları); site genelinde tek renk dili.
+- `components/site/SiteApp.js` — oynatma listeleri sayfası referans düzende yeniden kuruldu; `türListeleri` gerçek veriden türetildi, `koleksiyon` metni `oynatma listesi` yapıldı.
+- `components/site/PlaylistCard.js` — `param` desteğiyle tür listeleri `genre` filtresine bağlandı.
+- `components/site/SiteApp.js` — Premium Seri Merkezi: durum kovası, harf dizini, sıralama paneli ve dört özet kartı; `serileriSırala`, `seriKovası`, `seriHarfleri` yardımcıları.
+- `components/site/SeriesPanel.js` — premium seri kartı: kapak, durum, ilerleme, sıradaki bölüm, oyun listesi ve gerçek bağlantılar.
+- `app/globals.css` — `.seriesSortPanel`, `.alphaMini`, `.seriesGrid`, `.premiumSeriesCard`, `.progressMini`, `.premiumLine` stilleri.
+- `components/site/SiteApp.js` — `akilli`, `numeric`, `series`, `status`, `new` sıralama modları gerçek video alanları üzerinde uygulandı.
+- `components/site/CalendarGrid.js` — referans ay görünümü: özet şeridi, saniyelik saat, bugün vurgusu, kapaklı etkinlik hücreleri ve yaklaşan yayınlar listesi; tüm değerler yerel etkinlik kayıtlarından gelir.
+- `components/site/SiteApp.js` — saniyelik `şimdi` durumu, takvim hero metni/butonları ve yönetim formuna gerçek `type`, `gameTitle`, `episodeNumber`, `cover` alanları.
+- `components/site/SiteApp.js` — `/status` public durum merkezi: 8 durum kartı, kontrol listesi, gerçek güncelleme notları ve takvim özeti; tüm metinler yerel moda uyarlandı.
+- `components/site/SiteApp.js` — `/site-rehberi` referans rehber düzeni: `guideHero`, üç değerli skor, altı kart ve gerçek yerel notlardan `guideTimeline`.
+- `components/site/SiteApp.js` — `/yonetim/oyun-ekle` emojili form; `📌 Durum` tıklanabilir buton grubu, `🏷️ Tür / Kategori` yazılabilir alan ve 20 türlü emoji listesi.
+- `lib/constants.js` — `STATUS_EMOJİ` / `GENRE_EMOJİ` paylaşılan eşlemeleri, `TPS` ve `Gizlilik` türleri; `FilterPanel` ortak durum emojisini kullanıyor.
+- `lib/utils.js` — `tarih` / `tarihGirdi` yardımcıları: ISO ve eski metin tarihleri uzun Türkçe biçime çeviriyor, takvim input'una ISO değer veriyor.
+- `components/site/VideoCard.js`, `components/admin/AdminVideoTable.js` — tarih gösterimi uzun biçime geçirildi.
+- `components/site/SiteApp.js` — `01 Temel Bilgiler`, `02 Görseller`, `03 Etiketler ve Kaynaklar` bölüm başlıkları; `🎮 Platformlar` alanı; 11 hazır etiket butonu; etiketlerden sonra YouTube Playlist URL alanı ve paneli eklendi.
+- `components/admin/AdminSupabaseManager.js`, `app/yonetim/supabase/page.js` — `/yonetim/supabase` bağlantı testi, 10 Türkçe tablo (videolar, seriler, oynatma listeleri dahil), yükleme/çekme/boşaltma butonları; yerel veri korunur.
+- `lib/supabase/istemci.js`, `donusum.js`, `yetki.js`, `api.js` — sunucu tarafı REST istemcisi, yerel↔Türkçe alan eşlemesi ve anahtarsız tarayıcı erişimi;
+- `app/api/supabase/durum/route.js`, `veri/route.js`, `temizle/route.js` — Supabase durum, veri eşitleme ve boşaltma endpoint'leri;
+- `public/sql/hayatimiz-oyun-turkce-tablolar.sql` — eski public tablolarını kaldırıp boş Türkçe tabloları RLS ile kurar;
+- `components/admin/AdminRoleGuideManager.js` — `/yetkili-rehberi` 10 rollü katalog, erişim sınıfları, atanabilir roller ve güvenlik kuralları;
+- `components/admin/AdminDataHealthManager.js` — `/yonetim/veri-sagligi` 15 gerçek kontrol, genel sağlık skoru, koruma durumu ve yerel JSON/CSV yedekleme;
+- `components/admin/AdminUsersManager.js` — `/yonetim/kullanicilar` emoji rolleri, ekleme/düzenleme/silme, banlama, arama/filtre ve gerçek `hyo_users_v1` kayıtları; kurucu ve kendi hesabı korumaları bileşende.
+- `components/admin/AdminMaintenanceManager.js` — `/yonetim/bakim-modu` yapılandırma formu, dört özet kartı ve yerel önizleme; durum bayrağı `hyo_maintenance_v1`, mesaj/yüzde/tahmini açılış `hyo_maintenance_config_v1`. Public bakım ekranı ve admin bypass mantığı değişmedi.
+- `components/admin/AdminUpdatesManager.js` — `/yonetim/guncelleme-notlari` güncelleme kartları; `Sürüm / Durum / Başlık / Özet` alanları gerçek `hyo_notes_v1` kayıtlarına yazılır. Menüdeki `Notlar` görünen adı `Güncellemeler` oldu; rota aynı.
+- `components/admin/AdminCalendarManager.js` — `/yonetim/yayin-takvimi` ay kutusu düzeni; gerçek `hyo_events_v1` kayıtları, uzun bugün tarihi/saati ve kutu içinde yeşil bugün vurgusu. Public takvim bileşeni değişmedi.
+- `components/admin/AdminEpisodeTracker.js` — `/yonetim/bolum-takibi` sayfası; SectionHead + boş durum + gerçek `episodes` / `watched` kartları. YouTube bağlantısı kayıtta tutulur, API olmadan bölüm çekimi yapılmaz.
+- `app/yonetim/seriler/page.js`, `components/admin/AdminSeriesManager.js` — yönetim seri merkezi; `ADMIN_NAV` içinde `Videolar`dan sonra `🎬 Seriler`, rota `/yonetim/seriler`. Diğer yönetim rotaları aynı.
+- `lib/constants.js`, `lib/utils.js` — isteğe bağlı `seriesOrder` alanı; eski kayıtlar etkilenmiyor.
+- `components/site/SiteApp.js` — yönetim `Videolar` başlığında beş buton: `Yeni Video`, `Yerel Veriden Çek`, `Oynatma Listeleri`, `Serileri Yönet`, `Bölüm Takibi`. `Örnekleri Geri Yükle` kaldırıldı; rotalar ve korunan etiketler aynı, demo veri üretilmiyor.
+- `components/site/SiteApp.js`, `components/admin/AdminShell.js`, `app/globals.css` — `/giris-yap` ve `/kayit-ol` profesyonel iki kolonlu formlar: alan etiketleri, şifre göster/gizle, satır içi hata, gerçek kayıt/e-posta kontrolü, girişte `Beni hatırla`. Test girişi butonları ve yetkisiz alan mesajındaki test ifadesi kaldırıldı; kurucu girişi korundu.
+- `lib/constants.js` — `HAZIR_ETIKETLER` listesi; `playlistUrl` veri modelinde korunuyor ve formdan yazılabiliyor.
+- `lib/constants.js`, `lib/utils.js` — kayıt modeline `rawgId`, `rawgSlug`, `steamAppId`, `score`, `metaSource`, `story`, `characters` eklendi; hepsi isteğe bağlı, eski kayıtlar etkilenmiyor. `description` formdan kaldırıldı, veri modelinde korunuyor.
+- `components/site/SiteApp.js`, `app/globals.css` — video adı yanında `.inputRow` ve `🔍 Çek` butonu; küçük ekranlarda dikey dizilim.
+- `lib/constants.js`, `lib/utils.js` — kayıt modeline isteğe bağlı `platforms` alanı eklendi; eski kayıtlar etkilenmiyor.
+- `components/ui/Hero.js` — `className` / `badgeClass` prop'ları; mevcut kullanımlar etkilenmedi.
+- `app/globals.css` — `.calendarStats`, `.todayClockCard`, `.publicMonthCalendar`, `.publicMonthCell`, `.publicTinyEvent`, `.coverEvent` ve mobil kırılımlar.
+- `MASTER OKU.md`, `CHANGELOG.md`, `tests/DOGRULAMA.md`, ilgili `OKU.md` dosyaları.
+- `components/site/SiteApp.js` — `kanalÇek()` tek çekim çekirdeği: kanal videoları (canlı yayın + uzun video) zorunlu, gerçek listeler bağımsız çağrılır; liste başarısızsa videolar yine eklenir, kanal başarısızsa yazım yapılmaz. Başarıda yeni yayınlar/seri düzeltmesi/takip/sync meta/Supabase güncellenir; `youtubeIstekKaydet()` günlük sayacı depodan okur. `serileriSırala()` / `serilerSayfa()` gerçek listelerle dizi/sezon blokları üretir (`… Serisi` franchise, oyun listeleri sezon, videolar bölüm). `oynatmaListeleriniTüret()` gerçek YouTube listelerini önce kullanır, yoksa yerel gruplara düşer; `videolarıFiltrele()` `playlist` parametresini gerçek `videoIds` ile eşleştirir; `listelerSayfa()` gerçek liste kartlarını ve YouTube bağlantılarını gösterir.
+- `components/site/PlaylistCard.js` — gerçek liste kimliği, kapak, video sayısı, YouTube URL ve seri bilgisi; yerel listelerde `series`/`genre` filtresi korundu.
+- `components/site/FilterPanel.js` — `📺 Oynatma Listesi` seçimi ve `playlist` sorgu parametresi; form `key`'i liste sayısını da izliyor. `📅 En Eski YouTube Yayını` / `🆕 En Yeni YouTube Yayını (Canlılar Önce)` seçenekleri eklendi (toplam 9 sıralama); `VideoCard` canlı rozeti ve YouTube tarihini gösteriyor.
+- `components/admin/AdminDuzenlemeTakibi.js` — `📥 Çek` ve `🔄 Senkronize Et` açıklamaları tam çekim + uygulama akışına uyarlandı; liste hatası video eklemeyi engellemiyor.
+- `lib/youtubeListeler.js`, `lib/utils.js`, `components/site/SeriesPanel.js`, `app/globals.css` — `sezonAdıBul()` / `sezonluSeriler()` gerçek listeleri franchise/sezon olarak ayırıyor, başlıktan sezon adı türetiyor; `SeriesPanel` 🎞️ sezon blokları ve `.seasonBlock` / `.seasonTitle` / `.seasonRows` stilleri eklendi.
+- `app/globals.css` — `.playlistKapak` gerçek YouTube listesi kartı görseli; dosya sonundaki **v0.2.0 Obsidyen/IRIS tasarım katmanı** tüm public ve yönetim yüzeylerinin renk, tipografi, kart, form, tablo, takvim ve etkileşim dilini yeniden tanımlar.
+- `components/layout/TopBar.js` — marka metni için `.brandText` sarmalayıcısı; etiketler ve rota bağlantıları korundu.
+- `components/site/VideoCard.js` — gerçek canlı yayın rozeti `pill-red` tonuyla gösteriliyor; kapak boşsa gerçek `youtubeId` veya `youtubeUrl` / `playlistUrl` içindeki video kimliği üzerinden `i.ytimg.com` thumbnail fallback'i, sahte işaretleme yok.
+- `components/site/SiteApp.js` — `kapakURL()` yardımcısı aynı gerçek thumbnail fallback'ini ana sayfa "İzlemeye Devam" kartlarına uygular.
+- `app/globals.css` — 1920×1080 geri bildirimiyle genişlik sınırı kaldırıldı, üst bar menü/oturum ayırıcıları ve daha açık koyu palet eklendi.
+
+### Silinen Dosyalar
+
+- `components/layout/Sidebar.js` — kategori menüsü üst barda toplandığı için kaldırıldı.
+
+### Kurulan Paketler
+
+- Yok. Mevcut paketler korundu: `next@16.4.6`, `react@19.3.1`, `react-dom@19.3.1`.
+
+### Sayfalar
+
+- `/yonetim/aktivite` eklendi; toplam yönetim rotası 10, tüm rota 24 oldu.
+- Korunan rotalar değişmedi: `/oyun-arsivi`, `/koleksiyonlar`, `/yonetim/mevcut-oyunlar`.
+
+### Bileşenler
+
+- `AdminVideoTable` eklendi; arama, filtre, sıralama, sayfalama ve toplu işlem sağlar.
+- `Sidebar` kaldırıldı; kategoriler yalnızca `TopBar` içinde listelenir.
+- Mevcut bileşenler korundu; yalnızca sürüm sabiti bağlantıları güncellendi.
+
+### API Değişiklikleri
+
+- `GET /api/supabase/durum` — ortam anahtarlarını ve 10 Türkçe tablonun kayıt sayısını okur.
+- `GET /api/supabase/veri` — Türkçe tabloları yerel modele çevirir.
+- `POST /api/supabase/veri` — yerel veriyi tablolara eşitler; yönetim oturumu header'ı gerekir.
+- `DELETE /api/supabase/temizle` — uzak tabloları boşaltır; yerel veriye dokunmaz.
+- Tüm anahtarlar sunucu tarafındadır; tarayıcıya yalnızca sonuç JSON'u döner.
+
+### Veritabanı Değişiklikleri
+
+- `public/sql/hayatimiz-oyun-turkce-tablolar.sql` mevcut tüm public tablolarını CASCADE ile kaldırır; `roller`, `videolar`, `seriler`, `oynatma_listeleri`, `yayin_takvimi`, `kullanicilar`, `guncelleme_notlari`, `bakim_ayarlari`, `aktiviteler`, `site_ayarlari` olmak üzere 10 boş Türkçe tablo kurar.
+- Yeni yerel anahtar: `STORAGE.activity = 'hyo_activity_v1'` korundu; Supabase senkronizasyonu bu anahtarları değiştirmez.
+- `.env.local` içinde `SUPABASE_URL` ve `SUPABASE_SERVICE_ROLE_KEY` tanımlanmadığı sürece site tamamen yerel çalışır. Kullanıcının elindeki anahtarlar eski Supabase'e ait olduğu için kullanılmadı; yalnızca yeni/boş bir projeye ait anahtarlar ileride eklenebilir.
+
+### Yetki Değişiklikleri
+
+- `MANAGEABLE_ROLES = ['uye', 'editor', 'moderator', 'yetkili']` tanımlandı.
+- Ana kurucu e-postasının rolü değiştirilemez.
+- Kayıt formundaki rol seçimi kaldırıldı; yeni hesaplar `uye`, ana kurucu e-postası `kurucu` olarak açılır. Rol değişiklikleri yönetim panelinden yapılır.
+- `Beni hatırla` kapalıyken oturum tarayıcı oturumuyla sınırlı, açıkken `hyo_session_v1` kalıcıdır; Supabase oturum senkronizasyonu değişmedi.
+- Rol değişiklikleri aktivite kaydına işlenir.
+
+### Son Güncelleme
+
+- 28.11.2026 — YouTube tam çekim + uygulama akışı ve gerçek oynatma listelerinin siteye uygulanması eklendi; kanal videoları liste hatasından bağımsız eklenecek şekilde düzeltildi, seriler dizi/sezon mantığına geçti.
+
+## v0.1.0 — Aşama 2
+
+### Oluşturulan Dosyalar
+
+- `package.json`, `next.config.mjs`, `jsconfig.json`, `.gitignore`, `.env.local.example`
+- `app/layout.js`, `app/page.js`, `app/globals.css`, `app/icon.svg`
+- 22 adet `app/**/page.js` dosyası
+- `components/layout/TopBar.js`, `Sidebar.js`, `AdminNav.js`
+- `components/ui/Badge.js`, `Pill.js`, `Hero.js`, `StatCard.js`, `SectionHead.js`, `EmptyState.js`, `SearchForm.js`, `Progress.js`
+- `components/site/SiteApp.js`, `SitePage.js`, `VideoCard.js`, `FilterPanel.js`, `PlaylistCard.js`, `SeriesPanel.js`, `CalendarGrid.js`
+- `components/admin/AdminShell.js`
+- `lib/constants.js`, `lib/utils.js`, `lib/store.js`, `lib/auth.js`
+- `MASTER OKU.md`, `PROJE-MANIFESTO.md`, `CHANGELOG.md`
+- `docs/YOL-HARITASI.md`, `docs/TASARIM-SISTEMI.md`, `tests/DOGRULAMA.md`
+- 34 klasör için `OKU.md`
+
+### Sayfalar
+
+- `/`, `/ana-sayfa`, `/oyun-arsivi`, `/koleksiyonlar`, `/seriler`, `/yayin-takvimi`, `/status`, `/site-rehberi`
+- `/giris-yap`, `/kayit-ol`, `/profil`, `/izle`, `/oyun-detay`
+- `/yonetim` ve 9 alt yönetim rotası (`/yonetim/oyun-duzenle` dahil)
+
+### Son İşlem (28.11.2026)
+
+- Uzak kayıtlar temizlendi: yeni Supabase projesinin 10 Türkçe tablosu boşaltıldı (2910 satır), şema/proje/env korundu; yeni Vercel projesinin 10 deployment'ı silindi, proje/env korundu. Eski Supabase ve eski Vercel projelerine, deployment'lara, alias'lere ve GitHub deposuna dokunulmadı.
+- Local `yedek/hayatimiz-oyun-yedek-2026-11-27.zip` içeriğine döndürüldü; ZIP dışındaki 14 kaynak dosya `%TEMP%\opencode\hyo-local-ekler-2026-11-28` altında saklandı. `.env.local`, `.vercelignore`, `.vercel/`, `node_modules/`, `.next/` ve `yedek/` korundu. Build 30 statik sayfa + 3 dinamik rota ile hatasız; `/ana-sayfa` HTTP 200, önceki `topbar` arayüzü aktif.
+- Yönetim formunun dış API butonları yeniden bağlandı: karantinadaki YouTube/RAWG route'ları geri getirildi, gerçek kanal sabitleri `lib/constants.js` içine eklendi, `SiteApp.js` `rawgÇek()` / `youtubeÇek()` ve bölüm önizlemesiyle güncellendi; `.bolumOnerileri` stilleri eklendi. RAWG 200, YouTube 47 bölüm, konsol hatası 0; build 30 statik + 6 dinamik rota.
+- RAWG çekiminde eski kimlik sorunu giderildi: ad değişince `rawgId` / `rawgSlug` / `steamAppId` temizleniyor, `🔍 Çek` her zaman yazılan adla arama yapıyor. GTA 5 → V, GTA 6 → VI, GTA 4 → IV ardışık doğrulandı; konsol hatası 0.
+- Öncelikli 6 özellik localde tamamlandı: `components/site/SiteApp.js` (`birleşikÇek`, `kanalTara`, `kanaldanAktar`, `kotaRozeti`, `jsonYedekle`, `komutSonuçları`, `devamVideoları`, YouTube istek sayacı), `lib/constants.js` (`STORAGE.youtubeDurum`), `app/globals.css` (18 yeni sınıf), `app/api/youtube/route.js` ve `app/api/youtube/kanal/route.js` (`ok:false` hata gövdesi). Kanal kotaya takılırsa daha önce çekilen gerçek playlist bölümleri yedek aktarım listesi oluyor; sahte veri yok. Testler: build 30 statik + 6 dinamik, 6/6 rota 200, 18/18 CSS sınıfı, RAWG + 47 bölüm, JSON yedek dosyasında anahtar izi yok, komut paleti yönlendirmesi ve kota rozeti doğrulandı. Test kayıtları/oturum silindi; deploy/commit/push yok.
+- Düzenleme Takibi ve YouTube'dan Çek eski davranışıyla geri kuruldu: karantinadaki bileşen/route/lib dosyaları geri getirildi; panelde çekim butonu, takip sayfası, tik işareti, sıralama ve açıkça tıklanan senkronizasyon var. Senkronizasyon gerçek kanal + gerçek oynatma listelerini çeker, seri adlarını listeye göre düzeltir, yeni yayınları arşive ve Supabase'e yazar; çekim tek başına arşive dokunmaz. `duzenleme:<videoId>` işaretleri `site_ayarlari` tablosuna yazılıp geri okunuyor. `/api/youtube/kanal-listeleri` kota hatalarında `ok:false` döndürüyor; eksik `YOUTUBE_KANAL_ID` importu giderildi. Testler: build 30 statik + 7 dinamik, 3 sayfa 200, iki YouTube ucu 200/`ok:false`, 11/11 CSS sınıfı, checkbox + Supabase gövdesi, sıralama, 9 anahtar temizliği, konsol hatası 0. Uzak kayıt/deploy/commit/push yok.
+
+### Son Güncelleme
+
+- 28.11.2026 — v0.2.0, Düzenleme Takibi + YouTube'dan Çek eski akışıyla geri eklendi; `/yonetim/duzenleme-takibi` 200, build 30 statik + 7 dinamik, iki YouTube ucu 200/`ok:false`, 9 test anahtarı temizlendi. Deploy/commit/push yok.
+- 28.11.2026

@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>🎯 v0.2.0 — 100 Özellik Önerisi</title>
+<style>
+  :root {
+    --bg: #050816; --bg2: #071022; --card: #0d1427c7; --card2: #151d37b8;
+    --line: #94a3b833; --text: #f8fafc; --muted: #aebbd1;
+    --red: #ff3158; --blue: #38bdf8; --green: #22c55e; --gold: #f59e0b; --purple: #8b5cf6;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--text); font: 15px/1.6 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: radial-gradient(circle at 6% 6%, #ff31583d, #0000 28%),
+                radial-gradient(circle at 84% 2%, #38bdf82e, #0000 30%),
+                radial-gradient(circle at 70% 85%, #8b5cf629, #0000 34%),
+                linear-gradient(#050816, #071022 45%, #030712);
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 48px 20px 80px; }
+  header { text-align: center; margin-bottom: 42px; }
+  .ver { display: inline-block; padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; color: var(--blue); font-size: 12px; font-weight: 800; letter-spacing: .08em; }
+  h1 { margin: 18px 0 8px; font-size: clamp(28px, 5vw, 46px); letter-spacing: -.03em; }
+  header p { margin: 0 auto; max-width: 720px; color: var(--muted); }
+  .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 18px; }
+  .legend span { font-size: 11px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+  section { margin-top: 38px; }
+  h2 { font-size: 20px; margin: 0 0 16px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+  h2 small { color: var(--muted); font-size: 13px; font-weight: 500; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
+  .card {
+    display: grid; grid-template-columns: 42px 1fr; gap: 12px;
+    padding: 16px; border: 1px solid var(--line); border-radius: 18px;
+    background: linear-gradient(135deg, var(--card), var(--card2));
+    transition: transform .15s ease, border-color .15s ease;
+  }
+  .card:hover { transform: translateY(-3px); border-color: #38bdf877; }
+  .no { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; background: #38bdf81c; color: var(--blue); font-weight: 900; font-size: 13px; }
+  .card h3 { margin: 0 0 6px; font-size: 14px; }
+  .card p { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.55; }
+  .tag { display: inline-block; margin-top: 10px; font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 999px; }
+  .hizli { background: #22c55e22; color: #86efac; }
+  .orta { background: #f59e0b22; color: #fcd34d; }
+  .buyuk { background: #8b5cf622; color: #c4b5fd; }
+  footer { margin-top: 50px; text-align: center; color: var(--muted); font-size: 12px; border-top: 1px solid var(--line); padding-top: 20px; }
+  @media (max-width: 520px) { .grid { grid-template-columns: 1fr; } .wrap { padding: 28px 14px 60px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <span class="ver">v0.2.0 · LOCAL</span>
+  <h1>🎯 100 Özellik Önerisi</h1>
+  <p>Hayatimiz Oyun YouTube arşivi için gerçek YouTube / RAWG / yerel veriyle çalışacak fikirler. Demo veya sahte içerik yok; API anahtarları yalnızca sunucuda tutulur.</p>
+  <div class="legend">
+    <span class="hizli">Hızlı — hazır altyapı</span>
+    <span class="orta">Orta — birkaç saat</span>
+    <span class="buyuk">Büyük — plan gerekir</span>
+  </div>
+</header>
+
+<section>
+<h2>📦 A. İçerik &amp; Meta <small>(1–15)</small></h2>
+<div class="grid">
+<div class="card"><div class="no">01</div><div><h3>🧩 Birleşik çekim</h3><p>Oyun adını yazınca RAWG kapak/tür/tarih ve playlist bölümleri tek butonla formu doldursun; iki ayrı çağrı yerine tek akış.</p><span class="tag hizli">Hızlı</span></div></div>
+<div class="card"><div class="no">02</div><div><h3>🔎 RAWG sonuç seçici</h3><p>Arama daha geniş yapılıp birden fazla eşleşme listelensin; GTA V, IV ve VI arasında kullanıcı doğru olanı seçebilsin.</p><span class="tag orta">Orta</span></div></div>
+<div class="card"><div class="no">03</div><div><h3>🎮 Steam detay katmanı</h3><p>RAWG kaydındaki Steam app ID üzerinden fiyat, sistem gereksinimleri ve kullanıcı puanı eklenir; anahtar yine sunucuda kalır.</p><span class="tag orta">Orta</span></div></div>
+<div class="card"><div class="no">04</div><div><h3>🗂️ IGDB alternatifi</h3><p>RAWG’de bulunmayan oyunlar için ikinci bir oyun veritabanı kaynağı; kayıt bulunamadığında otomatik yedek arama.</p><span class="tag buyuk">Büyük</span></div></div>
+<div class="card"><div class="no">05</div><div><h3>🔢 Başlıktan bölüm ayrıştırma</h3><p>"Spider-Man 3.Bölüm" gibi başlıklardan seri adı ve bölüm numarası otomatik çıkarılıp ilgili alanlara yazılsın.</p><span class="tag hizli">Hızlı</span></div></div>
+<div class="card"><div class="no">06</div><div><h3>♻️ Toplu meta yenileme</h3><p>Kapak veya tarihi eksik eski kayıtlar tek tıkla RAWG’den yeniden çekilsin; sadece boş alanlar güncellensin.</p><span class="tag orta">Orta</span></div></div>
+<div class="card"><div class="no">07</div><div><h3>🖼️ Kapak optimizasyonu</h3><p>Çekilen kapak URL’si WebP’ye çevrilip boyutu küçültülsün; sayfa daha hızlı açılsın, bant genişliği azalsın.</p><span class="tag orta">Orta</span></div></div>
+<div class="card"><div class="no">08</div><div><h3>🔗 Kırık bağlantı tespiti</h3><p>Kapak ve playlist URL’leri periyodik kontrol edilsin; 404 dönenler veri sağlığı panelinde işaretlensin.</p><span class="tag orta">Orta</span></div></div>
+<div class="card"><div class="no">09</div><div><h3>📝 Açıklama aktarımı</h3><p>RAWG’den gelen oyun açıklaması, kullanıcı açıklama yazmadıysa forma otomatik doldurulsun (mevcut korunur).</p><span class="tag hizli">Hızlı</span></div></div>
+<div class="card"><div class="no">10</div><div><h3>🏷️ Etiket önerisi</h3><p>RAWG türü ile mevcut etiket havuzu karşılaştırılıp uygun etiketler önerilsin, tek tıkla eklensin.</p><span class="tag hizli">Hızlı</span></div></div>
+<div class="card"><div class="no">11</div><div><h3>🌐 Dil alanı</h3><p>Her videoya "Türkçe altyazı / dublaj / İngilizce" gibi dil bilgisi eklenip public kartta gösterilsin.</p><span class="tag hizli">Hızlı</span></div></div>
+<div class="card"><div class="no">12</div><div><h3>⏱️ Video süresi</h3><p>YouTube API’den tek video için süre bilgisi çekilip kayda eklenir; izleme tahmini yapılabilir.</p><span class="tag orta">Orta</span></div></div>
+<div class="card"><div class="no">13</div><div><h3>📅 Yayın tarihi doğrulama</h3><p>Formdaki çıkış tarihi ile YouTube yayın tarihi karşılaştırılıp tutarsızlık uyarısı verilsin.</p><span class="tag orta">Orta</span></div></div>
+<div class="card"><div class="no">14</div><div><h3>⭐ Öne çıkan video</h3><p>Seçili videolar ana sayfada özel bir şeritte gösterilsin; sıralama yönetimden değiştirilebilsin.</p><span class="tag hizli">Hızlı</span></div></div>
+<div class="card"><div class="no">15</div><div><h3>⚠️ İçerik uyarısı</h3><p>Spoiler veya yaş uyarısı alanı eklenip izle sayfasında oynatıcı üstünde görüntülensin.</p><span class="tag hizli">Hızlı</span></div></div>
+</div>
+</section>
+
+<section>
+<h2>📺 B. YouTube &amp; Kanal <small>(16–30)</small></h2>
+<div class="grid">
+<div class="card"><div class="no">16</div><div><h3>📥 Kanal taramasını arşive aktar</h3><p>/api/youtube/kanal ile çekilen gerçek videolar listelenip biri seçildiğinde form otomatik doldurulsun.</p><span class="tag hizli">Hızlı</span></div></div>
+<div class="card"><div class="no">17</div><div><h3>🆕 Yeni bölüm farkı</h3><p>Playlist’te kayıtlı bölüm sayısından fazla video varsa "yeni bölüm var" rozeti çıksın.</p><span class="tag hizli">Hızlı</span></div></div>
+<div class="card"><div class="no">18</div><div><h3>📊 Kanal istatistikleri</h3><p>Abone ve toplam video sayısı kanal API’sinden okunup yönetim panelinde gösterilsin.</p><span class="tag orta">Orta</span></div></div>
+<div class="card"><div class="no">19</div><div><h3>🔋 Kota rozeti</h3><p>YouTube günlük kotası dolmadan önce panelde uyarı gösterilsin; 502 hata mesajı yerine önceden bilgi verilsin.</p><span class="tag orta">Orta</span></div></div>
+<div class="card"><div class="no">20</div><div><h3>🎬 Tek video meta çekimi</h3><p>Playlist yerine tek bir YouTube video URL’sinden başlık, açıklama ve thumbnail alınsın.</p><span class="tag orta">Orta</span></div></div>
+<div class="card"><div class="no">21</div><div><h3>👁️ Görüntülenme / yorum</h3><p>Video başına görüntülenme ve yorum sayısı oynatıcı yanında gösterilsin (API kotasına göre önbellekle).</p><span class="tag orta">Orta</span></div></div>
+<div class="card"><div class="no">22</div><div><h3>🖼️ Thumbnail galerisi</h3><p>Bir videonun farklı çözünürlükteki kapakları seçilip kayda kapak olarak atanabilsin.</p><span class="tag hizli">Hızlı</span></div></div>
+<div class="card"><div class="no">23</div><div><h3>↕️ Playlist sırası</h3><p>Çekilen bölümlerin YouTube sırası kaydedilsin; oynatıcıda bölümler aynı düzenle listelensin.</p><span class="tag orta">Orta</span></div></div>
+<div class="card"><div class="no">24</div><div><h3>⚖️ Playlist karşılaştırma</h3><p>İki playlist’in bölüm başlıkları karşılaştırılıp farklar tablo halinde gösterilsin.</p><span class="tag buyuk">Büyük</span></div></div>
+<div class="card"><div class="no">25</div><div><h3>🔔 Yeni bölüm bildirimi</h3><p>Kanal taraması sonucu kayıtlı olmayan videolar panelde "yeni" olarak işaretlensin.</p><span class="tag hizli">Hızlı</span></div></div>
+<div class="card"><div class="no">26</div><div><h3>📱 Shorts ayrımı</h3><p>Kısa videolar otomatik etiketlenip arşivde ayrı bir filtre seçeneği olsun.</p><span class="tag hizli">Hızlı</span></div></div>
+<div class="card"><div class="no">27</div><div><h3>🔴 Canlı yayın geçmişi</h3><p>Canlı yayın kayıtları ayrı bir sekmede toplansın; arşivde normal videolarla karışmasın.</p><span class="tag orta">Orta</span></div></div>
+<div class="card"><div class="no">28</div><div><h3>🕳️ Silinmiş video tespiti</h3><p>YouTube’dan kaldırılmış videolar kayıtta "erişilemez" olarak işaretlensin.</p><span class="tag orta">Orta</span></div></div>
+<div class="card"><div class="no">29</div><div><h3>🔄 Liste otomatik senkronu</h3><p>Kanal playlist’leri belirli aralıklarla yenilenip seri adları gerçek listelere göre güncellensin.</p><span class="tag orta">Orta</span></div></div>
+<div class="card"><div class="no">30</div><div><h3>🎛️ Oynatıcı kontrolleri</h3><p>Oynatma hızı, döngü ve bölüm atlama butonları izle sayfasına eklenirken YouTube gömme korunsun.</p><span class="tag orta">Orta</span></div></div>
+</div>
+</section>
+
+<section>
+<h2>🛡️ C. Yönetim &amp; Veri <small>(31–45)</small></h2>
+<div class="grid">
+<div class="card"><div class="no">31</div><div><h3>💾 JSON yedekleme</h3><p>Yerel videolar, seriler, listeler ve ayarlar tek dosya olarak indirilsin; tarih damgalı olsun.</p><span class="tag hizli">Hızlı</span></div></div>
+<div class="card"><div class="no">32</div><div><h3>📂 Geri yükleme sihirbazı</h3><p>JSON veya mevcut ZIP yedeği seçilip önizleme sonrası geri yüklensin; mevcut veri korunsun.</p><span class="tag orta">Orta</span></div></div>
+<div class="card"><div class="no">33</div><div><h3>📥 CSV içe aktarma</h3><p>CSV’den toplu video ekleme; eksik alanlar uyarıyla gösterilsin, hatalı satırlar atlansın.</p><span class="tag orta">Orta</span></div></div>
+<div class="card"><div class="no">34</div><div><h3>📤 Excel / CSV dışa aktarma</h3><p>CSV’ye ek olarak Excel uyumlu biçim ve seçili alanları içeren rapor dosyası.</p><span class="tag hizli">Hızlı</span></div></div>
+<div class="card"><div class="no">35</div><div><h3>↩️ Geri al / ileri al</h3><p>Son kayıt ve silme işlemleri geçmişe alınsın; yanlışlıkla silinen kayıt tek tıkla geri gelsin.</p><span class="tag orta">Orta</span></div></div>
+<div class="card"><div class="no">36</div><div><h3>🗑️ Çöp kutusu</h3><p>Silinen videolar kalıcı olarak kalkmak yerine çöp kutusuna taşınıp 30 gün sonra temizlensin.</p><span class="tag orta">Orta</span></div></div>
+<div class="card"><div class="no">37</div><div><h3>🧾 Değişiklik geçmişi</h3><p>Kim, ne zaman, hangi alanı değiştirdi? Aktivite akışına detaylı kayıt düşülsün.</p><span class="tag hizli">Hızlı</span></div></div>
+<div class="card"><div class="no">38</div><div><h3>📝 Form taslağı</h3><p>Yarım kalan form yerel olarak saklanıp sayfa yenilense bile devam edilebilsin.</p><span class="tag hizli">Hızlı</span></div></div>
+<div class="card"><div class="no">39</div><div><h3>⌨️ Klavye kısayolları</h3><p>Yeni video, kaydet, çek, ara işlemleri için kısayollar ve yardım penceresi.</p><span class="tag hizli">Hızlı</span></div></div>
+<div class="card"><div class="no">40</div><div><h3>🧹 Toplu alan güncelleme</h3><p>Seçili videoların tür, seri veya platform alanı tek işlemle değiştirilebilsin.</p><span class="tag hizli">Hızlı</span></div></div>
+<div class="card"><div class="no">41</div><div><h3>🩺 Otomatik veri taraması</h3><p>Veri sağlığı paneli açıldığında eksik kapak, boş tarih ve geçersiz URL otomatik taranarak listelensin.</p><span class="tag hizli">Hızlı</span></div></div>
+<div class="card"><div class="no">42</div><div><h3>👯 Yinelenen video tespiti</h3><p>Aynı YouTube ID’si veya çok benzeyen başlıkları olan kayıtlar birleştirilmek için listelensin.</p><span class="tag orta">Orta</span></div></div>
+<div class="card"><div class="no">43</div><div><h3>⚠️ Eksik alan uyarıları</h3><p>Kayıt kaydedilirken zorunlu olmayan ama boş kalan önemli alanlar için nazik uyarı çıksın.</p><span class="tag hizli">Hızlı</span></div></div>
+<div class="card"><div class="no">44</div><div><h3>📜 API çağrı log’u</h3><p>RAWG ve YouTube isteklerinin zamanı, sonucu ve hata mesajı yönetim panelinde görülebilsin.</p><span class="tag orta">Orta</span></div></div>
+<div class="card"><div class="no">45</div><div><h3>🔐 Rol bazlı alan gizleme</h3><p>Kurucu dışındaki roller rawgId, API alanları ve tehlikeli işlemleri görmesin.</p><span class="tag orta">Orta</span></div></div>
+</div>
+</section>
+
+<section>
+<h2>🎨 D. Public / Kullanıcı <small>(46–60)</small></h2>
+<div class="grid">
+<div class="card"><div class="no">46</div><div><h3>▶️ İzlemeye devam</h3><p>Kaldığımız bölüm sayısı toplam bölümden az olan videolar ana sayfada ilerleme çubuğuyla gösterilsin.</p><span class="tag hizli">Hızlı</span></div></div>
+<div class="card"><div class="no">47</div><div><h3>🧰 Gelişmiş filtre</h3><p>Tür, yıl, seri, durum ve dil birlikte filtrelensin; "yarım kaldı" ve "hiç izlenmedi" seçenekleri olsun.</p><span class="tag orta">Orta</span></div></div>
+<div class="card"><div class="no">48</div><div><h3>🌗 Aydınlık tema</h3><p>Koyu tema korunurken kullanıcı açık temaya geçebilsin; tercih tarayıcıda saklansın.</p><span class="tag orta">Orta</span></div></div>
+<div class="card"><div class="no">49</div><div><h3>🖱️ Kart önizleme</h3><p>Video kartının üzerine gelince thumbnail büyüsün ve kısa açıklama görünsün.</p><span class="tag hizli">Hızlı</span></div></div>
+<div class="card"><div class="no">50</div><div><h3>❤️ Favoriler</h3><p>İzleme listesi oluşturulsun; favoriler ayrı bir koleksiyonda toplansın.</p><span class="tag hizli">Hızlı</span></div></div>
+<div class="card"><div class="no">51</div><div><h3>⭐ Puanlama</h3><p>5 yıldız üzerinden oy verilsin; ortalama puan public kartlarda gösterilsin.</p><span class="tag hizli">Hızlı</span></div></div>
+<div class="card"><div class="no">52</div><div><h3>💬 Yerel yorum</h3><p>Kayıt başına yorum eklenip oturum sahibiyle gösterilsin; Supabase’e geçince uzak veriye taşınır.</p><span class="tag orta">Orta</span></div></div>
+<div class="card"><div class="no">53</div><div><h3>📣 Paylaşım butonları</h3><p>Video ve koleksiyon bağlantısı için X, WhatsApp ve bağlantı kopyalama seçenekleri.</p><span class="tag hizli">Hızlı</span></div></div>
+<div class="card"><div class="no">54</div><div><h3>🧩 Embed kodu</h3><p>YouTube gömme kodu tek tıkla kopyalansın; genişlik/yükseklik seçilebilsin.</p><span class="tag hizli">Hızlı</span></div></div>
+<div class="card"><div class="no">55</div><div><h3>📈 İlerleme kaydı</h3><p>"Kaldığım bölüm" alanı izle sayfasından artırılabilsin; değişiklik otomatik kaydedilsin.</p><span class="tag hizli">Hızlı</span></div></div>
+<div class="card"><div class="no">56</div><div><h3>↔️ Sürükle-bırak koleksiyon</h3><p>Oynatma listesi kartlarının sırası fareyle değiştirilip kaydedilsin.</p><span class="tag orta">Orta</span></div></div>
+<div class="card"><div class="no">57</div><div><h3>📱 Responsive iyileştirme</h3><p>Mobil ve tablet için form ve kart düzenleri daha okunaklı hale getirilsin.</p><span class="tag orta">Orta</span></div></div>
+<div class="card"><div class="no">58</div><div><h3>⏳ Skeleton yükleme</h3><p>Supabase / API beklerken boş ekran yerine iskelet kartlar gösterilsin.</p><span class="tag hizli">Hızlı</span></div></div>
+<div class="card"><div class="no">59</div><div><h3>🚧 Özel hata sayfaları</h3><p>404 ve 500 için siteyle uyumlu, aramaya yönlendiren özel sayfalar.</p><span class="tag hizli">Hızlı</span></div></div>
+<div class="card"><div class="no">60</div><div><h3>🗺️ Site haritası</h3><p>`sitemap.xml` ve `robots.txt` otomatik üretilsin; arama motorları public rotaları görsün.</p><span class="tag hizli">Hızlı</span></div></div>
+</div>
+</section>
+
+<section>
+<h2>🔍 E. Arama &amp; Keşif <small>(61–70)</small></h2>
+<div class="grid">
+<div class="card"><div class="no">61</div><div><h3>⌘ Global arama</h3><p>Ctrl+K ile açılan komut paleti videolar, seriler ve yönetim rotalarında arama yapsın.</p><span class="tag orta">Orta</span></div></div>
+<div class="card"><div class="no">62</div><div><h3>✍️ Arama önerisi</h3><p>Yazarken gerçek kayıtlardan gelen başlık ve seri önerileri altda listelensin.</p><span class="tag hizli">Hızlı</span></div></div>
+<div class="card"><div class="no">63</div><div><h3>🎤 Sesli arama</h3><p>Tarayıcı desteği varsa mikrofonla oyun adı aransın; destek yoksa buton gizlensin.</p><span class="tag orta">Orta</span></div></div>
+<div class="card"><div class="no">64</div><div><h3>☁️ Etiket bulutu</h3><p>En çok kullanılan etiketler boyutlandırılmış bulut olarak gösterilip tıklanınca filtrelensin.</p><span class="tag hizli">Hızlı</span></div></div>
+<div class="card"><div class="no">65</div><div><h3>🧠 Benzer oyunlar</h3><p>Aynı tür ve seriye sahip kayıtlar "bunları da izle" bölümünde önerilsin.</p><span class="tag hizli">Hızlı</span></div></div>
+<div class="card"><div class="no">66</div><div><h3>🎲 Şans getir</h3><p>Rastgele bir video seçip izle sayfasına yönlendirsin; örnek içerik değil gerçek kayıt.</p><span class="tag hizli">Hızlı</span></div></div>
+<div class="card"><div class="no">67</div><div><h3>🗓️ Zaman çizelgesi</h3><p>Videolar yıllara göre gruplanıp yatay bir zaman çizelgesinde gezilebilsin.</p><span class="tag orta">Orta</span></div></div>
+<div class="card"><div class="no">68</div><div><h3>🗺️ Seri ilerleme haritası</h3><p>Her seri için izlenen / kalan bölüm kutucukları görsel olarak gösterilsin.</p><span class="tag orta">Orta</span></div></div>
+<div class="card"><div class="no">69</div><div><h3>🤔 Bu hafta ne izlesek?</h3><p>Durumu "Devam Eden" olan ve kaldığı bölümü bulunan üç kayıt önerilsin.</p><span class="tag hizli">Hızlı</span></div></div>
+<div class="card"><div class="no">70</div><div><h3>📰 RSS / JSON feed</h3><p>Son eklenen videolar için RSS ve JSON akışı yayınlansın; harici okuyucular takip edebilsin.</p><span class="tag orta">Orta</span></div></div>
+</div>
+</section>
+
+<section>
+<h2>📊 F. İstatistik &amp; Rapor <small>(71–80)</small></h2>
+<div class="grid">
+<div class="card"><div class="no">71</div><div><h3>📈 İzleme istatistikleri</h3><p>Toplam eklenen video, bölüm ve izlenen bölüm sayıları tek ekranda özetlensin.</p><span class="tag hizli">Hızlı</span></div></div>
+<div class="card"><div class="no">72</div><div><h3>🥧 Tür dağılımı</h3><p>Türlere göre video sayıları pasta/çubuk grafikle gösterilsin; veriden üretilsin.</p><span class="tag orta">Orta</span></div></div>
+<div class="card"><div class="no">73</div><div><h3>📶 Seri ilerlemesi</h3><p>Seri bazında tamamlanma yüzdesi hesaplanıp sıralı ilerleme çubukları gösterilsin.</p><span class="tag hizli">Hızlı</span></div></div>
+<div class="card"><div class="no">74</div><div><h3>🗓️ Aylık ekleme grafiği</h3><p>Kayıtların yayın/eklenme tarihine göre aylık dağılımı çizilsin.</p><span class="tag orta">Orta</span></div></div>
+<div class="card"><div class="no">75</div><div><h3>🏆 En çok izlenenler</h3><p>İzlenen bölüm sayısına göre ilk 10 video listelensin (yerel ilerleme verisinden).</p><span class="tag hizli">Hızlı</span></div></div>
+<div class="card"><div class="no">76</div><div><h3>✅ Tamamlanan seriler</h3><p>Tüm bölümleri izlenen seriler sayacı ve rozetleri public profile eklensin.</p><span class="tag hizli">Hızlı</span></div></div>
+<div class="card"><div class="no">77</div><div><h3>🎯 Haftalık hedef</h3><p>Kullanıcı haftalık bölüm hedefi belirleyip ilerlemesini görsün; veri yine yerel kalsın.</p><span class="tag orta">Orta</span></div></div>
+<div class="card"><div class="no">78</div><div><h3>📅 Takvim dışa aktarma</h3><p>Yayın takvimi `.ics` olarak indirilsin; Google ve Apple Calendar’a aktarılabilsin.</p><span class="tag hizli">Hızlı</span></div></div>
+<div class="card"><div class="no">79</div><div><h3>📬 Haftalık özet</h3><p>Yeni eklenen videolar ve tamamlanan seriler panelde haftalık özet kartı olarak sunsun.</p><span class="tag orta">Orta</span></div></div>
+<div class="card"><div class="no">80</div><div><h3>📦 Veri boyutu göstergesi</h3><p>localStorage kullanımı ve kayıt sayısı veri sağlığı panelinde görülebilsin.</p><span class="tag hizli">Hızlı</span></div></div>
+</div>
+</section>
+
+<section>
+<h2>⚙️ G. Altyapı &amp; Entegrasyon <small>(81–90)</small></h2>
+<div class="grid">
+<div class="card"><div class="no">81</div><div><h3>☁️ Supabase geçişi</h3><p>10 boş Türkçe tabloya gerçek veri yüklenip yerel veriyle eşleştirilsin; şema hazır.</p><span class="tag buyuk">Büyük</span></div></div>
+<div class="card"><div class="no">82</div><div><h3>🔄 Çift yön senkron</h3><p>Yerel değişiklikler Supabase’e, uzak değişiklikler yerel arayüze aktarılsın; çakışma uyarısı verilsin.</p><span class="tag buyuk">Büyük</span></div></div>
+<div class="card"><div class="no">83</div><div><h3>🔑 Anahtar yönetimi</h3><p>API anahtarları sunucuda tutulmaya devam ederken yönetimde "tanımlı / eksik" durumları görülebilsin.</p><span class="tag orta">Orta</span></div></div>
+<div class="card"><div class="no">84</div><div><h3>🚀 Sürüm notları paneli</h3><p>Changelog’den sürüm notları okunup yönetim alt menüsünde listelensin.</p><span class="tag hizli">Hızlı</span></div></div>
+<div class="card"><div class="no">85</div><div><h3>📴 PWA desteği</h3><p>Site ev ekranına eklenebilsin; temel sayfalar çevrimdışı açılsın.</p><span class="tag buyuk">Büyük</span></div></div>
+<div class="card"><div class="no">86</div><div><h3>🧱 Service worker önbellek</h3><p>Kapaklar ve statik sayfalar önbelleğe alınsın; tekrar ziyaretler hızlansın.</p><span class="tag orta">Orta</span></div></div>
+<div class="card"><div class="no">87</div><div><h3>🖼️ next/image optimizasyonu</h3><p>RAWG ve YouTube thumbnail’ları optimize edilmiş bileşenle sunulsun.</p><span class="tag orta">Orta</span></div></div>
+<div class="card"><div class="no">88</div><div><h3>🛑 Rate limiting</h3><p>API rotaları açık olduğu için kötüye kullanımı önleyen basit istek sınırı eklensin.</p><span class="tag orta">Orta</span></div></div>
+<div class="card"><div class="no">89</div><div><h3>🛡️ CSP başlıkları</h3><p>İçerik güvenlik politikası eklenip gömme videoların çalışmaya devam ettiği doğrulansın.</p><span class="tag buyuk">Büyük</span></div></div>
+<div class="card"><div class="no">90</div><div><h3>🌍 TR / EN dil desteği</h3><p>Arayüz metinleri iki dilde hazırlansın; Türkçe varsayılan kalsın.</p><span class="tag buyuk">Büyük</span></div></div>
+</div>
+</section>
+
+<section>
+<h2>🤖 H. Otomasyon &amp; Yardımcı <small>(91–100)</small></h2>
+<div class="grid">
+<div class="card"><div class="no">91</div><div><h3>🧹 Seri adı düzeltme</h3><p>Kanal playlist’lerinden gelen gerçek seri adları kayıtlardaki eski adlarla değiştirilsin.</p><span class="tag hizli">Hızlı</span></div></div>
+<div class="card"><div class="no">92</div><div><h3>🔢 Bölüm numarası çıkarma</h3><p>Başlıklardaki "1.Bölüm", "Bölüm 2" gibi ifadeler sayıya çevrilip watched alanıyla eşleşsin.</p><span class="tag hizli">Hızlı</span></div></div>
+<div class="card"><div class="no">93</div><div><h3>👯 Playlist tekrarı</h3><p>Aynı playlist URL’sine sahip kayıtlar tespit edilip birleştirme önerilsin.</p><span class="tag hizli">Hızlı</span></div></div>
+<div class="card"><div class="no">94</div><div><h3>🗓️ Takvim otomatik dolumu</h3><p>Youtube yayın tarihi olan videolar yayın takvimine otomatik eklensin.</p><span class="tag orta">Orta</span></div></div>
+<div class="card"><div class="no">95</div><div><h3>📝 Changelog’den sürüm notu</h3><p>Yeni değişiklikler güncelleme notları sayfasına otomatik yansıtılsın.</p><span class="tag orta">Orta</span></div></div>
+<div class="card"><div class="no">96</div><div><h3>⌘ Komut paleti</h3><p>Yeni video ekle, kanal tara, veri yedekle, temizle gibi işlemler tek arama kutusundan çalışsın.</p><span class="tag orta">Orta</span></div></div>
+<div class="card"><div class="no">97</div><div><h3>✅ Form doğrulama</h3><p>URL, tarih ve sayı alanları kaydetmeden önce doğrulanıp satır içi hata gösterilsin.</p><span class="tag hizli">Hızlı</span></div></div>
+<div class="card"><div class="no">98</div><div><h3>🫧 Boş durum ekranları</h3><p>Veri yokken ne yapılacağını anlatan, ilgili işleme yönlendiren özel boş durum kartları.</p><span class="tag hizli">Hızlı</span></div></div>
+<div class="card"><div class="no">99</div><div><h3>❓ Tooltip / yardım</h3><p>RAWG ID, playlist URL, kota gibi kavramlar için kısa açıklama balonları.</p><span class="tag hizli">Hızlı</span></div></div>
+<div class="card"><div class="no">100</div><div><h3>📦 ZIP geri yükleme sihirbazı</h3><p>Mevcut `yedek/*.zip` içeriği önizlenip seçili dosyalar geri yüklensin; `.env.local` korunsun.</p><span class="tag buyuk">Büyük</span></div></div>
+</div>
+</section>
+
+<footer>
+  🎯 v0.2.0 · Yalnızca local çalışma · Gerçek YouTube / RAWG / yerel veri · API anahtarları sunucuda · Deploy, commit veya push yok
+</footer>
+</div>
+</body>
+</html>
