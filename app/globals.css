@@ -487,15 +487,8 @@ button.episodeRow:hover { border-color: rgba(129, 140, 248, 0.45); background: r
 .playerKontroller .miniBtn.active { border-color: rgba(129, 140, 248, 0.6); background: rgba(99, 102, 241, 0.22); color: #fff; }
 .playerKontroller select { padding: 5px 8px; border: 1px solid var(--border-soft); border-radius: 9px; background: #0b1220; color: inherit; font-size: 10px; }
 
-/* Aynı iframe'i taşıyan mini oynatıcı: ikinci oynatıcı oluşturulmaz. */
 .playerKutu { min-width: 0; }
-.playerSentinel { display: block; height: 0; }
-.playerYerTutucu { display: none; }
-.watchLayout.miniOynatici .playerYerTutucu { display: block; aspect-ratio: 16 / 9; border: 1px dashed var(--border-soft); border-radius: 26px; background: rgba(2, 6, 23, 0.4); }
-.watchLayout.miniOynatici .playerPanel { position: fixed; right: 18px; bottom: 18px; z-index: 80; width: min(420px, calc(100vw - 36px)); border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 18px; box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65); }
-.watchLayout.miniOynatici .playerPanel iframe { aspect-ratio: 16 / 9; }
-.watchLayout.miniOynatici .playerKontroller { gap: 4px; padding: 7px 8px; max-height: 96px; overflow: auto; }
-.watchLayout.miniOynatici .playerKontroller .playerKontrolEtiket { display: none; }
+
 .izlemeOzeti .ozetSatirlari { display: grid; gap: 6px; margin: 10px 0; }
 .izlemeOzeti .ozetSatirlari span { display: flex; gap: 8px; padding: 7px 10px; border: 1px solid var(--border-soft); border-radius: 10px; background: rgba(255, 255, 255, 0.03); font-size: 11px; }
 .izlemeOzeti .ozetSatirlari b { color: #bae6fd; }

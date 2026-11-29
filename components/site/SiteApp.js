@@ -288,8 +288,6 @@ export default function SiteApp() {
   const [profilFotograflari, setProfilFotograflari] = useState({});
   const [degisiklikGecmisi, setDegisiklikGecmisi] = useState([]);
   const [videoSureleri, setVideoSureleri] = useState({});
-  const [miniOynatici, setMiniOynatici] = useState(false);
-  const [pipOynatici, setPipOynatici] = useState(false);
   const [izlemeOzeti, setIzlemeOzeti] = useState(null);
   const [oturumSaniye, setOturumSaniye] = useState(0);
   const konumRef = useRef({});
@@ -636,27 +634,6 @@ export default function SiteApp() {
       'https://www.youtube.com',
     );
   }, [pathname, queryKey, oynaticiHazir]);
-
-  // /izle sayfasında oynatıcı görüş alanından çıkınca gerçek iframe küçük
-  // oyuncuya dönüşür; iframe yeniden oluşturulmadığı için oynatma sürer.
-  useEffect(() => {
-    if (!pathname.startsWith('/izle')) {
-      setMiniOynatici(false);
-      return undefined;
-    }
-    function konumKontrol() {
-      const nokta = window.document.querySelector('.playerSentinel');
-      if (!nokta) return;
-      setMiniOynatici(nokta.getBoundingClientRect().bottom < 64);
-    }
-    konumKontrol();
-    window.addEventListener('scroll', konumKontrol, { passive: true });
-    window.addEventListener('resize', konumKontrol);
-    return () => {
-      window.removeEventListener('scroll', konumKontrol);
-      window.removeEventListener('resize', konumKontrol);
-    };
-  }, [pathname, queryKey]);
 
   // ?devam=1 ile açılan kart, yalnızca gerçek konum kaydı varsa oynatıcıya seekTo gönderir.
   useEffect(() => {
@@ -2252,7 +2229,6 @@ export default function SiteApp() {
     const bitisNot = buVideoNotlari
       .filter((not) => /outro|bitiş|bitis|jenerik son|final/i.test(String(not.metin || '')))
       .sort((a, b) => Number(b.saniye || 0) - Number(a.saniye || 0))[0] || null;
-    const miniAktif = pipOynatici || miniOynatici;
     function izlemeParametresi(değişken, değer) {
       const hedef = new URLSearchParams(queryKey);
       if (değer) hedef.set(değişken, değer);
@@ -2296,13 +2272,11 @@ export default function SiteApp() {
             <Link className="btn" href="/oyun-arsivi">🎬 Videolara Dön</Link>
           </div>
         </Hero>
-        <section className={`watchLayout${tiyatro ? ' tiyatroModu' : ''}${miniAktif ? ' miniOynatici' : ''}`}>
+        <section className={`watchLayout${tiyatro ? ' tiyatroModu' : ''}`}>
           <div className="playerKutu">
-            <span className="playerSentinel" aria-hidden="true" />
-            <div className="playerYerTutucu" aria-hidden="true" />
-          <article className="panel playerPanel">
+            <article className="panel playerPanel">
             {gömme
-              ? <iframe key={gömme} title={video.title} src={gömme} allow="accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture" allowFullScreen />
+              ? <iframe key={gömme} title={video.title} src={gömme} allow="accelerometer; autoplay; clipboard-write; encrypted-media" allowFullScreen />
               : <EmptyState icon="▶️" title="Video bağlantısı yok" text="Yönetimden gerçek YouTube bağlantısı ekleyebilirsin." />}
             {gömme ? (
               <div className="playerKontroller" role="group" aria-label="Oynatıcı kontrolleri">
@@ -2327,15 +2301,6 @@ export default function SiteApp() {
                     <option value="en">İngilizce</option>
                   </select>
                 </label>
-                <button
-                  className={`miniBtn${pipOynatici ? ' active' : ''}`}
-                  type="button"
-                  aria-label={pipOynatici ? 'Büyük oynatıcıya dön' : 'Mini oynatıcı (resim içinde resim)'}
-                  aria-pressed={pipOynatici}
-                  onClick={() => setPipOynatici((açık) => !açık)}
-                >
-                  {pipOynatici ? '↩️ Büyük Oynatıcı' : '🪟 Mini (PiP)'}
-                </button>
                 {jenerikNot ? (
                   <button
                     className="miniBtn"
@@ -2358,7 +2323,7 @@ export default function SiteApp() {
                 ) : null}
               </div>
             ) : null}
-          </article>
+            </article>
           </div>
           <aside className="panel episodeSidebar">
             <h2>▶️ {listeKaydı ? listeKaydı.ad : (seriAdı || 'Bölümler')}</h2>
