@@ -1,5 +1,14 @@
 # PROJE-MANIFESTO.md
 
+## v0.6.9 — Kişisel verilerin Supabase'e eşitlenmesi
+
+- Kullanıcı “profil fotoğrafı kayıt edilmiyor, edilmeyen başka şeyler varsa Supabase'e kontrol et” bildirdi. Denetimde profil fotoğrafının `hyo_profil_fotografi_v1` anahtarına yazıldığı ama hiçbir tabloya eşlenmediği görüldü. Aynı durum favoriler, izleme listesi, video notları, arama profilleri, izleme konumu, bildirim tercihi, liste görünümü, içerik önerileri, değişiklik geçmişi, YouTube durum/meta ve seri kararları için de geçerliydi.
+- Yeni tablo/DDL gerektirmedi: `KISISEL_ALANLAR` eşlemesi ve `kisi:<e-posta>:<alan>` anahtarlarıyla 14 kişisel alan `site_ayarlari` tablosuna JSON metin olarak yazılıyor. `SiteApp.js` içindeki `yaz()` sarmalayıcı yerel yazım başarılı olur olmaz arka planda `/api/supabase/kisisel` çağırıyor; giriş yoksa bulut yazımı yapılmıyor.
+- Giriş sonrası kişisel veriler bir kez Supabase'den geri yükleniyor; yerel veri varsa korunuyor, boşsa bulut verisi yazılıyor. Profil fotoğrafı silme işlemi Supabase satırını da siliyor. Tam eşitleme (`veri` POST) ve video eşitleme (`islem` → `videolar`) rotaları `kisi:` satırlarını koruyor.
+- Tek seferlik yerel temizlik işareti `TEMIZLIK_SURUMU = 'v0.6.8'` ile donduruldu; sürüm artışlarında kullanıcının yeni kayıtları yeniden silinmiyor.
+- Doğrulama: fotoğraf yükleme → Supabase'de string değer, sayfa yenileme ve yerel veri temizleme sonrası fotoğraf geri geldi, fotoğraf kaldırma → Supabase satırı silindi, video eşitlemesi sonrası kişisel satır korundu; konsol hatası **0**. `npm run test:surum` → `v0.6.9`, `npm run build` hatasız (40 statik sayfa + 10 API rotası). Korunan seçiciler ve 9/7/3 seçenek sayıları değişmedi.
+- Öncesinde `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.6.8-2.zip` alındı: **1.125.443 bayt**, **196 giriş**, sürüm `0.6.8`, `.env.local` dahil, hariç giriş **0**.
+
 ## v0.6.8 — Yerel temizlik, rol atama ve Supabase kullanıcı yazımı
 
 - Kullanıcı “canlıya aldıktan sonra yerel içerikler hâlâ duruyor, rol verme yok, Supabase’e yazılsın” bildirdi. Deploy tarayıcı depolarını silemediği için `SiteApp.js` içinde `hyo_temizlik_surumu_v1` bayraklı tek seferlik temizlik eklendi: eski `hyo_*` anahtarları silinir, `hyo_session_v1` korunur, bayrak sürümü yazar. Testte 3 eski anahtar temizlendi, oturum kaldı, konsol hatası **0**.

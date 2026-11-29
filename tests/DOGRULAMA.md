@@ -2,6 +2,16 @@
 
 ## Kontrol Edilenler
 
+### Kişisel veri eşitlemesi — v0.6.9 (29.11.2026)
+
+- Kullanıcı şikâyeti: profil fotoğrafı kaydedilmiyor; eşlenmeyen başka alanlar da var mı, Supabase'e kontrol edilmesi istendi.
+- Denetim: `hyo_profil_fotografi_v1`, `hyo_favoriler_v1:<e-posta>`, `hyo_izleme_listesi_v1:<e-posta>`, `hyo_video_notlari_v1`, `hyo_arama_profilleri_v1`, `hyo_izleme_konumu_v1`, `hyo_bildirim_tercihi_v1`, `hyo_liste_tasima_v1`, `hyo_oynatma_listeleri_gorunumu_v1`, `hyo_icerik_onerileri_v1`, `hyo_degisiklik_gecmisi_v1`, `hyo_youtube_durum_v1`, `hyo_youtube_sync_v1`, `hyo_seri_cakisma_kararlari_v1` hiçbir Supabase tablosuna yazılmıyordu.
+- Değişiklik öncesi yedek: `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.6.8-2.zip`; **1.125.443 bayt**, **196 giriş**, sürüm `0.6.8`, `.env.local` dahil, hariç giriş **0**.
+- `lib/constants.js`: `TEMIZLIK_SURUMU = 'v0.6.8'`, `KISISEL_ONEK = 'kisi:'` ve 14 alanlık `KISISEL_ALANLAR`. `lib/supabase/donusum.js`: `kisiSatirAnahtari`, `kisiselSatirlar`, `kisiselVeri`, `sadeceKisisel`, `kisiselSatirlariBirlestir`. Yeni `app/api/supabase/kisisel/route.js`: oturum e-postasıyla `GET` / `POST`, yalnızca ilgili kullanıcının `kisi:` satırlarını okur/yazar/siler.
+- `SiteApp.js`: `yaz()` sarmalayıcı kişisel alanları arka planda eşitler; girişte Supabase'den tek seferlik geri yükleme yapılır, yerel veri varsa korunur. `veri` POST ve `islem → videolar` rotaları `kisi:` satırlarını korur. Silme işlemi Supabase satırını da siler.
+- `npm run surum:artir` → `v0.6.8 → v0.6.9`; `npm run test:surum` → `Paket sürümü: v0.6.9`; `npm run build` hatasız, **40 statik sayfa + 10 API rotası**. `next start -p 3204` ile başlık `Hayatımız Oyun - v0.6.9`.
+- Yerel uçtan uca test: fotoğraf yüklendi → Supabase'de `kisi:mertdundaroyunda@gmail.com:profil_foto` satırı **string** değerle yazıldı; `localStorage` yalnızca oturum + temizlik bayrağıyla sıfırlanıp yenilenince fotoğraf geri geldi; `🗑️ Fotoğrafı Kaldır` sonrası Supabase `alanSayisi: 0`, `fotoVar: false`; `/api/supabase/islem` → `videolar` eşitlemesinden sonra kişisel satır korundu. Konsol hatası **0**. Korunan seçiciler ve 9/7/3 seçenek sayıları değişmedi. Canlı doğrulama aşağıdaki turda kaydedilecek.
+
 ### Yerel temizlik, rol atama ve Supabase yazımı — v0.6.8 (29.11.2026)
 
 - Kullanıcı şikâyeti: canlıya alındıktan sonra eski yerel içerikler duruyor, satırda rol seçimi yok, kullanıcı ekleme çalışmıyor, roller Supabase'e yazılmıyor.

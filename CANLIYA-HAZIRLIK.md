@@ -1,7 +1,7 @@
 # CANLIYA-HAZIRLIK.md
 
 > Hazırlanma tarihi: 29.11.2026  
-> Şu anki paket sürümü: **v0.6.8**  
+> Şu anki paket sürümü: **v0.6.9**  
 > Bu dosya canlıya geçiş durum özetidir. Commit, push ve Vercel production deploy tamamlandı. Supabase verisi dışa aktarıldı, satırlar sıfırlandı ve kullanıcı DROP SQL'ini kendi çalıştırdı; ardından `v0.6.6` CREATE SQL'i çalıştırıldı. 10 tablo boş olarak geri kuruldu ve doğrulandı. 3100/3000 yerel depolaması da tamamen temizlendi. GitHub: `https://github.com/hayatimizoyunyoutube/hayatimiz-oyun-v066`; canlı: `https://hayatimiz-oyun-five.vercel.app`.
 
 ## 1. Bu turda yapılanlar
@@ -20,6 +20,8 @@
 - `v0.6.7`: kullanıcı canlıda kendisini “Kullanıcılar” listesinde görmediğini ve Supabase’in “Kurulmadı” yazdığını bildirdi. Kurucu artık oturumdan türetilen kilitli satırla listeleniyor; yeni yerel kullanıcı kaydı yazılmıyor. Supabase kartı yükleme sırasında “Kontrol ediliyor”, sonuçta “Bağlı”, hata varsa “Hata” gösteriyor. Temiz profilde 1 kurucu / 0 saklı kullanıcı, konsol hatası **0** doğrulandı.
 - `v0.6.8`: kullanıcı canlı sonrası yerel içeriklerin kaldığını, rol atamanın olmadığını ve Supabase’e yazılmadığını bildirdi. Eski `hyo_*` anahtarları bir kez temizleniyor, oturum korunuyor. Kullanıcı ekleme / rol / silme işlemleri `roller` + `kullanicilar` tablolarına yazılıyor; kullanıcılar ekranına `☁️ Supabase'e Yaz` düğmesi eklendi. Yerel doğrulamada Supabase **1 kurucu / 10 rol / diğer 8 tablo 0 satır**, konsol hatası **0**. GitHub `1a510af`, Vercel production `dpl_9ujYhtbQ4ovMppoedARfwcPhLe82` **Ready**; canlıda eski anahtarlar temizlendi, kurucu listede, `☁️ Supabase'e Yaz` düğmesi var, HTTP 200, konsol hatası **0**.
 
+- `v0.6.9`: kullanıcı profil fotoğrafının kaydedilmediğini ve eşlenmeyen başka alanları bildirdi. Profil fotoğrafı ve 13 kişisel alan daha `site_ayarlari` içinde `kisi:<e-posta>:<alan>` anahtarlarıyla Supabase'e eşitleniyor; girişte geri yükleme, silmede satır silme çalışıyor. Tek seferlik yerel temizlik işareti sürümden bağımsızlaştırıldı. Yerel test: yazma → geri yükleme → silme → video eşitlemesi sonrası koruma geçti, konsol hatası **0**.
+
 ### Alınan yedekler
 
 | Yedek | İçerik | Doğrulama |
@@ -37,6 +39,7 @@
 | `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.6.6-4.zip` | `v0.6.7` kurucu listesi / Supabase etiketi öncesi durum | **1.121.193 bayt**, **196 giriş**, sürüm `0.6.6` |
 | `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.6.7.zip` | `v0.6.8` yerel temizlik / Supabase kullanıcı yazımı öncesi durum | **1.122.963 bayt**, **196 giriş**, sürüm `0.6.7` |
 | `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.6.8-1.zip` | Canlı doğrulama notları öncesi durum | **1.125.185 bayt**, **196 giriş**, sürüm `0.6.8` |
+| `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.6.8-2.zip` | `v0.6.9` kişisel veri eşitlemesi öncesi durum | **1.125.443 bayt**, **196 giriş**, sürüm `0.6.8` |
 | `yedek/localstorage-temizlik-2026-11-29-v0.6.5.json` | Yerel depolama anahtar metadata kaydı | Oturum değerleri kaydedilmedi |
 | `yedek/supabase-veri-2026-11-29.json` | Supabase 10 tablonun tamamı | **2.307.995 bayt** |
 
@@ -91,6 +94,7 @@ Kullanıcı ardından “Sadece DROP, geri oluşturma yok” seçti. `public/sql
 
 | Sürüm | Özet |
 | --- | --- |
+| **v0.6.9** | Profil fotoğrafı ve 13 kişisel alan `site_ayarlari` içinde `kisi:<e-posta>:<alan>` anahtarlarıyla Supabase'e eşitleniyor; girişte geri yükleme ve silmede satır silme var. Temizlik işareti sürümden bağımsız. |
 | **v0.6.8** | Eski `hyo_*` yerel içerikleri açılışta bir kez temizleniyor, oturum korunuyor. Kullanıcı/rol işlemleri Supabase `roller` + `kullanicilar` tablolarına yazılıyor; `☁️ Supabase'e Yaz` düğmesi eklendi. Kurucu oturumdan listeleniyor ve Supabase'e yazılıyor. |
 | **v0.6.7** | Kurucu, yerel kayıt olmasa bile oturumdan türetilen kilitli satırla “Kullanıcılar” listesinde görünüyor. Supabase ekranı yükleme sırasında “Kurulmadı” yerine “Kontrol ediliyor” diyor; sonuçta “Bağlı”, hatada “Hata”. Yeni yedek, temiz build, `v0.6.7` başlıkları. |
 | **v0.6.6** | Kullanıcı DROP sonrası tabloların yeni siteye göre Türkçe kurulmasını istedi. Şema dosyası ve dönüşüm kodu sezon/YouTube alanlarıyla güncellendi; yerel depolama tamamen temizlendi. Yeni yedek, temiz build, `v0.6.6` başlıkları. SQL çalıştırıldı; 10 tablo / 0 satır, 6 politika, 6 tetikleyici, 7 indeks doğrulandı. |

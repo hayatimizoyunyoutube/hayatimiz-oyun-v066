@@ -1,7 +1,8 @@
 'use client';
 
-// Kullanıcıya özel profil kartı. Fotoğraf yalnızca tarayıcıda, oturum
-// e-postasına göre saklanır; 4 MB üstü veya görsel olmayan dosyalar reddedilir.
+// Kullanıcıya özel profil kartı. Fotoğraf oturum e-postasına göre yerelde
+// saklanır ve girişliyken Supabase'e eşitlenir; 4 MB üstü veya görsel olmayan
+// dosyalar reddedilir.
 
 import { useRef, useState } from 'react';
 import { rolEtiketi } from '@/lib/auth';
@@ -76,7 +77,7 @@ export default function ProfilKarti({ oturum, foto, onFoto, onFotoSil }) {
         <input ref={girdiRef} className="gizliDosya" type="file" accept="image/*" onChange={dosyaSec} aria-label="Profil fotoğrafı dosyası" />
         <button className="btn primary" type="button" onClick={() => girdiRef.current?.click()}>{foto ? '📷 Fotoğrafı Değiştir' : '📷 Fotoğraf Ekle'}</button>
         <button className="btn" type="button" disabled={!foto} onClick={onFotoSil}>🗑️ Fotoğrafı Kaldır</button>
-        <small className="fieldNote">Görsel 256×256'a kırpılır ve yalnızca bu oturumun e-postasına bağlı olarak tarayıcıda tutulur.</small>
+        <small className="fieldNote">Görsel 256×256'a kırpılır; e-postana bağlı olarak tarayıcıda tutulur ve girişliyken Supabase'e eşitlenir.</small>
         {hata ? <small className="fieldNote hata" role="alert">{hata}</small> : null}
       </div>
     </section>

@@ -20,7 +20,7 @@ const TABLOLAR = [
   ['guncelleme_notlari', '📝 Güncellemeler', 'Sürüm notları ve durumları'],
   ['bakim_ayarlari', '🛠️ Bakım Ayarları', 'Tek satırda bakım durumu'],
   ['aktiviteler', '📜 Aktiviteler', 'Yönetim işlem geçmişi'],
-  ['site_ayarlari', '⚙️ Site Ayarları', 'Sürüm ve kurucu anahtarları'],
+  ['site_ayarlari', '⚙️ Site Ayarları', 'Sürüm, kurucu, düzenleme ve kisi: kişisel anahtarları'],
 ];
 
 function saat() {

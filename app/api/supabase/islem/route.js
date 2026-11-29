@@ -2,6 +2,7 @@
 // Tüm yazma işlemleri oturum kontrolünden geçer; anahtarlar tarayıcıya gönderilmez.
 
 import { ayarlarDurumu, supabaseEsitle, supabaseOku, supabaseSil, supabaseYaz } from '@/lib/supabase/istemci';
+import { KISISEL_ONEK } from '@/lib/constants';
 import { siteAyarlariTablosu, TABLO_ANAHTARLARI, yereldenTablolara } from '@/lib/supabase/donusum';
 import { yazmaYetkili } from '@/lib/supabase/yetki';
 
@@ -44,12 +45,13 @@ export async function POST(request) {
         : [];
       const mevcutAyarlar = await supabaseOku('site_ayarlari', { kolonlar: 'anahtar,deger' });
       const korunanİşaretler = mevcutAyarlar.filter((satir) => (
-        String(satir.anahtar || '').startsWith(DÜZENLEME_ÖNEKİ) && !kaldırılan.includes(String(satir.anahtar))
+        String(satir.anahtar || '').startsWith(KISISEL_ONEK)
+        || (String(satir.anahtar || '').startsWith(DÜZENLEME_ÖNEKİ) && !kaldırılan.includes(String(satir.anahtar)))
       ));
-      const ayarSatırları = [
-        ...siteAyarlariTablosu(),
-        ...korunanİşaretler.map((satir) => ({ anahtar: String(satir.anahtar), deger: String(satir.deger || '') })),
-      ];
+      const ayarSatırları = [...new Map([
+        ...korunanİşaretler.map((satir) => [String(satir.anahtar), { anahtar: String(satir.anahtar), deger: String(satir.deger || '') }]),
+        ...siteAyarlariTablosu().map((satir) => [satir.anahtar, satir]),
+      ]).values()];
       sonuclar.push(await supabaseEsitle('site_ayarlari', ayarSatırları, TABLO_ANAHTARLARI.site_ayarlari));
       return Response.json({
         ok: true,

@@ -1,7 +1,7 @@
 // Yerel veriyi Türkçe tablolara eşitler veya tabloları yerel modele geri çevirir.
 
 import { ayarlarDurumu, supabaseEsitle, supabaseOku, SUPABASE_TABLARI } from '@/lib/supabase/istemci';
-import { TABLO_ANAHTARLARI, tablolaraYerel, yereldenTablolara } from '@/lib/supabase/donusum';
+import { kisiselSatirlariBirlestir, sadeceKisisel, TABLO_ANAHTARLARI, tablolaraYerel, yereldenTablolara } from '@/lib/supabase/donusum';
 import { yazmaYetkili } from '@/lib/supabase/yetki';
 
 export const runtime = 'nodejs';
@@ -42,6 +42,9 @@ export async function POST(request) {
   }
   try {
     const tablolar = yereldenTablolara(payload);
+    // Tam eşitleme kişisel satırları silmesin; onlar yalnızca /kisisel rotasıyla değişir.
+    const mevcutAyarlar = await supabaseOku('site_ayarlari', { kolonlar: 'anahtar,deger' });
+    tablolar.site_ayarlari = kisiselSatirlariBirlestir(sadeceKisisel(mevcutAyarlar), tablolar.site_ayarlari);
     const sonuclar = [];
     for (const tablo of SUPABASE_TABLARI) {
       sonuclar.push(await supabaseEsitle(tablo, tablolar[tablo], TABLO_ANAHTARLARI[tablo]));

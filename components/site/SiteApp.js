@@ -7,8 +7,8 @@ import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 
-import { ADMIN_EMAIL, ADMIN_NAV, ADMIN_ROLES, EMPTY_VIDEO_FORM, GENRES, GENRE_EMOJİ, HAZIR_ETIKETLER, NAV, STATUSES, STATUS_EMOJİ, STORAGE, VERSION, YOUTUBE_KANAL_ID, YOUTUBE_KANAL_URL } from '@/lib/constants';
-import { oku, yaz } from '@/lib/store';
+import { ADMIN_EMAIL, ADMIN_NAV, ADMIN_ROLES, EMPTY_VIDEO_FORM, GENRES, GENRE_EMOJİ, HAZIR_ETIKETLER, KISISEL_ALANLAR, NAV, STATUSES, STATUS_EMOJİ, STORAGE, TEMIZLIK_SURUMU, VERSION, YOUTUBE_KANAL_ID, YOUTUBE_KANAL_URL } from '@/lib/constants';
+import { oku, yaz as yazStore } from '@/lib/store';
 import { rolEtiketi, yetkiliMi, oturumOluştur, onayYetkili, editorMu } from '@/lib/auth';
 import { dosyaİndir, etiketÖnerileriÜret, tarih, tarihGirdi, uid, videoCSV, videoNormallaştır, youtubeGömme } from '@/lib/utils';
 import { seriTahmini } from '@/lib/seri';
@@ -277,6 +277,9 @@ export default function SiteApp() {
   const konumRef = useRef({});
   const sonKonumKaydi = useRef({ videoId: '', saniye: 0 });
   const devamKomutuRef = useRef('');
+  const kisiselHidrasyonRef = useRef(false);
+  const kisiselHidrasyonIcin = useRef('');
+  const kisiselHataRef = useRef('');
 
   // Favoriler ve izleme listesi giriş yapmış kullanıcıya bağlıdır. Misafir
   // oturumunda eski anahtarlar korunur; ilk girişte mevcut liste kullanıcıya
@@ -308,18 +311,78 @@ export default function SiteApp() {
     setIzlemeListesi(kisiListesiOku(STORAGE.izlemeListesi));
   }, [oturum?.email]);
 
+  // Giriş sonrası kişisel verileri Supabase'den bir kez geri yükle. Yerel veri
+  // varsa korunur; boşsa (tek seferlik temizlik sonrası gibi) bulut verisi yazılır.
+  useEffect(() => {
+    const eposta = String(oturum?.email || '').trim().toLocaleLowerCase('tr');
+    if (!eposta || kisiselHidrasyonIcin.current === eposta) return;
+    kisiselHidrasyonIcin.current = eposta;
+    let iptal = false;
+    void (async () => {
+      try {
+        const sonuç = await supabaseApi('kisisel');
+        if (iptal || !sonuç?.veri || typeof sonuç.veri !== 'object') return;
+        kisiselHidrasyonRef.current = true;
+        try {
+          Object.entries(sonuç.veri).forEach(([alan, değer]) => {
+            if (değer === undefined || değer === null) return;
+            const anahtar = (alan === STORAGE.favoriler || alan === STORAGE.izlemeListesi)
+              ? `${alan}:${eposta}` : alan;
+            const mevcut = oku(anahtar, undefined);
+            const boş = mevcut === undefined || mevcut === null
+              || (Array.isArray(mevcut) && mevcut.length === 0)
+              || (mevcut && typeof mevcut === 'object' && !Array.isArray(mevcut) && Object.keys(mevcut).length === 0);
+            if (!boş) return;
+            let sonraki = değer;
+            if (alan === STORAGE.profilFotografi) {
+              const map = mevcut && typeof mevcut === 'object' && !Array.isArray(mevcut) ? mevcut : {};
+              const bulut = typeof değer === 'string'
+                ? { [eposta]: değer }
+                : (değer && typeof değer === 'object' ? değer : {});
+              sonraki = { ...map, ...bulut };
+            }
+            if (!yazStore(anahtar, sonraki)) return;
+            if (alan === STORAGE.favoriler) setFavoriler(Array.isArray(sonraki) ? sonraki.map(String) : []);
+            else if (alan === STORAGE.izlemeListesi) setIzlemeListesi(Array.isArray(sonraki) ? sonraki.map(String) : []);
+            else if (alan === STORAGE.videoNotlari) setVideoNotlari(Array.isArray(sonraki) ? sonraki : []);
+            else if (alan === STORAGE.aramaProfilleri) setAramaProfilleri(Array.isArray(sonraki) ? sonraki : []);
+            else if (alan === STORAGE.oneriler) setOneriler(Array.isArray(sonraki) ? sonraki : []);
+            else if (alan === STORAGE.degisiklikGecmisi) setDegisiklikGecmisi(Array.isArray(sonraki) ? sonraki : []);
+            else if (alan === STORAGE.profilFotografi) setProfilFotograflari(sonraki);
+            else if (alan === STORAGE.izlemeKonumu) {
+              konumRef.current = sonraki && typeof sonraki === 'object' ? sonraki : {};
+              setIzlemeKonumlari(konumRef.current);
+            } else if (alan === STORAGE.bildirimTercihi) setBildirimIzni(Boolean(sonraki));
+            else if (alan === STORAGE.oynatmaListeleriGorunumu) {
+              setListeGörünümü({
+                gizli: Array.isArray(sonraki?.gizli) ? sonraki.gizli.map(String) : [],
+                adlar: sonraki?.adlar && typeof sonraki.adlar === 'object' ? sonraki.adlar : {},
+              });
+            } else if (alan === STORAGE.seriCakismalari) setSeriKararlari(sonraki && typeof sonraki === 'object' ? sonraki : {});
+            else if (alan === STORAGE.youtubeDurum) setYoutubeDurum(sonraki && typeof sonraki === 'object' ? sonraki : { gun: '', istek: 0, kotaDolu: false });
+          });
+        } finally {
+          kisiselHidrasyonRef.current = false;
+        }
+      } catch {
+        // Supabase erişilemezse yerel veriyle devam edilir.
+      }
+    })();
+    return () => { iptal = true; };
+  }, [oturum?.email]);
+
   useEffect(() => {
     // Canlıya geçişten sonra eski tarayıcılarda kalan hyo_* içerikleri bir kez temizlenir.
     // Oturum korunur; böylece kurucu yeniden giriş yapmak zorunda kalmaz.
     try {
       const bayrak = window.localStorage.getItem(STORAGE.temizlikBayragi);
-      if (bayrak !== VERSION) {
+      if (bayrak !== TEMIZLIK_SURUMU) {
         Object.keys(window.localStorage)
           .filter((anahtar) => anahtar.startsWith('hyo_')
             && anahtar !== STORAGE.session
             && anahtar !== STORAGE.temizlikBayragi)
           .forEach((anahtar) => window.localStorage.removeItem(anahtar));
-        window.localStorage.setItem(STORAGE.temizlikBayragi, VERSION);
+        window.localStorage.setItem(STORAGE.temizlikBayragi, TEMIZLIK_SURUMU);
       }
     } catch { /* depolama kapalıysa yerel veri zaten okunamıyor */ }
     const kayıtlar = oku(STORAGE.videos, []);
@@ -788,6 +851,41 @@ export default function SiteApp() {
     }
     setOturum(kayit);
     return true;
+  }
+  // Yerel yazım başarılıysa kişisel alanlar arka planda Supabase'e de yazılır.
+  // Giriş yapılmamışsa bulut yazımı yapılmaz; misafir verisi hesaplara karışmaz.
+  function yaz(anahtar, değer) {
+    const sonuç = yazStore(anahtar, değer);
+    if (sonuç && !kisiselHidrasyonRef.current) void kisiselSupabeseYansit(anahtar, değer);
+    return sonuç;
+  }
+  function kisiselAlanAdi(anahtar) {
+    if (Object.prototype.hasOwnProperty.call(KISISEL_ALANLAR, anahtar)) return anahtar;
+    const eposta = String(oturum?.email || '').trim().toLocaleLowerCase('tr');
+    const sonEk = eposta ? `:${eposta}` : '';
+    if (!sonEk || !String(anahtar).endsWith(sonEk)) return '';
+    const temel = String(anahtar).slice(0, -sonEk.length);
+    return Object.prototype.hasOwnProperty.call(KISISEL_ALANLAR, temel) ? temel : '';
+  }
+  async function kisiselSupabeseYansit(anahtar, değer) {
+    const alan = kisiselAlanAdi(anahtar);
+    const eposta = String(oturum?.email || '').trim().toLocaleLowerCase('tr');
+    if (!alan || !eposta || typeof window === 'undefined') return;
+    let gonderilecek = değer;
+    if (alan === STORAGE.profilFotografi) {
+      const foto = değer && typeof değer === 'object' && !Array.isArray(değer) ? değer[eposta] : değer;
+      gonderilecek = foto || null;
+    }
+    try {
+      await supabaseApi('kisisel', { method: 'POST', body: { veri: { [alan]: gonderilecek } } });
+      kisiselHataRef.current = '';
+    } catch (hata) {
+      const mesaj = String(hata?.message || 'bilinmeyen hata');
+      if (kisiselHataRef.current !== mesaj) {
+        kisiselHataRef.current = mesaj;
+        bildir(`⚠️ Kişisel veri Supabase'e yazılamadı: ${mesaj}`);
+      }
+    }
   }
   // Tüm kaydet akışları aynı sözleşmeyi kullanır: yazım başarısızsa state ve
   // başarı mesajı güncellenmez; yalnızca uyarı gösterilir ve false döndürülür.

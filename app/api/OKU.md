@@ -5,7 +5,9 @@ Sunucu tarafı Supabase route'ları. Anahtarlar yalnızca bu katmanda okunur; ta
 
 ## İçindeki dosyalar
 - `supabase/durum/route.js` — anahtar durumunu, bağlantı testini ve tablo kayıt sayılarını döner.
-- `supabase/veri/route.js` — `GET` tabloları yerel modele çevirir; `POST` yerel veriyi tablolara eşitler.
+- `supabase/veri/route.js` — `GET` tabloları yerel modele çevirir; `POST` yerel veriyi tablolara eşitler ve `kisi:` satırlarını korur.
+- `supabase/islem/route.js` — video, kullanıcı, düzenleme ve site ayarı değişikliklerini ilgili tablolara yansıtır; `kisi:` satırlarını korur.
+- `supabase/kisisel/route.js` — oturum e-postasına ait kişisel alanları `site_ayarlari` içinden okur, yazar veya siler; yönetim rolü yerine geçerli oturum yeterlidir.
 - `supabase/temizle/route.js` — `DELETE` tüm Türkçe tabloları boşaltır; tabloları silmez.
 - `youtube/route.js`, `youtube/kanal/route.js`, `youtube/kanal-listeleri/route.js` — gerçek playlist/kanal/listeleri sunucu anahtarıyla okur.
 - `youtube/yeni/route.js` — kanal bilgisi ve uploads listesinin ilk sayfasını okuyup en yeni 12 yayını döner; Shorts'u atlar, arşive yazmaz.
@@ -17,6 +19,7 @@ Sunucu tarafı Supabase route'ları. Anahtarlar yalnızca bu katmanda okunur; ta
 - RAWG ve YouTube route'ları da aynı kuralı izler; anahtarlar yalnızca `process.env` üzerinden okunur, istemciye veya JSON yanıtına eklenmez.
 
 ## Güncelleme Geçmişi
+- v0.6.9 — `supabase/kisisel/route.js` eklendi; profil fotoğrafı ve diğer kişisel alanlar oturum bazlı eşitleniyor. `supabase/islem` ve `supabase/veri` tam eşitlemeleri `kisi:` satırlarını koruyor.
 - v0.5.9 — `youtube/yeni/route.js` korundu; çağrı artık yalnızca yönetim panelinden yapılır, sunucu anahtarı ve salt okunur sınırlar değişmedi.
 - v0.5.8 — `youtube/yeni/route.js` eklendi; ilk sayfa ve 12 yayın sınırı, kota dostu salt okuma.
 - v0.1.0 — Aşama 2: klasör ve OKU.md oluşturuldu.
