@@ -2,6 +2,16 @@
 
 ## Kontrol Edilenler
 
+### Kurucu listesi ve Supabase yükleme durumu — v0.6.7 (29.11.2026)
+
+- Kullanıcı şikâyeti: canlı `/yonetim/kullanicilar` ekranı kurucuyu göstermiyor, `/yonetim/supabase` ilk açılışta “Kurulmadı” diyor, canlı tarayıcıda eski yerel içerikler duruyor. Üçü ayrı neden: boş `hy_users_v1`, yükleme öncesi varsayılan etiket, tarayıcıya özel localStorage.
+- Değişiklik öncesi yedek: `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.6.6-4.zip`; **1.121.193 bayt**, **196 giriş**, sürüm `0.6.6`, `.env.local` dahil, hariç giriş **0**.
+- `SiteApp.js`: kurucu oturumu varsa ve kayıtlı kurucu yoksa görünüm listesine oturumdan türetilen kilitli satır ekleniyor. `AdminSupabaseManager.js`: `durum === null` iken “Kontrol ediliyor / Sunucuya soruluyor”, hata varsa “Hata”, sonuçta “Bağlı”; sayaçlar yüklemede `…`.
+- `npm run surum:artir` → `v0.6.6 → v0.6.7`; `npm run test:surum` → `Paket sürümü: v0.6.7`; `npm run build` hatasız, **40 statik sayfa + 9 API rotası**. `next start -p 3201` ile temiz profil testi: başlık `Hayatımız Oyun - v0.6.7`.
+- Temiz profilde kurucu girişi sonrası `/yonetim/kullanicilar`: kullanıcı sayısı **1**, 👑 Kurucu **1**, saklı `hy_users_v1` **0**, localStorage anahtarı yalnızca `hyo_session_v1`; ban/sil düğmeleri kilitli, konsol hatası **0**.
+- `/yonetim/supabase`: ilk an “Kontrol ediliyor / …”, istek sonrası “Bağlı / 10 tablo / 0 satır / 0 yerel video”, “Supabase bağlantısı hazır.”; konsol hatası **0**. `/api/supabase/durum` HTTP **200**, `ayarlar.hazir:true`.
+- Korunan seçiciler ve 9/7/3 seçenek sayıları değişmedi. Deploy sonrası canlı doğrulama aşağıdaki turda kaydedilecek.
+
 ### Yeni site modeliyle Türkçe şema — v0.6.6 (29.11.2026)
 
 - Kullanıcı DROP SQL'ini çalıştırdı. `/api/supabase/durum` HTTP **500**, mesaj `roller: Could not find the table 'public.roller' in the schema cache`; 10 tablonun uzakta bulunmadığı doğrulandı. Uzak işlem tarafımdan yapılmadı.

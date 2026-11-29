@@ -3127,10 +3127,15 @@ export default function SiteApp() {
         setKullanicilar(kayıtlar);
         bildir(`Yerel kullanıcılar yeniden okundu: ${kayıtlar.length} kayıt.`);
       }
+      const kurucuOturumu = String(oturum?.email || '').toLocaleLowerCase('tr') === ADMIN_EMAIL.toLocaleLowerCase('tr');
+      const kurucuKaydiVar = kullanicilar.some((k) => String(k?.email || '').toLocaleLowerCase('tr') === ADMIN_EMAIL.toLocaleLowerCase('tr'));
+      const görünenKullanicilar = kurucuOturumu && !kurucuKaydiVar
+        ? [{ email: ADMIN_EMAIL, displayName: oturum?.displayName || 'Hayatımız Oyun Kurucu', role: 'kurucu' }, ...kullanicilar]
+        : kullanicilar;
       return (
         <AdminShell title="👥 Kullanıcılar ve Yetkiler" pathname={pathname} admin={admin} oturum={oturum} maintenance={bakim}>
           <AdminUsersManager
-            kullanıcılar={kullanicilar}
+            kullanıcılar={görünenKullanicilar}
             oturum={oturum}
             onKaydet={kullanıcıKaydet}
             onSil={kullanıcıSil}

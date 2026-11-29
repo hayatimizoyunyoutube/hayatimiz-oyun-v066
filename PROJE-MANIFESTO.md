@@ -1,5 +1,13 @@
 # PROJE-MANIFESTO.md
 
+## v0.6.7 — Kurucu kullanıcı listesi ve Supabase yükleme durumu
+
+- Kullanıcı canlıda `/yonetim/kullanicilar` ekranında kendisini görmediğini bildirdi. Sebep: yerel depolama temizlenince `hy_users_v1` boşaldı; kurucu girişi oturumdan çalışsa da liste yalnızca kayıtlı kullanıcıları okuyordu.
+- `components/site/SiteApp.js`: kurucu oturumu varken ve kayıtlı kurucu yoksa listeye oturumdan türetilen, kilitli bir kurucu satırı ekleniyor. Yeni `hy_users_v1` kaydı yazılmıyor; ban/sil düğmeleri bu satırda kapalı.
+- `components/admin/AdminSupabaseManager.js`: durum isteği bitene kadar “Kontrol ediliyor / Sunucuya soruluyor” gösteriliyor; sonuç gelince “Bağlı”, istek hatalanınca “Hata”. Tablo sayaçları yükleme sırasında `…`.
+- Doğrulama: temiz profilde kurucu girişi sonrası kullanıcı sayısı **1**, saklı kullanıcı **0**, tek anahtar `hyo_session_v1`; Supabase kartı “Kontrol ediliyor” → “Bağlı / 10 tablo / 0 satır”; konsol hatası **0**. `npm run test:surum` → `v0.6.7`, `npm run build` hatasız (40 statik sayfa + 9 API rotası).
+- Öncesinde `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.6.6-4.zip` alındı: **1.121.193 bayt**, **196 giriş**, sürüm `0.6.6`, `.env.local` dahil, hariç giriş **0**. Korunan seçiciler ve 9/7/3 seçenek sayıları değişmedi.
+
 ## v0.6.6 — Türkçe şema yeni site modeliyle güncellendi
 
 - Kullanıcı önce DROP SQL'ini kendi çalıştırdı; `/api/supabase/durum` HTTP 500 ve `public.roller` bulunamadı hatasıyla tabloların kalktığını doğruladık. Ardından "yeni siteye göre güncelle, tabloları Türkçe oluştur" ve "localdeki herşeyi sil" dedi.

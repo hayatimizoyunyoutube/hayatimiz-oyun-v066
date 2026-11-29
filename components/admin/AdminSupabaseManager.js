@@ -69,6 +69,7 @@ export default function AdminSupabaseManager({ payload, onVeri, onBildir }) {
   }
 
   const hazir = Boolean(durum?.ayarlar?.hazir);
+  const yukleniyor = durum === null;
   const bagli = Boolean(durum?.baglanti?.bagli || durum?.ok);
   const sayilar = durum?.sayilar || {};
   const toplamSatir = Object.values(sayilar).reduce((toplam, deger) => toplam + Number(deger || 0), 0);
@@ -89,8 +90,8 @@ export default function AdminSupabaseManager({ payload, onVeri, onBildir }) {
       </SectionHead>
 
       <div className="statsGrid supabaseStats">
-        <StatCard value={hazir ? (bagli ? 'Bağlı' : 'Hata') : 'Kurulmadı'} label="🔌 Bağlantı" note={hazir ? 'Sunucu ortamı okundu' : '.env.local gerekli'} />
-        <StatCard value={hazir ? TABLOLAR.length : '—'} label="🗄️ Türkçe tablo" note="public şeması" />
+        <StatCard value={hata ? 'Hata' : yukleniyor ? 'Kontrol ediliyor' : hazir ? (bagli ? 'Bağlı' : 'Hata') : 'Kurulmadı'} label="🔌 Bağlantı" note={hata ? 'İstek başarısız' : yukleniyor ? 'Sunucuya soruluyor' : hazir ? 'Sunucu ortamı okundu' : '.env.local gerekli'} />
+        <StatCard value={yukleniyor ? '…' : hazir ? TABLOLAR.length : '—'} label="🗄️ Türkçe tablo" note="public şeması" />
         <StatCard value={toplamSatir} label="📊 Supabase satırı" note="Tüm tabloların toplamı" />
         <StatCard value={yerelVideo} label="🎬 Yerel video" note="Yükleme kaynağı" />
       </div>
@@ -111,7 +112,7 @@ export default function AdminSupabaseManager({ payload, onVeri, onBildir }) {
                   <b>{etiket}</b>
                   <small>{ad}</small>
                 </div>
-                <span>{hazir ? Number(sayilar[ad] || 0) : '—'}</span>
+                <span>{yukleniyor ? '…' : hazir ? Number(sayilar[ad] || 0) : '—'}</span>
                 <p>{detay}</p>
               </article>
             ))}
@@ -163,7 +164,7 @@ export default function AdminSupabaseManager({ payload, onVeri, onBildir }) {
 
           <section className={mesajSinifi}>
             <h2>📡 Son Durum</h2>
-            <p>{hata || mesaj || (hazir ? 'Bağlantı kontrol edildi.' : 'Ortam değişkenleri okunamadı.')}</p>
+            <p>{hata || mesaj || (yukleniyor ? 'Bağlantı kontrol ediliyor…' : hazir ? 'Bağlantı kontrol edildi.' : 'Ortam değişkenleri okunamadı.')}</p>
             <small>{sonIslem}</small>
             {islem ? <Pill tone="accent">{islem} sürüyor…</Pill> : null}
           </section>
