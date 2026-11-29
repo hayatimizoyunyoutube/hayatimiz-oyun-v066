@@ -1,5 +1,13 @@
 # PROJE-MANIFESTO.md
 
+## v0.7.0 — Büyük seri kapakları ve yönetimde sezon derinliği
+
+- Kullanıcı iki talebi iletti: public seri kapakları büyük/profesyonel görünsün; admin seri düzenlemede sezon seçilince (ör. 4. sezon) o sezonun videoları görünüp ekleme/silme/düzenleme yapılabilsin.
+- Public kapak `youtubeKapakAdaylari()` ile gerçek kayıttan türetiliyor: `cover` YouTube thumbnail ise aynı kimlikten `maxresdefault` → `sddefault` → `hqdefault` → `mqdefault`; elle girilen özel kapak olduğu gibi kalıyor. `videoKapağı()` küçük kartlarda her zaman var olan `hqdefault` kullanıyor. `.premiumSeriesBanner` ve büyütülmüş `.premiumCover` eklendi; görsel yüklenemezse sıradaki adaya geçiliyor. Sahte kapak/örnek veri yok.
+- Admin `aktifSezonNo` yerel görünüm durumu; `select[name=yonetim-sezon]` ile `?seri=...&sezon=4` doğrudan sezon açıyor. Tablo/önizleme filtreleniyor; `secilenler`, `sıralar`, `sezonHaritası` tüm sezonları koruyor, `⬇️ Kaydet` diğer sezonları temizlemiyor. Sezon panelinde `➕ Bu Sezona Bölüm Ekle`, satırda `✏️ Düzenle`, `🗑️ Sil`, `➖ Seriden Çıkar` var. Silme `onVideoSil` → `videoyuKalıcıSil` → `videolarıKaydet()` ile localStorage, geçmiş, aktivite ve Supabase yazımını kullanıyor.
+- Video formuna `sezonNo` / `sezonAdı` eklendi; `EMPTY_VIDEO_FORM` güncellendi. Bağlam `seri`, `sezon`, `sezonNo`, `donus=seriler` query parametreleriyle taşınıyor; düzenlemede ham `sezonNo=0` olsa bile görünen sezon numarası forma yazılıyor. Kayıt sonrası aynı seri/sezona dönülüyor.
+- Korunanlar: `sezonAdı`, `sezonNo`, `seriElle`, `sezonluSeriler()` türetimi, `select[name=sort]` 9, `/seriler` formu 7, `select[name=sezon-siralama]` 3, `.videoCard h3`, `.videoCard .metaLine span:last-child`, `.premiumSeriesCard h3`, `.seasonTitle b`, `.seasonRows .premiumLine`, `Videolar` / `Oynatma Listeleri` etiketleri. Yeni kalıcı `hyo_*` anahtarı, yeni tablo veya DDL yok. Doğrulama: build temiz, konsol hatası **0**.
+
 ## v0.6.9 — Kişisel verilerin Supabase'e eşitlenmesi
 
 - Kullanıcı “profil fotoğrafı kayıt edilmiyor, edilmeyen başka şeyler varsa Supabase'e kontrol et” bildirdi. Denetimde profil fotoğrafının `hyo_profil_fotografi_v1` anahtarına yazıldığı ama hiçbir tabloya eşlenmediği görüldü. Aynı durum favoriler, izleme listesi, video notları, arama profilleri, izleme konumu, bildirim tercihi, liste görünümü, içerik önerileri, değişiklik geçmişi, YouTube durum/meta ve seri kararları için de geçerliydi.

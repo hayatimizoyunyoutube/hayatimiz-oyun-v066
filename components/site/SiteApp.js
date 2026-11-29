@@ -571,9 +571,23 @@ export default function SiteApp() {
   useEffect(() => {
     const duzenlemeYolu = pathname === '/yonetim/oyun-ekle' || pathname === '/yonetim/oyun-duzenle';
     if (!duzenlemeYolu) return;
-    const id = new URLSearchParams(queryKey).get('id') || '';
+    const sorgu = new URLSearchParams(queryKey);
+    const id = sorgu.get('id') || '';
     const kaynak = id ? videolar.find((video) => video.id === id) : null;
-    setVideoTaslak(kaynak ? { ...kaynak } : { ...EMPTY_VIDEO_FORM });
+    const taslak = kaynak ? { ...kaynak } : { ...EMPTY_VIDEO_FORM };
+    // Seri/sezon yönetiminden gelen form, kaydın ham sezonNo'su 0 olsa bile
+    // görüntülenen sezonu korur; aksi halde kaydetme videoyu o sezondan çıkarır.
+    const seri = sorgu.get('seri') || '';
+    const sezonAdı = sorgu.get('sezon') || '';
+    const sezonNo = Math.max(0, Number(sorgu.get('sezonNo') || 0) || 0);
+    const seriBaglamı = sorgu.get('donus') === 'seriler' && Boolean(seri);
+    if (!kaynak || seriBaglamı) {
+      if (seri) taslak.seriesName = seri;
+      if (sezonAdı) taslak.sezonAdı = sezonAdı;
+      if (sezonNo) taslak.sezonNo = sezonNo;
+      if (seri || sezonAdı || sezonNo) taslak.seriElle = true;
+    }
+    setVideoTaslak(taslak);
     setBölümÖnerileri([]);
     setDışApiDurum('');
   }, [pathname, queryKey, videolar]);
@@ -2440,14 +2454,25 @@ export default function SiteApp() {
         video.title,
       )) bildir(`➖ "${video.title}" seriden çıkarıldı.`);
     }
+    function videoyuKalıcıSil(id) {
+      const video = videolar.find((kayıt) => kayıt.id === id);
+      if (!video) return false;
+      return videolarıKaydet(
+        videolar.filter((kayıt) => kayıt.id !== id),
+        'Video silindi',
+        video.title,
+      );
+    }
     return (
       <AdminShell title="🎬 Seriler" pathname={pathname} admin={admin} oturum={oturum} maintenance={bakim}>
         <AdminSeriesManager
           videolar={videolar}
           baslangicSeri={params.get('seri') || ''}
+          baslangicSezonNo={Math.max(0, Number(params.get('sezonNo') || params.get('sezon') || 0) || 0)}
           onKaydet={seriyiKaydet}
           onSil={seriyiSil}
           onVideoÇıkar={videoyuSeridenÇıkar}
+          onVideoSil={videoyuKalıcıSil}
           onBildir={bildir}
         />
       </AdminShell>
@@ -2667,7 +2692,9 @@ export default function SiteApp() {
             const seriDeğişti = kayıtlı
               ? String(kayıtlı.seriesName || '').trim() !== String(form.seriesName || '').trim()
                 || String(kayıtlı.seriesOrder || '').trim() !== String(form.seriesOrder || '').trim()
-              : Boolean(String(form.seriesName || '').trim());
+                || String(kayıtlı.sezonAdı || '').trim() !== String(form.sezonAdı || '').trim()
+                || Math.max(0, Number(kayıtlı.sezonNo || 0)) !== Math.max(0, Number(form.sezonNo || 0))
+              : Boolean(String(form.seriesName || '').trim() || String(form.sezonAdı || '').trim() || Number(form.sezonNo || 0));
             // Formda seri alanı elle düzenlendiğinde otomatik YouTube eşleşmesinin
             // kaydı geri almasını engelle; seriElle yalnızca bu durumda işaretlenir.
             const video = videoNormallaştır({
@@ -2696,7 +2723,13 @@ export default function SiteApp() {
             }
             if (!videolarıKaydet(sonraki, düzenleniyor ? 'Video güncellendi' : 'Video eklendi', form.title.trim())) return undefined;
             bildir(düzenleniyor ? 'Video güncellendi.' : 'Video eklendi.');
-            git('/yonetim/mevcut-oyunlar');
+            const geriSorgu = new URLSearchParams(queryKey);
+            const donusSerisi = String(geriSorgu.get('seri') || '').trim();
+            const donusSezonu = Math.max(0, Number(geriSorgu.get('sezonNo') || 0) || 0);
+            const donus = geriSorgu.get('donus') === 'seriler' && donusSerisi
+              ? `/yonetim/seriler?seri=${encodeURIComponent(donusSerisi)}${donusSezonu ? `&sezon=${donusSezonu}` : ''}`
+              : '/yonetim/mevcut-oyunlar';
+            git(donus);
             return undefined;
           }}
         >
@@ -2767,6 +2800,8 @@ export default function SiteApp() {
             <small className="fieldNote">{GENRES.map((tür) => `${GENRE_EMOJİ[tür]} ${tür}`).join(' • ')}</small>
           </label>
           <label className="field">🎞️ Seri Adı<input id="video-seri-adi" name="seriesName" className="input" value={form.seriesName || ''} onChange={(e) => setForm({ ...form, seriesName: e.target.value })} placeholder="Seri adı" /></label>
+          <label className="field">🔢 Sezon No<input name="sezonNo" className="input" type="number" min="0" value={Math.max(0, Number(form.sezonNo || 0))} onChange={(e) => setForm({ ...form, sezonNo: Math.max(0, Number(e.target.value) || 0) })} placeholder="Örn: 4" /></label>
+          <label className="field">🎞️ Sezon Adı<input name="sezonAdı" className="input" value={form.sezonAdı || ''} onChange={(e) => setForm({ ...form, sezonAdı: e.target.value })} placeholder="Örn: Uncharted 4: A Thief's End" /></label>
           <label className="field">📅 Çıkış Tarihi
             <input
               className="input"

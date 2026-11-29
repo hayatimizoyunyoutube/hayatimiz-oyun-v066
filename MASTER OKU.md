@@ -10,6 +10,12 @@ Referans sitesi `https://hayatimiz-oyun-youtube-arsivi.vercel.app/ana-sayfa` ile
 - `/koleksiyonlar` → **Oynatma Listeleri**
 - `/yonetim/mevcut-oyunlar` panel butonu → **Videolar**
 
+## Güncel Sürüm — v0.7.0 (29.11.2026)
+
+- Public seri kartları büyütüldü; her kartta gerçek YouTube kimliğinden türetilen geniş kapak banner'ı var. `youtubeKapakAdaylari()` yüksek çözünürlükten başlar, olmayan dosyada sıradaki gerçek adaya geçer; özel kapak korunur.
+- Yönetim seri merkezinde sezon derinliği: `?seri=...&sezon=4` ile sezon açılır, tablo/önizleme daralır ama kayıt kümesi korunur. Sezon panelli ekleme/düzenleme/silme/çıkarma ve video formunda sezon bağlamı eklendi; yeni tablo/DDL/yeni kalıcı `hyo_*` anahtarı yok.
+- Doğrulama: `npm run test:surum` → `v0.7.0`, `npm run build` hatasız (40 statik sayfa), 34 seri kartı, 34 banner, 659 sezon satırı, 9/7/3 seçenek, 4. sezon CRUD akışı ve konsol hatası **0**.
+
 ## Güncelleme Öncesi Yedek Kuralı
 
 - Her yeni güncellemeden önce, hiçbir kod/sürüm/doküman değişikliğine başlamadan, o anki çalışan durum ZIP olarak alınır.
@@ -20,6 +26,7 @@ Referans sitesi `https://hayatimiz-oyun-youtube-arsivi.vercel.app/ana-sayfa` ile
 
 ## Sürüm Geçmişi (özet)
 
+- v0.7.0 — Seri kartları büyük gerçek YouTube banner'ıyla gösteriliyor; çözünürlük basamakları otomatik deneniyor. Yönetimde sezon seçimine göre bölüm görüntüleme, ekleme, düzenleme, silme ve çıkarma akışı eklendi. Sezon verisi mevcut `videolar.sezon_adi` / `sezon_no` alanlarında kalıyor; yeni depolama anahtarı/tablo yok. Yedek, temiz build ve uçtan uca doğrulama tamamlandı.
 - v0.6.9 — Profil fotoğrafı ve diğer kişisel alanlar `site_ayarlari` içinde e-posta bazlı anahtarlarla Supabase'e eşitleniyor; girişte geri yükleme ve silme eşitlemesi çalışıyor. Temizlik işareti sürümden bağımsız. Yedek, temiz build ve uçtan uca doğrulama tamamlandı.
 - v0.6.8 — Canlı sonrası eski yerel içerikler bir kez temizleniyor, oturum korunuyor. Kullanıcı/rol işlemleri Supabase `roller` ve `kullanicilar` tablolarına yazılıyor; `☁️ Supabase'e Yaz` düğmesi eklendi. Kurucu oturumdan türetiliyor. Yedek, temiz build ve doğrulama tamamlandı.
 - v0.6.7 — Canlıda kurucu kullanıcı listesinde görünmüyordu; oturumdan türetilen kilitli kurucu satırı eklendi, yeni yerel kullanıcı kaydı yazılmıyor. Supabase ekranındaki ilk yükleme etiketi “Kontrol ediliyor” oldu; sonuç gelince “Bağlı”, hata varsa “Hata”. Yedek, temiz build ve canlı doğrulama tamamlandı.

@@ -57,7 +57,7 @@ function sezonHaritasıÜret(videolar, ad) {
   return harita;
 }
 
-export default function AdminSeriesManager({ videolar, baslangicSeri = '', onKaydet, onSil, onVideoÇıkar, onBildir }) {
+export default function AdminSeriesManager({ videolar, baslangicSeri = '', baslangicSezonNo = 0, onKaydet, onSil, onVideoÇıkar, onVideoSil, onBildir }) {
   // /seriler kartından gelen ?seri= parametresi hedef seriyi açık seçer.
   const hedefSeri = String(baslangicSeri || '').trim();
   const [aktifSeri, setAktifSeri] = useState(hedefSeri || YENİ_SERİ);
@@ -73,6 +73,8 @@ export default function AdminSeriesManager({ videolar, baslangicSeri = '', onKay
   const [seriArama, setSeriArama] = useState('');
   const [videoArama, setVideoArama] = useState('');
   const [sürüklenen, setSürüklenen] = useState('');
+  // 0 = tüm sezonlar. /yonetim/seriler?seri=...&sezon=4 ile doğrudan 4. sezon açılır.
+  const [aktifSezonNo, setAktifSezonNo] = useState(Math.max(0, Number(baslangicSezonNo) || 0));
 
   const seriler = useMemo(
     () => [...new Set([...videolar.map((video) => String(video.seriesName || '').trim()), hedefSeri].filter(Boolean))]
@@ -94,10 +96,12 @@ export default function AdminSeriesManager({ videolar, baslangicSeri = '', onKay
     return videolar.filter((video) => {
       const ad = String(video.seriesName || '').trim();
       if (kapsam === 'seri' && ad !== mevcutSeri) return false;
+      // Sezon filtresi yalnızca görünümü daraltır; secilenler ve kayıt kümesi tüm sezonları korur.
+      if (kapsam === 'seri' && aktifSezonNo && Number(sezonHaritası[video.id]?.no) !== aktifSezonNo) return false;
       if (!terim) return true;
       return `${video.title} ${ad}`.toLocaleLowerCase('tr').includes(terim);
     });
-  }, [videolar, videoArama, kapsam, mevcutSeri]);
+  }, [videolar, videoArama, kapsam, mevcutSeri, aktifSezonNo, sezonHaritası]);
   const mevcutKüme = useMemo(
     () => videolar.filter((video) => {
       const ad = String(video.seriesName || '').trim();
@@ -123,6 +127,19 @@ export default function AdminSeriesManager({ videolar, baslangicSeri = '', onKay
     });
     return [...gruplar.values()].sort((a, b) => a.no - b.no || a.ad.localeCompare(b.ad, 'tr'));
   }, [seçiliVideolar, sezonHaritası]);
+  const aktifSezonGrup = useMemo(
+    () => sezonGrupları.find((grup) => grup.no === aktifSezonNo) || null,
+    [sezonGrupları, aktifSezonNo],
+  );
+  const sıralıGörünür = useMemo(
+    () => (aktifSezonNo ? sıralı.filter((video) => Number(sezonHaritası[video.id]?.no) === aktifSezonNo) : sıralı),
+    [sıralı, aktifSezonNo, sezonHaritası],
+  );
+  const sezonSorgu = aktifSezonNo
+    ? `&sezonNo=${aktifSezonNo}&sezon=${encodeURIComponent(aktifSezonGrup?.ad || '')}`
+    : '';
+  const sezonEkleHref = `/yonetim/oyun-ekle?seri=${encodeURIComponent(mevcutSeri)}${sezonSorgu}&donus=seriler`;
+  const sezonDüzenleHref = (video) => `/yonetim/oyun-duzenle?id=${encodeURIComponent(video.id)}&seri=${encodeURIComponent(mevcutSeri)}${sezonSorgu}&donus=seriler`;
   const toplamBölüm = seçiliVideolar.reduce((toplam, video) => toplam + Number(video.episodes || 0), 0);
   const izlenenBölüm = seçiliVideolar.reduce((toplam, video) => toplam + Number(video.watched || 0), 0);
   const takip = yüzde(izlenenBölüm, toplamBölüm);
@@ -140,6 +157,7 @@ export default function AdminSeriesManager({ videolar, baslangicSeri = '', onKay
     setSeriAdı(yeniAd);
     setKapsam('seri');
     setVideoArama('');
+    setAktifSezonNo(0);
     sıralaIdleri(seriyeAitIdler(videolar, yeniAd));
     setSezonHaritası(sezonHaritasıÜret(videolar, yeniAd));
   }
@@ -285,6 +303,25 @@ export default function AdminSeriesManager({ videolar, baslangicSeri = '', onKay
     return undefined;
   }
 
+  function videoyuSil(video) {
+    if (!onVideoSil) return onBildir('⚠️ Video silinemiyor.');
+    if (!window.confirm(`"${video.title}" videosunu kalıcı olarak silmek istediğine emin misin? Bu işlem geri alınamaz.`)) return undefined;
+    if (onVideoSil(video.id) === false) return undefined;
+    setSecilenler((önceki) => önceki.filter((id) => id !== video.id));
+    setSıralar((önceki) => {
+      const sonraki = { ...önceki };
+      delete sonraki[video.id];
+      return sonraki;
+    });
+    setSezonHaritası((önceki) => {
+      const sonraki = { ...önceki };
+      delete sonraki[video.id];
+      return sonraki;
+    });
+    onBildir(`🗑️ "${video.title}" videosu silindi.`);
+    return undefined;
+  }
+
   return (
     <>
       <SectionHead
@@ -374,7 +411,7 @@ export default function AdminSeriesManager({ videolar, baslangicSeri = '', onKay
           </div>
           <div className="seriesSeasonPanel">
             <h3>🎞️ Sezon Düzenle</h3>
-            <p className="fieldNote">Seçili oyunlara sezon adı ver; ↑/↓ ile sezon sırasını değiştir. “📅 Çıkış Tarihine Göre Güncelle ve Kaydet” sezonları ilk gerçek çıkış tarihine göre yeniden numaralandırır ve ayrıca kaydet düğmesine gerek kalmadan yazar. `/seriler` ve `/izle` aynı sırayı kullanır.</p>
+            <p className="fieldNote">Seçili oyunlara sezon adı ver; ↑/↓ ile sezon sırasını değiştir. Sezon seçildiğinde yalnızca o sezonun oyunları gösterilir; ekleme, düzenleme ve silme buradan yapılır. Kayıt kümesi tüm sezonları korur.</p>
             <button
               className="btn primary"
               type="button"
@@ -383,6 +420,21 @@ export default function AdminSeriesManager({ videolar, baslangicSeri = '', onKay
             >
               📅 Çıkış Tarihine Göre Güncelle ve Kaydet
             </button>
+            <label className="field seasonGorunumSecici">
+              🎬 Sezon Görünümü
+              <select
+                className="input"
+                name="yonetim-sezon"
+                value={aktifSezonNo}
+                onChange={(olay) => setAktifSezonNo(Math.max(0, Number(olay.target.value) || 0))}
+                aria-label="Düzenlenecek sezonu seç"
+              >
+                <option value={0}>Tüm Sezonlar</option>
+                {sezonGrupları.map((grup) => (
+                  <option key={`${grup.no}:${grup.ad}`} value={grup.no}>{grup.no}. Sezon · {grup.ad}</option>
+                ))}
+              </select>
+            </label>
             <div className="seasonOrderRows">
               {sezonGrupları.map((grup, indis) => (
                 <div className="seasonOrderRow" key={grup.ad}>
@@ -394,6 +446,32 @@ export default function AdminSeriesManager({ videolar, baslangicSeri = '', onKay
               ))}
               {!sezonGrupları.length ? <p className="muted">Seçili oyun yok.</p> : null}
             </div>
+            {aktifSezonNo ? (
+              <div className="seasonDetailPanel">
+                <div className="seasonDetailHead">
+                  <b>🎞️ {aktifSezonNo}. Sezon · {aktifSezonGrup?.ad || 'Sezonsuz'} ({sıralıGörünür.length} video)</b>
+                  <Link className="btn primary" href={sezonEkleHref}>➕ Bu Sezona Bölüm Ekle</Link>
+                </div>
+                <div className="seasonDetailRows">
+                  {sıralıGörünür.length ? sıralıGörünür.map((video) => {
+                    const kapak = videoKapağı(video);
+                    return (
+                      <div className="seasonDetailRow" key={video.id}>
+                        <span className="adminVideoSatir">
+                          {kapak ? <img className="adminKapak" src={kapak} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <span className="adminKapak adminKapakYok">🎬</span>}
+                          <span><b>{video.title}</b><small>▶️ {video.watched}/{video.episodes} bölüm • 📌 {video.status}</small></span>
+                        </span>
+                        <span className="tableActions">
+                          <Link className="miniBtn" href={sezonDüzenleHref(video)}>✏️ Düzenle</Link>
+                          <button className="miniBtn danger" type="button" onClick={() => videoyuSil(video)}>🗑️ Sil</button>
+                          <button className="miniBtn" type="button" onClick={() => videoyuÇıkar(video)}>➖ Seriden Çıkar</button>
+                        </span>
+                      </div>
+                    );
+                  }) : <p className="seasonDetailBos">Bu sezonda seçili video yok. “➕ Bu Sezona Bölüm Ekle” ile yeni bir bölüm ekleyebilirsin.</p>}
+                </div>
+              </div>
+            ) : null}
             <datalist id="admin-sezon-adlari">
               {sezonGrupları.map((grup) => <option key={grup.ad} value={grup.ad} />)}
             </datalist>
@@ -466,15 +544,15 @@ export default function AdminSeriesManager({ videolar, baslangicSeri = '', onKay
               </tbody>
             </table>
           </div>
-          <p className="fieldNote">Varsayılan liste yalnızca seçili serinin oyunlarıdır; “Tüm Videolar” ile başka seriden oyun ekleyebilirsin. ☰ Önizlemede sürükle-bırak/↑↓ ile oyun sırasını, 🎞️ Sezon Düzenle paneliyle sezon adı ve sezon sırasını değiştir; 📅 çıkış tarihine göre güncelleyip tek düğmeyle kaydedebilirsin. ✅ Seçim oyunu hedef seriye dahil eder; işareti kaldırılan oyun eski serisinden çıkar. ✏️ Düzenle video formunu açar, ➖ Seriden Çıkar videosu silmeden serisiz bırakır.</p>
+          <p className="fieldNote">Varsayılan liste yalnızca seçili serinin oyunlarıdır; “Tüm Videolar” ile başka seriden oyun ekleyebilirsin. 🎬 Sezon Görünümü’nden 4. sezonu seçtiğinde tablo ve önizleme yalnızca o sezonu gösterir; ➕ ekleme, ✏️ düzenleme ve 🗑️ silme aynı sezon içinde çalışır. Görünüm filtresi kayıt kümesini daraltmaz; ⬇️ Kaydet tüm sezonları korur. ☰ Önizlemede sürükle-bırak/↑↓ ile oyun sırasını değiştirir, ➖ Seriden Çıkar videosu silmeden serisiz bırakır.</p>
         </div>
 
         <div className="panel seriesPreview">
           <h2>📋 Seri Sırası Önizleme</h2>
-          {sıralı.length
+          {sıralıGörünür.length
             ? (
               <ol className="previewList">
-                {sıralı.map((video, indis) => {
+                {sıralıGörünür.map((video, indis) => {
                   const kapak = videoKapağı(video);
                   return (
                   <li
@@ -491,20 +569,21 @@ export default function AdminSeriesManager({ videolar, baslangicSeri = '', onKay
                       <span>☰ {indis + 1}. {video.title}</span>
                     </span>
                     <span className="siraButonlari">
-                      <button className="miniBtn" type="button" disabled={indis === 0} onClick={() => taşı(video.id, sıralı[indis - 1]?.id)} aria-label={`${video.title} sırasını yukarı taşı`}>↑</button>
-                      <button className="miniBtn" type="button" disabled={indis === sıralı.length - 1} onClick={() => taşı(video.id, sıralı[indis + 1]?.id)} aria-label={`${video.title} sırasını aşağı taşı`}>↓</button>
+                      <button className="miniBtn" type="button" disabled={indis === 0} onClick={() => taşı(video.id, sıralıGörünür[indis - 1]?.id)} aria-label={`${video.title} sırasını yukarı taşı`}>↑</button>
+                      <button className="miniBtn" type="button" disabled={indis === sıralıGörünür.length - 1} onClick={() => taşı(video.id, sıralıGörünür[indis + 1]?.id)} aria-label={`${video.title} sırasını aşağı taşı`}>↓</button>
                       <small>{video.status}</small>
                     </span>
                     <span className="tableActions previewActions">
-                      <Link className="miniBtn" href={`/yonetim/oyun-duzenle?id=${encodeURIComponent(video.id)}`}>✏️ Düzenle</Link>
-                      <button className="miniBtn danger" type="button" onClick={() => videoyuÇıkar(video)}>➖ Seriden Çıkar</button>
+                      <Link className="miniBtn" href={sezonDüzenleHref(video)}>✏️ Düzenle</Link>
+                      <button className="miniBtn danger" type="button" onClick={() => videoyuSil(video)}>🗑️ Sil</button>
+                      <button className="miniBtn" type="button" onClick={() => videoyuÇıkar(video)}>➖ Seriden Çıkar</button>
                     </span>
                   </li>
                   );
                 })}
               </ol>
             )
-            : <p className="muted">Henüz seçili oyun yok.</p>}
+            : <p className="muted">{aktifSezonNo ? 'Bu sezonda seçili oyun yok.' : 'Henüz seçili oyun yok.'}</p>}
           <div className="actions">
             <button className="btn primary" type="button" onClick={kaydet}>💾 Seriyi ve Sıralamayı Kaydet</button>
             <Link className="btn" href="/seriler">🎬 Seriler Sayfası</Link>

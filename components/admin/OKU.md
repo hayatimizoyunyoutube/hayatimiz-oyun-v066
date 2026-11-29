@@ -46,6 +46,7 @@ Yönetim paneli kabuğu ve yönetim araçlarının bileşenleri.
 - `AdminHaftalikOzet.js` — JSON/CSV dışa aktarma düğmeleri; ekranda hesaplanan aynı aralık, kartlar, günlük dağılım, işlemler ve yayınlar dosyaya yazılır.
 
 ## Güncelleme Geçmişi
+- v0.7.0 — `AdminSeriesManager` sezon görünümü seçicisi ve sezon paneli eklendi: seçilen sezonun videoları satır/önizleme olarak gösteriliyor; `➕ Bu Sezona Bölüm Ekle`, `✏️ Düzenle`, `🗑️ Sil`, `➖ Seriden Çıkar` bağlamı koruyor. Görünüm filtresi kayıt kümesini daraltmıyor; kaydetme diğer sezonları temizlemiyor. Sürükle-bırak, ↑↓ sıralama ve özel kapak kuralları değişmedi.
 - v0.6.2 — `AdminVideoTable`, `AdminSeriesManager` ve `AdminPlaylistManager` gerçek YouTube kapak önizlemeleri gösteriyor; kapak yoksa yalnızca emoji yer tutucu. Kapak yardımcısı satır başına bir kez çağrılıyor. Düzenleme, silme, seriye taşıma, sürükle-bırak ve ↑↓ sıralama aksiyonları ile YouTube takip panelleri değişmedi.
 - v0.5.9 — `AdminYoutubeYeni` eklendi; eski genel YouTube paneli yerini yönetime özel salt okunur çekim paneline bıraktı.
 - v0.5.7 — `AdminOnayMerkezi` eklendi; üç gerçek kuyruk sayısı öneri/çakışma/tekrar kayıtlarından türetilir, onay işlemi mevcut panellerde kalır.

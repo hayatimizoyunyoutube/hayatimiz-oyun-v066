@@ -3,9 +3,9 @@
 // Premium seri kartı. Kapak/banner, ilerleme yüzdesi, sıradaki bölüm ve seri içi oyun listesi gerçek veriden gelir.
 // Sezonlar kapalı başlar; yalnızca kullanıcı açtığı sezonun satırları görünür.
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { sezonlarıSırala, videoKapağı } from '@/lib/youtubeListeler';
+import { sezonlarıSırala, seriKapakAdaylari, videoKapağı } from '@/lib/youtubeListeler';
 
 const DURUM_SINIFI = {
   'Devam Eden': 'active',
@@ -19,8 +19,15 @@ export default function SeriesPanel({ ad, videolar, sezonlar = [], durum = 'Diğ
   const toplam = videolar.reduce((son, video) => son + Number(video.episodes || 0), 0);
   const izlenen = videolar.reduce((son, video) => son + Number(video.watched || 0), 0);
   const yüzde = toplam ? Math.max(0, Math.min(100, Math.round((izlenen / toplam) * 100))) : 0;
-  // İlk kayıtta kapak yoksa serinin başka bir gerçek videosundan kapak seç.
-  const kapak = videolar.map(videoKapağı).find(Boolean) || '';
+  // Büyük kapak gerçek YouTube görselinden üretilir. Yüksek çözünürlük
+  // bulunamazsa sıradaki adaya geçilir; hepsi başarısızsa yalnızca rozet kalır.
+  const kapakAdaylari = useMemo(() => seriKapakAdaylari(videolar), [videolar]);
+  const [kapakIndis, setKapakIndis] = useState(0);
+  useEffect(() => { setKapakIndis(0); }, [ad]);
+  const kapak = kapakAdaylari[kapakIndis] || '';
+  function kapakHatasi() {
+    setKapakIndis((önceki) => Math.min(önceki + 1, kapakAdaylari.length));
+  }
   const sıradaki = videolar.find((video) => Number(video.watched || 0) < Number(video.episodes || 0));
   const sıradakiEtiket = sıradaki
     ? `${sıradaki.title} • ${Number(sıradaki.watched || 0) + 1}. bölüm`
@@ -82,6 +89,12 @@ export default function SeriesPanel({ ad, videolar, sezonlar = [], durum = 'Diğ
       style={kapak ? { '--series-bg': `url("${kapak}")` } : undefined}
     >
       <div className="premiumSeriesShade" />
+      <div className="premiumSeriesBanner">
+        {kapak
+          ? <img src={kapak} alt={`${ad} seri kapak görseli`} loading="lazy" referrerPolicy="no-referrer" onError={kapakHatasi} />
+          : <span className="premiumBannerFallback">🎬 SERİ KAPAĞI</span>}
+        <span className="premiumBannerLabel">🎞️ GERÇEK YOUTUBE KAPAĞI</span>
+      </div>
       <div className="seriesCoverLine premiumSeriesHead">
         <span className="premiumCover">
           {kapak ? <img src={kapak} alt={ad} loading="lazy" referrerPolicy="no-referrer" /> : <span className="coverFallback">🎬</span>}

@@ -2,6 +2,17 @@
 
 ## Kontrol Edilenler
 
+### Büyük seri kapakları ve sezon derinliği — v0.7.0 (29.11.2026)
+
+- Yedek: `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.7.0.zip`; **1.134.576 bayt**, **200 giriş**, hariç giriş **0**, `.env.local` dahil, sürüm `0.7.0`.
+- `npm run test:surum` → `v0.7.0`; `npm run build` hatasız (Next.js 16.4.6, 40 statik sayfa, 10 API rotası).
+- `/seriler` (localhost:3207, gerçek Supabase verisi localStorage'a yüklendi): **34** `.premiumSeriesCard`, hepsinde `h3`, **34** büyük `.premiumSeriesBanner img`, hepsi `maxresdefault.jpg` ve yüklendi (`naturalWidth > 0`), kırık banner/küçük kapak **0**, **659** `.seasonRows .premiumLine`, **194** `.seasonTitle b`, `select[name=sezon-siralama]` seçenekleri **3**, form `select[name=sort]` seçenekleri **7**, konsol hatası **0**.
+- `/oyun-arsivi?sort=newest`: `select[name=sort]` **9** seçenek, etiketler korundu, konsol hatası **0**.
+- `/yonetim/seriler?seri=Astroneer&sezon=4`: seçili sezon `4`, panel başlığı `🎞️ 4. Sezon · Astroneer - BalKabağı Otomasyonu Yaptık - Türkçe Altyazılı - @X3pos Coop Oynuyoruz (2 video)`, **2** satır; her satırda `✏️ Düzenle`, `🗑️ Sil`, `➖ Seriden Çıkar`; önizleme **2**, konsol hatası **0**.
+- Sezon panelindeki `➕ Bu Sezona Bölüm Ekle` bağlantısı `/yonetim/oyun-ekle?seri=Astroneer&sezonNo=4&sezon=...&donus=seriler`; formda `seriesName=Astroneer`, `sezonNo=4`, `sezonAdı` gerçek sezon adı. Satır `✏️ Düzenle` bağlantısı aynı bağlamla `/yonetim/oyun-duzenle?...`; formda `sezonNo=4` (kayıtlı ham değer `0` olsa bile) ve gerçek `sezonAdı`, konsol hatası **0**.
+- `🗑️ Sil` düğmesi gerçek onay penceresi açtı (`kalıcı olarak silmek istediğine emin misin`); iptal edildiğinde satır ve video sayısı değişmedi. Sezon seçicisi `5` yapıldığında panel başlığı `🎞️ 5. Sezon · Astroneer - Kalan Görevler (5 video)`, satır/önizleme **5**, konsol hatası **0**.
+- Not: Gerçek Supabase'e yazan ekleme/silme/kaydetme uçları bu turda tetiklenmedi; UI akışı, bağlam taşıma ve yerel yazım zinciri doğrulandı. Canlı doğrulama deploy sonrası yapılacak.
+
 ### Kişisel veri eşitlemesi — v0.6.9 (29.11.2026)
 
 - Kullanıcı şikâyeti: profil fotoğrafı kaydedilmiyor; eşlenmeyen başka alanlar da var mı, Supabase'e kontrol edilmesi istendi.

@@ -14,6 +14,7 @@ Yönetim seri merkezi. Rota `/yonetim/seriler`; yönetim menüsünde `🎬 Video
 - Demo seri veya örnek video üretilmez; aktivite kaydı gerçek işlemle oluşur.
 
 ## Güncelleme Geçmişi
+- v0.7.0 — `AdminSeriesManager` artık `?seri=...&sezon=4` bağlamını okuyor; `select[name=yonetim-sezon]` ile sezon görünümü değişiyor, video tablosu ve sıra önizlemesi o sezonla daralıyor. `secilenler`, `sıralar`, `sezonHaritası` tüm sezonları koruyor; `⬇️ Kaydet` diğer sezonları temizlemiyor. Sezon paneline `➕ Bu Sezona Bölüm Ekle`, satır başına `✏️ Düzenle`, `🗑️ Sil`, `➖ Seriden Çıkar` eklendi. Ekleme/düzenleme formları `seri`, `sezon`, `sezonNo`, `donus=seriler` ile açılıyor; kayıt sonrası aynı seri/sezona dönülüyor. Yeni tablo/DDL/kalıcı `hyo_*` anahtarı yok; konsol hatası **0**.
 - v0.6.2 — Seri listesi, video tablosu ve sıra önizlemesi gerçek YouTube kapaklarını gösteriyor; kapak yardımcısı satır başına bir kez çağrılıyor. Sürükle-bırak, ↑↓ sıralama, `Düzenle`, `Seriden Çıkar`, kaydetme ve tarihe göre güncelleme akışları korundu.
 - v0.2.7 — `/yonetim/seriler` içinde `📅 Çıkış Tarihine Göre Güncelle ve Kaydet` tek düğmeyle kalıcı kayıt yapıyor; ayrıca kaydet gerekmiyor.
 - v0.2.6 — `/yonetim/seriler` içinde sezonlar `📅 Çıkış Tarihine Göre Güncelle` ile gerçek çıkış tarihine göre yeniden sıralanıyor; kayıt sonrası `/seriler` ve `/izle` aynı sırayı kullanıyor.
