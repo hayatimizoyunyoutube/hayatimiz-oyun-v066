@@ -1,5 +1,12 @@
 # PROJE-MANIFESTO.md
 
+## v0.7.3 — Kapakları 16:9 oranda kırpma/boşluksuz göster
+
+- Kullanıcı seri ve oynatma listesi kapaklarının “berbat”, YouTube'dan çekilen görsel yüzünden tam belli olmadığını bildirdi. Canlı ölçüm iki somut hatayı gösterdi: `.premiumSeriesBanner` **429×102** kutuya 1280×720 görseli `object-fit: cover` ile sığdırıp dikey yaklaşık **%58** kırpıyordu; `.playlistKapak` **429×150** kutuda `contain` ile gösterilip **81 px** yan boşluk bırakıyordu.
+- `globals.css` yalnızca sunum katmanında değişti: `.premiumSeriesBanner` ve `.playlistKapak` için `width: min(100%, 320px)`, `height: auto`, `aspect-ratio: 16 / 9`, `object-fit: contain`; küçük seri kapak `.premiumCover` **112px / 16:9**, mobilde banner en fazla **280px**. Gerçek YouTube kapakları, `/api/kapak` sunucu doğrulaması, `SeriesPanel` aday seçimi, `PlaylistCard` bağlantıları ve `izleSayfa()` kuyruğu aynen duruyor; sahte/demo görsel veya yeni `hyo_*` anahtarı yok.
+- Canlı doğrulama: `/koleksiyonlar` **240** kart / **240** kapak, kutu **320×180**, yan boşluk **0**, kırık **0**, natural örnek **1280×720**; `/seriler` **34** kart, banner **320×180**, küçük kapak **110×62**, yüklenen banner örneklerinde kırık **0**, **659** sezon satırı, **194** başlık. Arşiv **9** / seri formu **7** / sezon sıralaması **3**, korunan seçiciler, `Videolar` / `Oynatma Listeleri` etiketleri ve Supabase sayaçları değişmedi; konsol hatası **0**.
+- Öncesinde `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.7.2-1.zip` (**1.148.968 bayt**, **201 giriş**, sürüm `0.7.2`), kod sonrası doküman öncesi `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.7.3.zip` (**1.148.996 bayt**, **201 giriş**, sürüm `0.7.3`, `.env.local` dahil, hariç giriş **0**) alındı. `npm run test:surum` → `v0.7.3`, `npm run build` hatasız (40 statik sayfa, 11 API rotası). GitHub `592d438`, onaylı Vercel production `dpl_63H7GXTwp4mNFNZAXDZJ9tiQySJj` **Ready**, canlı başlık `Hayatımız Oyun - v0.7.3`.
+
 ## v0.7.2 — Ölçülü seri kapakları, tam liste kapakları ve sitede oynatma
 
 - Kullanıcı public seri kapaklarının çok büyük olmadan net görünmesini, oynatma listesi kapaklarının tam/net görünmesini ve listelerin siteden izlenebilmesini istedi.
