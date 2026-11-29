@@ -114,10 +114,7 @@ export default function SeriesPanel({ ad, videolar, sezonlar = [], durum = 'Diğ
   };
 
   return (
-    <article
-      className={`seriesPanel proSeriesPanel premiumSeriesCard ${sınıf}`}
-      style={kapak ? { '--series-bg': `url("${kapak}")` } : undefined}
-    >
+    <article className={`seriesPanel proSeriesPanel premiumSeriesCard ${sınıf}`}>
       <div className="premiumSeriesShade" />
       <div className="premiumSeriesBanner">
         {kapak

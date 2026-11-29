@@ -256,6 +256,9 @@ export default function SiteApp() {
   const [düzenleme, setDüzenleme] = useState({ kanal: null, videolar: [], sonCekim: '' });
   const [youtubeListeleri, setYoutubeListeleri] = useState([]);
   const [listeGörünümü, setListeGörünümü] = useState({ gizli: [], adlar: {} });
+  // Liste kapakları sunucuda doğrulanır; tarayıcı yalnızca gerçekten var olan
+  // görseli yükler. Böylece YouTube'un 404 placeholder'ı konsol hatası olmaz.
+  const [kapakÇözümleri, setKapakÇözümleri] = useState({});
   const [listeDurum, setListeDurum] = useState('');
   const [seriKararlari, setSeriKararlari] = useState({});
   const [bildirimIzni, setBildirimIzni] = useState(false);
@@ -675,6 +678,24 @@ export default function SiteApp() {
     }),
     [türAdları, videolar],
   );
+  useEffect(() => {
+    const kimlikler = [...new Set([
+      ...oynatmaListeleri.map((liste) => String(liste.videoIds?.[0] || '')),
+      ...türListeleri.map(([, satırlar]) => String(satırlar[0]?.youtubeId || '')),
+    ].filter((kimlik) => /^[\w-]{11}$/.test(kimlik)))];
+    if (!kimlikler.length) return undefined;
+    let iptal = false;
+    (async () => {
+      try {
+        const yanıt = await fetch(`/api/kapak?ids=${encodeURIComponent(kimlikler.join(','))}`);
+        const json = await yanıt.json();
+        if (!iptal && json?.ok && json.kapaklar) setKapakÇözümleri(json.kapaklar);
+      } catch {
+        // Kapak doğrulama başarısızsa kayıtlı mqdefault kapakları kalır.
+      }
+    })();
+    return () => { iptal = true; };
+  }, [oynatmaListeleri, türListeleri]);
   const seriGrupları = useMemo(() => {
     const harita = new Map();
     videolar.filter((v) => v.seriesName).forEach((video) => {
@@ -1518,7 +1539,7 @@ export default function SiteApp() {
                   videolar={liste.videolar}
                   id={liste.id}
                   videoIds={liste.videoIds}
-                  kapak={liste.kapak}
+                  kapak={kapakÇözümleri[String(liste.videoIds?.[0] || '')] || liste.kapak}
                   youtubeUrl={liste.youtubeUrl}
                   videoSayisi={liste.videoSayisi}
                   seri={liste.seri}
@@ -1535,7 +1556,7 @@ export default function SiteApp() {
           {türListeleri.length ? (
             <section className="playlistGrid">
               {türListeleri.map(([ad, satırlar, kapak]) => (
-                <PlaylistCard key={ad} ad={ad} videolar={satırlar} kapak={kapak} param="genre" />
+                <PlaylistCard key={ad} ad={ad} videolar={satırlar} kapak={kapakÇözümleri[String(satırlar[0]?.youtubeId || '')] || kapak} param="genre" />
               ))}
             </section>
           ) : (
@@ -2051,13 +2072,19 @@ export default function SiteApp() {
 
   function izleSayfa() {
     const seriAdı = params.get('series') || '';
+    const listeId = params.get('liste') || '';
+    const listeKaydı = listeId
+      ? (oynatmaListeleri.find((liste) => liste.id === listeId) || null)
+      : null;
     // Oyun 1'in 1.Bölüm'den son bölümüne, ardından oyun 2'nin ilk bölümünden
     // son bölümüne geçen gerçek sıra; karışık alfabetik/tarih sırası kullanılmaz.
     const sıralıKayıtlar = seriAdı ? izlemeSırası(videolar, youtubeListeleri, seriAdı) : [];
-    const sıralı = sıralıKayıtlar.map(({ kayıt }) => kayıt);
+    // Oynatma listesinden gelenler YouTube listesindeki gerçek sırayı korur.
+    const listeSırası = listeKaydı ? listeKaydı.videolar : [];
+    const sıralı = seriAdı ? sıralıKayıtlar.map(({ kayıt }) => kayıt) : listeSırası;
     const istenenId = params.get('id') || '';
     const seçiliId = aktifIzlemeId || istenenId;
-    const video = seriAdı
+    const video = (seriAdı || listeId)
       ? (sıralı.find((v) => v.id === seçiliId) || sıralı[0] || null)
       : (videolar.find((v) => v.id === seçiliId) || null);
     if (!video) {
@@ -2065,7 +2092,9 @@ export default function SiteApp() {
     }
     // Kuyruk, URL'de seri parametresi olmasa bile videonun kendi gerçek seri adından türetilir.
     const kuyrukAdı = String(seriAdı || video.seriesName || '').trim();
-    const kuyruk = kuyrukAdı ? izlemeSırası(videolar, youtubeListeleri, kuyrukAdı) : [];
+    const kuyruk = listeKaydı
+      ? listeSırası.map((kayıt, indis) => ({ no: indis + 1, kayıt, oyun: '' }))
+      : (kuyrukAdı ? izlemeSırası(videolar, youtubeListeleri, kuyrukAdı) : []);
     const sıra = sıralı.findIndex((v) => v.id === video.id);
     const sonraki = sıra >= 0 ? sıralı[sıra + 1] : null;
     const kimlik = String(video.youtubeId || '').match(/^[\w-]{11}$/)?.[0] || '';
@@ -2083,7 +2112,9 @@ export default function SiteApp() {
       : '';
     const bölümler = seriAdı && sıralıKayıtlar.length
       ? sıralıKayıtlar
-      : Array.from({ length: Number(video.episodes || 0) }, (_, indis) => ({ no: indis + 1, kayıt: null, oyun: '' }));
+      : (listeKaydı && listeSırası.length
+        ? listeSırası.map((kayıt, indis) => ({ no: indis + 1, kayıt, oyun: '' }))
+        : Array.from({ length: Number(video.episodes || 0) }, (_, indis) => ({ no: indis + 1, kayıt: null, oyun: '' })));
     function izlemeParametresi(değişken, değer) {
       const hedef = new URLSearchParams(queryKey);
       if (değer) hedef.set(değişken, değer);
@@ -2106,7 +2137,13 @@ export default function SiteApp() {
     }
     return (
       <>
-        <Hero badge={`▶️ ${tiyatro ? 'Tiyatro Modu' : 'Gömülü Oynatıcı'} • ${VERSION}`} title={seriAdı || video.seriesName || video.title} text={seriAdı ? `${sıralı.length} gerçek bölüm oyun sırasıyla oynatılır: oyun 1'in 1.Bölüm'den son bölümüne, sonra oyun 2. "${video.title}" şu an açık.` : (video.description || 'Bu video için açıklama eklenmedi.')}>
+        <Hero
+          badge={`▶️ ${tiyatro ? 'Tiyatro Modu' : 'Gömülü Oynatıcı'} • ${VERSION}`}
+          title={listeKaydı ? listeKaydı.ad : (seriAdı || video.seriesName || video.title)}
+          text={listeKaydı
+            ? `${listeSırası.length} gerçek video YouTube listesi sırasıyla oynatılır. "${video.title}" şu an açık.`
+            : (seriAdı ? `${sıralı.length} gerçek bölüm oyun sırasıyla oynatılır: oyun 1'in 1.Bölüm'den son bölümüne, sonra oyun 2. "${video.title}" şu an açık.` : (video.description || 'Bu video için açıklama eklenmedi.'))}
+        >
           <div className="actions">
             {sonraki ? (
               <button className="btn primary" type="button" onClick={() => aynıOynatıcıdaAç(sonraki.id)}>⏭️ Sonraki: {sonraki.title}</button>
@@ -2115,6 +2152,8 @@ export default function SiteApp() {
               {tiyatro ? '↩️ Normal Görünüm' : '🎭 Tiyatro Modu'}
             </button>
             <Link className="btn" href={`/oyun-detay?id=${encodeURIComponent(video.id)}`}>📖 Video Detayı</Link>
+            {listeKaydı ? <Link className="btn" href="/koleksiyonlar">📺 Listelere Dön</Link> : null}
+            {listeKaydı?.youtubeUrl ? <a className="btn" href={listeKaydı.youtubeUrl} target="_blank" rel="noreferrer">📺 YouTube Listesi</a> : null}
             <Link className="btn" href="/seriler">🎬 Serilere Dön</Link>
             <Link className="btn" href="/oyun-arsivi">🎬 Videolara Dön</Link>
           </div>
@@ -2151,7 +2190,7 @@ export default function SiteApp() {
             ) : null}
           </article>
           <aside className="panel episodeSidebar">
-            <h2>▶️ {seriAdı || 'Bölümler'}</h2>
+            <h2>▶️ {listeKaydı ? listeKaydı.ad : (seriAdı || 'Bölümler')}</h2>
             {bölümler.map(({ no, kayıt, oyun }, indis) => {
               const yeniOyun = Boolean(oyun && bölümler[indis - 1]?.oyun !== oyun);
               const içerik = kayıt ? (
