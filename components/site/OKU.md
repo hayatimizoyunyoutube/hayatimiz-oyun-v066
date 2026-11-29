@@ -34,6 +34,7 @@ Bu klasördeki dosyalar, ilgili klasörün görevini destekleyen tam kaynak dosy
 - `SiteApp.js` komut paleti — ↑↓ sonuç gezinimi, `aria-activedescendant`, seçili sonuç vurgusu ve `İçeriğe geç` bağlantısı.
 
 ## Güncelleme Geçmişi
+- v0.7.1 — `SeriesPanel` seri kapak adaylarını `Image()` ile gerçekten yükleyip çözünürlüğü ölçüyor; YouTube'un 404 ile gönderdiği 120×90 placeholder yerine sıradaki gerçek kapaya geçiyor. Özel kapaklar korunuyor, `onError` yedek kaldı; yeni depolama anahtarı yok.
 - v0.7.0 — `SeriesPanel` seri kartlarında geniş gerçek kapak banner'ı kullanıyor; görsel hata verdiğinde `youtubeKapakAdaylari()` sıradaki çözünürlüğe geçiyor. `SiteApp` video formuna `sezonNo` / `sezonAdı` alanlarını ve seri/sezon dönüş bağlamını ekledi; `videoyuKalıcıSil()` silme zinciri localStorage, geçmiş, aktivite ve Supabase yazımını kapsıyor. Düzenlemede ham `sezonNo=0` kayıtlarında görünen sezon numarası korunuyor. Yeni kalıcı `hyo_*` anahtarı yok.
 - v0.6.4 — `SiteApp` içindeki `hyo_seri_duzeltme_v3` okuma/yazması kaldırıldı; eski bayrak açılışta siliniyor ve seri düzeltmesi yerel kayıtlardan yeniden hesaplanıyor. Yazım başarısızsa eski kayıtlar korunuyor. Yeni depolama anahtarı eklenmedi.
 - v0.6.3 — `SiteApp` üst bara profil fotoğrafını iletmek için `profilFotoAnahtarı()` yardımcısını ekledi; fotoğraf kaydetme/silme ve `ProfilKarti` aynı anahtarı kullanıyor. `TopBar` artık oturum adını ve gerçek fotoğrafı gösteriyor; yeni depolama anahtarı yok.

@@ -1,5 +1,11 @@
 # PROJE-MANIFESTO.md
 
+## v0.7.1 — 404 placeholder kapaklarında gerçek fallback
+
+- Canlı doğrulamada YouTube'un bazı videolarda `maxresdefault` / `sddefault` için HTTP 404 döndürüp 120×90 placeholder JPEG gönderdiği, tarayıcının `load` ürettiği için `onError` fallback'inin çalışmadığı görüldü.
+- `SeriesPanel` artık `youtubeKapakAdaylari()` listesini sırayla gerçekten yüklüyor, `naturalWidth >= 200` olan ilk adayı seçiyor; YouTube dışı özel kapaklar yalnızca yüklenip yüklenebilirlik açısından kontrol ediliyor ve değiştirilmiyor. Olay tabanlı `onError` yedek olarak kaldı.
+- Gerçek kayıt (`oHg5SJYRHA0`, Rick Astley — Never Gonna Give You Up) ile doğrulama: `maxresdefault` ve `sddefault` 120×90 placeholder, `hqdefault` 480×360 yüklendi. Normal 34 seride 34/34 banner `maxresdefault`, kırık **0**, konsol hatası **0**; 9/7/3 seçenek ve 4. sezon akışı değişmedi. Yeni tablo/DDL/`hyo_*` anahtarı yok. GitHub `3e6df91`, Vercel production `dpl_FAbA3mHyfo5AwUc72zXsVb8gWser` **Ready**.
+
 ## v0.7.0 — Büyük seri kapakları ve yönetimde sezon derinliği
 
 - Kullanıcı iki talebi iletti: public seri kapakları büyük/profesyonel görünsün; admin seri düzenlemede sezon seçilince (ör. 4. sezon) o sezonun videoları görünüp ekleme/silme/düzenleme yapılabilsin.

@@ -14,6 +14,16 @@
 - Not: Gerçek Supabase'e yazan ekleme/silme/kaydetme uçları bu turda tetiklenmedi; UI akışı, bağlam taşıma ve yerel yazım zinciri doğrulandı.
 - Canlı doğrulama (29.11.2026): GitHub `af46bfd`, Vercel production `dpl_5NBZEya8NYpSDgPxYzAtvwAT6My5` **Ready**, alias `https://hayatimiz-oyun-five.vercel.app`. `/`, `/seriler`, `/oyun-arsivi?sort=newest`, `/api/supabase/durum` HTTP **200**; başlık `Hayatımız Oyun - v0.7.0`. Canlı tarayıcıda gerçek veriyle **34** kart, **34** banner (kırık **0**), **659** sezon satırı, **194** `.seasonTitle b`, **3** sezon sıralaması, **7** seri formu / **9** arşiv sıralaması, konsol hatası **0**. `/yonetim/seriler?seri=Astroneer&sezon=4`: seçili sezon `4`, 2 satır, üç aksiyon, 2 önizleme, doğru panel başlığı, konsol hatası **0**. Supabase: `roller 10`, `videolar 1319`, `seriler 34`, `oynatma_listeleri 240`, `kullanicilar 1`, `site_ayarlari 7`, diğer 4 tablo `0`. Test için yazılan yerel anahtarlar canlı origin'den temizlendi (`null`).
 
+### YouTube 404 placeholder fallback — v0.7.1 (29.11.2026)
+
+- Yedek: `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.7.1.zip`; **1.140.081 bayt**, **200 giriş**, hariç giriş **0**, `.env.local` dahil, sürüm `0.7.1`.
+- Sorun: YouTube bazı kimliklerde `maxresdefault` ve `sddefault` için HTTP 404 döndürür ama gövdeyle 120×90 JPEG gelir; tarayıcı `load` olayı üretir, bu yüzden `onError` tetiklenmez.
+- Düzeltme: `SeriesPanel` adayları `Image()` ile yükleyip `naturalWidth` ölçüyor; YouTube kaynağında 200 px altındaki aday başarısız sayılıp sıradaki adaya geçiliyor, özel kapak olduğu gibi korunuyor.
+- Gerçek kayıt testi: `oHg5SJYRHA0` (Rick Astley — Never Gonna Give You Up). HTTP: `maxres=404`, `sd=404`, `hq=200`; tarayıcı ölçümleri **120×90 → 120×90 → 480×360**, son banner `.../hqdefault.jpg`. Bu sentetik senaryoda iki 404 kaynak hatası beklenendir; normal veride görünmez.
+- Normal veri (localhost:3212): **34** kart, **34/34** banner `maxresdefault` ve yüklendi, kırık **0**, **659** sezon satırı, sezon sıralaması **3**, seri formu **7**, `/yonetim/seriler?seri=Astroneer&sezon=4` **2** satır, konsol hatası **0**.
+- `npm run test:surum` → `v0.7.1`; `npm run build` hatasız (40 statik sayfa).
+- Canlı: GitHub `3e6df91`, Vercel production `dpl_FAbA3mHyfo5AwUc72zXsVb8gWser` **Ready**, alias `https://hayatimiz-oyun-five.vercel.app`; `/`, `/seriler`, `/oyun-arsivi?sort=newest`, `/api/supabase/durum` HTTP **200**, başlık `Hayatımız Oyun - v0.7.1`, 34 kart / 34 banner / 659 satır, konsol hatası **0**. Supabase sayaçları: **10 rol / 1319 video / 34 seri / 240 liste / 1 kullanıcı / 7 site ayarı**, diğer 4 tablo **0**. Test anahtarları canlı origin'den temizlendi.
+
 ### Kişisel veri eşitlemesi — v0.6.9 (29.11.2026)
 
 - Kullanıcı şikâyeti: profil fotoğrafı kaydedilmiyor; eşlenmeyen başka alanlar da var mı, Supabase'e kontrol edilmesi istendi.

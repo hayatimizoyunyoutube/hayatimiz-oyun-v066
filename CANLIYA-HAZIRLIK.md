@@ -1,11 +1,12 @@
 # CANLIYA-HAZIRLIK.md
 
 > Hazırlanma tarihi: 29.11.2026  
-> Şu anki paket sürümü: **v0.7.0**  
+> Şu anki paket sürümü: **v0.7.1**  
 > Bu dosya canlıya geçiş durum özetidir. Commit, push ve Vercel production deploy tamamlandı. Supabase verisi dışa aktarıldı, satırlar sıfırlandı ve kullanıcı DROP SQL'ini kendi çalıştırdı; ardından `v0.6.6` CREATE SQL'i çalıştırıldı. 10 tablo boş olarak geri kuruldu ve doğrulandı. 3100/3000 yerel depolaması da tamamen temizlendi. GitHub: `https://github.com/hayatimizoyunyoutube/hayatimiz-oyun-v066`; canlı: `https://hayatimiz-oyun-five.vercel.app`.
 
 ## 1. Bu turda yapılanlar
 
+- `v0.7.1`: Canlı doğrulamada YouTube'un bazı videolarda `maxresdefault` / `sddefault` için HTTP 404 döndürüp gövdeye 120×90 placeholder JPEG koyduğu görüldü; tarayıcı `load` ürettiği için eski `onError` fallback'i çalışmıyordu. `SeriesPanel` artık adayları gerçekten yükleyip `naturalWidth` ölçüyor; YouTube görseli 200 px altındaysa sıradaki adaya geçiyor, özel kapaklar korunuyor. Gerçek Rick Astley videosu (`oHg5SJYRHA0`) ile doğrulama: `maxresdefault` ve `sddefault` placeholder, `hqdefault` **480×360** yüklendi. Normal veride 34/34 banner `maxresdefault`, kırık **0**, konsol hatası **0**. GitHub `3e6df91`, Vercel production `dpl_FAbA3mHyfo5AwUc72zXsVb8gWser` **Ready**; canlı başlık `v0.7.1`, HTTP 200, Supabase sayaçları korundu.
 - `v0.7.0`: `/seriler` sayfasında seri kartları büyütüldü ve her kart gerçek YouTube kapaklı geniş bir banner'la açılıyor. Kapak çözünürlüğü `maxresdefault` → `sddefault` → `hqdefault` → `mqdefault` sırasıyla deneniyor; özel/harici kapak değiştirilmiyor, sahte kapak üretilmiyor.
 - `v0.7.0`: Yönetim seri düzenleme ekranına sezon görünümü eklendi. `?seri=Astroneer&sezon=4` doğrudan 4. sezonu açıyor; video tablosu ve sıra önizlemesi o sezonla daralıyor. Sezon paneline ekleme, satır başına düzenleme/kalıcı silme/seriden çıkarma eklendi. Video formu `sezonNo` ve `sezonAdı` bilgisini bağlamdan alıyor, kayıt sonrası aynı seri/sezona dönüyor. Filtre `secilenler`, `sıralar` ve `sezonHaritası` verisini daraltmıyor; `⬇️ Kaydet` diğer sezonları temizlemiyor.
 
@@ -49,6 +50,8 @@
 | `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.6.9-2.zip` | `v0.7.0` kapak/sezon değişiklikleri öncesi durum | **1.131.864 bayt**, **197 giriş**, sürüm `0.6.9` |
 | `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.7.0.zip` | `v0.7.0` doküman güncellemesi öncesi durum | **1.134.576 bayt**, **200 giriş**, sürüm `0.7.0` |
 | `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.7.0-1.zip` | `v0.7.0` canlı doğrulama notları öncesi durum | **1.138.775 bayt**, **200 giriş**, sürüm `0.7.0` |
+| `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.7.0-2.zip` | `v0.7.1` placeholder fallback düzeltmesi öncesi durum | **1.139.637 bayt**, **200 giriş**, sürüm `0.7.0` |
+| `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.7.1.zip` | `v0.7.1` doküman güncellemesi öncesi durum | **1.140.081 bayt**, **200 giriş**, sürüm `0.7.1` |
 | `yedek/localstorage-temizlik-2026-11-29-v0.6.5.json` | Yerel depolama anahtar metadata kaydı | Oturum değerleri kaydedilmedi |
 | `yedek/supabase-veri-2026-11-29.json` | Supabase 10 tablonun tamamı | **2.307.995 bayt** |
 
@@ -103,6 +106,7 @@ Kullanıcı ardından “Sadece DROP, geri oluşturma yok” seçti. `public/sql
 
 | Sürüm | Özet |
 | --- | --- |
+| **v0.7.1** | YouTube 404 placeholder kapaklarında gerçek çözünürlük ölçümüyle fallback; özel kapaklar korunuyor. GitHub `3e6df91`, Vercel production `dpl_FAbA3mHyfo5AwUc72zXsVb8gWser` **Ready**. |
 | **v0.7.0** | Seri kartlarında büyük gerçek YouTube banner'ı; yönetimde sezon seçimine göre bölüm görüntüleme/ekleme/düzenleme/silme/çıkarma. Video formu sezon bağlamını koruyor, yeni tablo/DDL/`hyo_*` anahtarı yok. GitHub `af46bfd`, Vercel production `dpl_5NBZEya8NYpSDgPxYzAtvwAT6My5` **Ready**. |
 | **v0.6.9** | Profil fotoğrafı ve 13 kişisel alan `site_ayarlari` içinde `kisi:<e-posta>:<alan>` anahtarlarıyla Supabase'e eşitleniyor; girişte geri yükleme ve silmede satır silme var. Temizlik işareti sürümden bağımsız. |
 | **v0.6.8** | Eski `hyo_*` yerel içerikleri açılışta bir kez temizleniyor, oturum korunuyor. Kullanıcı/rol işlemleri Supabase `roller` + `kullanicilar` tablolarına yazılıyor; `☁️ Supabase'e Yaz` düğmesi eklendi. Kurucu oturumdan listeleniyor ve Supabase'e yazılıyor. |
@@ -120,7 +124,7 @@ Kullanıcı ardından “Sadece DROP, geri oluşturma yok” seçti. `public/sql
 
 Daha eski sürüm kayıtları `CHANGELOG.md` ve `MASTER OKU.md` içinde duruyor.
 
-## 5. Korunan sözleşmeler (v0.7.0 doğrulandı)
+## 5. Korunan sözleşmeler (v0.7.1 doğrulandı)
 
 - `/seriler`: **34** gerçek seri kartı, **34** büyük banner, **659** `.seasonRows .premiumLine`, kart/sezon başlıkları korundu.
 - `/seriler` formu: **7** `select[name=sort]` seçeneği; `/oyun-arsivi`: **9** `select[name=sort]` seçeneği.
@@ -139,9 +143,9 @@ Daha eski sürüm kayıtları `CHANGELOG.md` ve `MASTER OKU.md` içinde duruyor.
 - 3 YouTube takip rotası ve `ADMIN_NAV_GRUPLARI` içindeki `YouTube` grubu
 - Yeni kalıcı `hyo_*` anahtarı eklenmedi; eski `hyo_seri_duzeltme_v3` bilinçli olarak kaldırıldı
 
-## 7. Canlıya alma durumu — v0.7.0 deploy tamamlandı
+## 7. Canlıya alma durumu — v0.7.1 deploy tamamlandı
 
-1. Güncel referans `v0.7.0` build’idir; production alias bu sürümü serving ediyor.
+1. Güncel referans `v0.7.1` build’idir; production alias bu sürümü serving ediyor.
 2. Supabase satır sıfırlaması gerçek yönetici oturumuyla, dışa aktarma doğrulandıktan sonra yapıldı. Kullanıcı DROP ve ardından CREATE SQL'ini çalıştırdı; `/api/supabase/durum` HTTP **200**, 10 tablo / 0 satır doğrulandı. Canlıya alırken bu boş ve tutarlı durumu koru.
 3. Canlı ortamda `YOUTUBE_API_KEY` yalnızca sunucu ortam değişkeni olarak tanımlansın.
 4. Deploy kullanıcı açık onayıyla yapıldı: GitHub `hayatimizoyunyoutube/hayatimiz-oyun-v066` → `main`, Vercel production `https://hayatimiz-oyun-five.vercel.app`. Sonraki deploy'lar yine açık onay sonrası yapılsın.

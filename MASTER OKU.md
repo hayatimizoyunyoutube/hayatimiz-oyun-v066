@@ -10,7 +10,9 @@ Referans sitesi `https://hayatimiz-oyun-youtube-arsivi.vercel.app/ana-sayfa` ile
 - `/koleksiyonlar` → **Oynatma Listeleri**
 - `/yonetim/mevcut-oyunlar` panel butonu → **Videolar**
 
-## Güncel Sürüm — v0.7.0 (29.11.2026)
+## Güncel Sürüm — v0.7.1 (29.11.2026)
+
+- `SeriesPanel` büyük seri kapaklarında YouTube'un 404 placeholder JPEG davranışını gerçek çözünürlük ölçümüyle yakalıyor; 120×90 görsel yerine sıradaki gerçek kapaya geçiliyor. Özel kapaklar korunuyor, yeni depolama anahtarı/tablo yok. GitHub `3e6df91`, Vercel production `dpl_FAbA3mHyfo5AwUc72zXsVb8gWser` **Ready**, canlı başlık `v0.7.1`, konsol hatası **0**.
 
 - Public seri kartları büyütüldü; her kartta gerçek YouTube kimliğinden türetilen geniş kapak banner'ı var. `youtubeKapakAdaylari()` yüksek çözünürlükten başlar, olmayan dosyada sıradaki gerçek adaya geçer; özel kapak korunur.
 - Yönetim seri merkezinde sezon derinliği: `?seri=...&sezon=4` ile sezon açılır, tablo/önizleme daralır ama kayıt kümesi korunur. Sezon panelli ekleme/düzenleme/silme/çıkarma ve video formunda sezon bağlamı eklendi; yeni tablo/DDL/yeni kalıcı `hyo_*` anahtarı yok.
@@ -26,6 +28,7 @@ Referans sitesi `https://hayatimiz-oyun-youtube-arsivi.vercel.app/ana-sayfa` ile
 
 ## Sürüm Geçmişi (özet)
 
+- v0.7.1 — YouTube 404 placeholder kapaklarında gerçek çözünürlük ölçümüyle fallback eklendi; özel kapaklar korundu. Yedek, temiz build, gerçek kayıtla doğrulama ve onaylı production deploy tamamlandı.
 - v0.7.0 — Seri kartları büyük gerçek YouTube banner'ıyla gösteriliyor; çözünürlük basamakları otomatik deneniyor. Yönetimde sezon seçimine göre bölüm görüntüleme, ekleme, düzenleme, silme ve çıkarma akışı eklendi. Sezon verisi mevcut `videolar.sezon_adi` / `sezon_no` alanlarında kalıyor; yeni depolama anahtarı/tablo yok. Yedek, temiz build, uçtan uca doğrulama ve onaylı Vercel production deploy (`dpl_5NBZEya8NYpSDgPxYzAtvwAT6My5`, alias `hayatimiz-oyun-five.vercel.app`) tamamlandı.
 - v0.6.9 — Profil fotoğrafı ve diğer kişisel alanlar `site_ayarlari` içinde e-posta bazlı anahtarlarla Supabase'e eşitleniyor; girişte geri yükleme ve silme eşitlemesi çalışıyor. Temizlik işareti sürümden bağımsız. Yedek, temiz build ve uçtan uca doğrulama tamamlandı.
 - v0.6.8 — Canlı sonrası eski yerel içerikler bir kez temizleniyor, oturum korunuyor. Kullanıcı/rol işlemleri Supabase `roller` ve `kullanicilar` tablolarına yazılıyor; `☁️ Supabase'e Yaz` düğmesi eklendi. Kurucu oturumdan türetiliyor. Yedek, temiz build ve doğrulama tamamlandı.
