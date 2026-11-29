@@ -17,6 +17,7 @@ Sabitler, yardımcı fonksiyonlar, yerel depolama ve yetki mantığının kök k
 - Değişiklikler MASTER OKU.md ve PROJE-MANIFESTO.md'ye işlenir.
 
 ## Güncelleme Geçmişi
+- v0.7.2 — `youtubeKapakAdaylari()` ve `seriKapakAdaylari()` korundu; `listeKapağı()` kayıtlı kapak veya listedeki ilk gerçek video kapağı olarak güvenli fallback olmaya devam ediyor. Liste kartları için yüksek çözünürlük doğrulaması tarayıcıdaki aday zinciri yerine sunucu `/api/kapak` route'una taşındı; geçici `listeKapakAdaylari()` kaldırıldı. API anahtarı, yeni `STORAGE` anahtarı veya sahte kapak eklenmedi.
 - v0.7.0 — `youtubeListeler.js` içine `youtubeKapakAdaylari()` eklendi: kayıtlı YouTube thumbnail kimliğinden `maxresdefault` → `sddefault` → `hqdefault` → `mqdefault` basamaklarını üretiyor, özel/harici kapakları olduğu gibi bırakıyor. `videoKapağı()` küçük kartlarda her zaman bulunan `hqdefault` kullanıyor, büyük banner sıradaki adaya düşebiliyor. Sahte kapak üretilmiyor; yeni depolama anahtarı yok.
 - v0.6.2 — `youtubeListeler.js` içine `videoKapağı(video)` eklendi; yalnızca gerçek `cover` alanı veya 11 haneli YouTube kimliği/URL'sinden `https://i.ytimg.com/vi/<id>/hqdefault.jpg` üretiyor. `listeKapağı()` artık kapaksız listelerde listedeki ilk gerçek video kapağını kullanıyor. Yeni `STORAGE` anahtarı yok, API anahtarı lib’e taşınmadı.
 - v0.6.1 — `ADMIN_NAV_GRUPLARI` eklendi: yönetim menüsü 20 tek bağlantı yerine 6 gruptan oluşur. `ADMIN_NAV` rotaları ve etiketleri değişmedi; `STORAGE` ve tüm `hyo_*` anahtarları aynen korundu.

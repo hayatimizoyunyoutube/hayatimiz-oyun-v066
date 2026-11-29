@@ -1,5 +1,14 @@
 # PROJE-MANIFESTO.md
 
+## v0.7.2 — Ölçülü seri kapakları, tam liste kapakları ve sitede oynatma
+
+- Kullanıcı public seri kapaklarının çok büyük olmadan net görünmesini, oynatma listesi kapaklarının tam/net görünmesini ve listelerin siteden izlenebilmesini istedi.
+- `SeriesPanel` banner yüksekliği `184px → 104px` (mobil `92px`), küçük kapak `88px → 64px`; kart arka planına kapak katmanı kaldırıldı, overlay gradyanı hafifletildi. Gerçek `maxresdefault` kapak korundu; canlıda **34/34** banner yüklendi, kırık **0**, kutu ölçümü **104px / 62px**.
+- `PlaylistCard` kapak kutusu `120px → 150px` ve `object-fit: contain`; kaynak artık çoğunlukla **1280×720**. Canlıda **240/240** kapak yüklendi, kırık **0**, kutu **457×150**. Birincil aksiyon `▶️ Sitede İzle` → `/izle?liste=<id>&id=<videoId>`, ikincil `📺 YouTube'da Aç` korundu. `izleSayfa()` `?liste=` kaydındaki gerçek video sırasını kuyruk ve bölüm listesi olarak kullanıyor; 1 ve 5 videolu listelerle oynatma doğrulandı.
+- `/api/kapak/route.js` eklendi: 11 haneli gerçek YouTube kimlikleri için `maxresdefault → sddefault → hqdefault → mqdefault` adaylarını sunucuda `HEAD` ile doğrular, 20'şer gruplarla en fazla 400 kimliği tarar. Tarayıcı yalnızca var olan görseli ister; önceki tek konsol hatası (`QK5mWU3qZpc/maxresdefault.jpg` 404) bu yolla `sddefault.jpg`'e çevrildi ve canlı konsol hatası **0** oldu. Özel kapaklara dokunulmaz, sahte/demo görsel üretilmez; API anahtarı gerekmez.
+- Korunanlar: `sezonAdı`, `sezonNo`, `seriElle`, `sezonluSeriler()`, `select[name=sort]` 9, `/seriler` formu 7, `select[name=sezon-siralama]` 3, `.videoCard h3`, `.videoCard .metaLine span:last-child`, `.premiumSeriesCard h3`, `.seasonTitle b`, `.seasonRows .premiumLine`, `Videolar` / `Oynatma Listeleri`. Yeni tablo, DDL veya kalıcı `hyo_*` anahtarı yok; Supabase sayaçları değişmedi.
+- Öncesinde `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.7.2.zip` alındı: **1.143.966 bayt**, **201 giriş**, sürüm `0.7.2`, `.env.local` dahil, hariç giriş **0**. `npm run test:surum` → `v0.7.2`, `npm run build` hatasız (40 statik sayfa, 11 API rotası). GitHub `8dc5a01`, onaylı Vercel production `dpl_7h4qa51wRHBCuhPXkUMCzLvrbgvD` **Ready**, canlı başlık `v0.7.2`, konsol hatası **0**.
+
 ## v0.7.1 — 404 placeholder kapaklarında gerçek fallback
 
 - Canlı doğrulamada YouTube'un bazı videolarda `maxresdefault` / `sddefault` için HTTP 404 döndürüp 120×90 placeholder JPEG gönderdiği, tarayıcının `load` ürettiği için `onError` fallback'inin çalışmadığı görüldü.

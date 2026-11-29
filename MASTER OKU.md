@@ -10,13 +10,14 @@ Referans sitesi `https://hayatimiz-oyun-youtube-arsivi.vercel.app/ana-sayfa` ile
 - `/koleksiyonlar` → **Oynatma Listeleri**
 - `/yonetim/mevcut-oyunlar` panel butonu → **Videolar**
 
-## Güncel Sürüm — v0.7.1 (29.11.2026)
+## Güncel Sürüm — v0.7.2 (29.11.2026)
 
-- `SeriesPanel` büyük seri kapaklarında YouTube'un 404 placeholder JPEG davranışını gerçek çözünürlük ölçümüyle yakalıyor; 120×90 görsel yerine sıradaki gerçek kapaya geçiliyor. Özel kapaklar korunuyor, yeni depolama anahtarı/tablo yok. GitHub `3e6df91`, Vercel production `dpl_FAbA3mHyfo5AwUc72zXsVb8gWser` **Ready**, canlı başlık `v0.7.1`, konsol hatası **0**.
-
-- Public seri kartları büyütüldü; her kartta gerçek YouTube kimliğinden türetilen geniş kapak banner'ı var. `youtubeKapakAdaylari()` yüksek çözünürlükten başlar, olmayan dosyada sıradaki gerçek adaya geçer; özel kapak korunur.
-- Yönetim seri merkezinde sezon derinliği: `?seri=...&sezon=4` ile sezon açılır, tablo/önizleme daralır ama kayıt kümesi korunur. Sezon panelli ekleme/düzenleme/silme/çıkarma ve video formunda sezon bağlamı eklendi; yeni tablo/DDL/yeni kalıcı `hyo_*` anahtarı yok.
-- Doğrulama: `npm run test:surum` → `v0.7.0`, `npm run build` hatasız (40 statik sayfa), 34 seri kartı, 34 banner, 659 sezon satırı, 9/7/3 seçenek, 4. sezon CRUD akışı ve konsol hatası **0**.
+- `v0.7.2`: Seri kapakları artık ölçülü; banner `104px` (mobil `92px`), küçük kapak `64px`, kart arka plan kapak katmanı kaldırıldı. Liste kapakları `150px` kutuda `object-fit: contain` ile tam 16:9 gösteriliyor. Yeni `/api/kapak` sunucuda gerçek YouTube adaylarını `HEAD` ile doğruluyor; tarayıcı 404 placeholder isteği yapmıyor, konsol hatası **0**. `PlaylistCard` listeleri `/izle?liste=<id>&id=<videoId>` ile sitede açıyor; YouTube bağlantısı ikincil. `izleSayfa()` `?liste=` sırasını kuyruk olarak kullanıyor. GitHub `8dc5a01`, Vercel production `dpl_7h4qa51wRHBCuhPXkUMCzLvrbgvD` **Ready**, canlı başlık `v0.7.2`.
+- Canlı doğrulama: **34** seri kartı / banner **104px** / küçük kapak **62px** / kırık **0**; **240** liste kartı / **240** kapak / doğal örnek **1280×720** / kırık **0**; kutu **457×150**. Sitede izleme 1 videolu ve 5 videolu (`Spider-Man 3`) listelerle geçti; 9/7/3 seçenek, korunan seçiciler ve Supabase sayaçları korundu.
+- `v0.7.1`: `SeriesPanel` büyük seri kapaklarında YouTube'un 404 placeholder JPEG davranışını gerçek çözünürlük ölçümüyle yakalıyor; 120×90 görsel yerine sıradaki gerçek kapaya geçiliyor. Özel kapaklar korunuyor, yeni depolama anahtarı/tablo yok. GitHub `3e6df91`, Vercel production `dpl_FAbA3mHyfo5AwUc72zXsVb8gWser` **Ready**, canlı başlık `v0.7.1`, konsol hatası **0**.
+- `v0.7.0`: Public seri kartları büyütüldü; her kartta gerçek YouTube kimliğinden türetilen geniş kapak banner'ı var. `youtubeKapakAdaylari()` yüksek çözünürlükten başlar, olmayan dosyada sıradaki gerçek adaya geçer; özel kapak korunur.
+- `v0.7.0`: Yönetim seri merkezinde sezon derinliği: `?seri=...&sezon=4` ile sezon açılır, tablo/önizleme daralır ama kayıt kümesi korunur. Sezon panelli ekleme/düzenleme/silme/çıkarma ve video formunda sezon bağlamı eklendi; yeni tablo/DDL/yeni kalıcı `hyo_*` anahtarı yok.
+- Doğrulama: `npm run test:surum` → `v0.7.2`, `npm run build` hatasız (40 statik sayfa, 11 API rotası), 34 seri kartı, 34 banner, 659 sezon satırı, 240 liste, 9/7/3 seçenek, sitede izleme ve konsol hatası **0**.
 
 ## Güncelleme Öncesi Yedek Kuralı
 
@@ -28,6 +29,7 @@ Referans sitesi `https://hayatimiz-oyun-youtube-arsivi.vercel.app/ana-sayfa` ile
 
 ## Sürüm Geçmişi (özet)
 
+- v0.7.2 — Seri kapakları ölçülü hâle getirildi (banner 104px, mobil 92px, küçük kapak 64px); liste kapakları 150px kutuda tam gösteriliyor. Yeni `/api/kapak` 404 placeholder isteklerini sunucuda ele alıyor; liste kartları sitede oynatılıyor. GitHub `8dc5a01`, onaylı production deploy `dpl_7h4qa51wRHBCuhPXkUMCzLvrbgvD` **Ready**, canlı başlık `v0.7.2`, konsol hatası **0**.
 - v0.7.1 — YouTube 404 placeholder kapaklarında gerçek çözünürlük ölçümüyle fallback eklendi; özel kapaklar korundu. Yedek, temiz build, gerçek kayıtla doğrulama ve onaylı production deploy tamamlandı.
 - v0.7.0 — Seri kartları büyük gerçek YouTube banner'ıyla gösteriliyor; çözünürlük basamakları otomatik deneniyor. Yönetimde sezon seçimine göre bölüm görüntüleme, ekleme, düzenleme, silme ve çıkarma akışı eklendi. Sezon verisi mevcut `videolar.sezon_adi` / `sezon_no` alanlarında kalıyor; yeni depolama anahtarı/tablo yok. Yedek, temiz build, uçtan uca doğrulama ve onaylı Vercel production deploy (`dpl_5NBZEya8NYpSDgPxYzAtvwAT6My5`, alias `hayatimiz-oyun-five.vercel.app`) tamamlandı.
 - v0.6.9 — Profil fotoğrafı ve diğer kişisel alanlar `site_ayarlari` içinde e-posta bazlı anahtarlarla Supabase'e eşitleniyor; girişte geri yükleme ve silme eşitlemesi çalışıyor. Temizlik işareti sürümden bağımsız. Yedek, temiz build ve uçtan uca doğrulama tamamlandı.
@@ -78,7 +80,7 @@ Referans sitesi `https://hayatimiz-oyun-youtube-arsivi.vercel.app/ana-sayfa` ile
 - Hafızaya güvenilmez; güncel sürüm, menüler, renkler ve davranışlar canlı siteden okunur.
 - Okunabilir kaynaklar: public HTML, `/assets/hayatimiz-style.css`, `/assets/hayatimiz-app.js`, tüm public rotalar.
 - Görülemeyenler: giriş sonrası kullanıcı verileri, Supabase kayıtları, analitik ve özel anahtarlar. Bunlar için kimlik bilgisi gerekir.
-- Referans site şu an **v4.0.1**; yerel proje sıfırdan kurulduğu için **v0.6.6** sürümünde, yol haritası aşağıda takip ediliyor. Bu fark bilinçli.
+- Referans site şu an **v4.0.1**; yerel proje sıfırdan kurulduğu için **v0.7.2** sürümünde, yol haritası aşağıda takip ediliyor. Bu fark bilinçli.
 
 ### Kurucu Görünümü — 27.11.2026 canlı kontrol
 

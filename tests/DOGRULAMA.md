@@ -2,6 +2,17 @@
 
 ## Kontrol Edilenler
 
+### Ölçülü seri kapakları, tam liste kapakları ve sitede oynatma — v0.7.2 (29.11.2026)
+
+- Kullanıcı şikâyeti: seri kapakları çok büyük, liste kapakları tam/net görünmüyor ve listeler sitede izlenemiyor. Değişiklik öncesi yedekler: `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.7.1-1.zip` (**1.142.154 bayt**, **200 giriş**, sürüm `0.7.1`), kod sonrası doküman öncesi `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.7.2.zip` (**1.143.966 bayt**, **201 giriş**, sürüm `0.7.2`); `.env.local` dahil, `node_modules`/`.next`/`yedek`/`.git` hariç giriş **0**, çekirdek dosyalar ve `/api/kapak/route.js` mevcut.
+- `npm run test:surum` → `v0.7.2`; `npm run build` hatasız (Next.js 16.4.6, **40 statik sayfa**, **11 API rotası** — yeni `/api/kapak` dahil).
+- 404 kaynağı canlı ağ kayıtlarında bulundu: `https://i.ytimg.com/vi/QK5mWU3qZpc/maxresdefault.jpg` HTTP **404**; aynı kimlikte `hqdefault` HTTP **200**, `kZpUoILRPsQ` için `maxresdefault` HTTP **200**. `/api/kapak?ids=kZpUoILRPsQ,QK5mWU3qZpc` canlıda HTTP **200** döndü: ilki `maxresdefault.jpg`, ikincisi `sddefault.jpg`. Böylece tarayıcı placeholder isteği yapmadı.
+- Canlı tarayıcı (doğrudan `https://hayatimiz-oyun-five.vercel.app`, gerçek Supabase verisiyle): `/seriler` başlık `Hayatımız Oyun - v0.7.2`, **34** `.premiumSeriesCard`, banner kutusu **459×104**, küçük kapak **62×62**, **34/34** banner yüklendi, kırık **0**, tümü `maxresdefault.jpg`, **659** sezon satırı, **194** sezon başlığı, form **7**, sezon sıralaması **3**, konsol hatası **0**.
+- Canlı `/koleksiyonlar`: **240** kart, **240** kapak, kırık **0**, natural örnekler **1280×720**, kutu **457×150**, kalite `maxresdefault.jpg` + `sddefault.jpg`. İlk kart bağlantısı `/izle?liste=PLI6GjW4j9AkA&id=yt-mx173yfd-ay2cx`, etiket `▶️ Sitede İzle`, ikincil bağlantı `https://www.youtube.com/playlist?list=PLI6GjW4j9AkA`, konsol hatası **0**.
+- Canlı sitede oynatma: ilk liste `Ready Or Not Dark Waters DLC` iframe `https://www.youtube.com/embed/kZpUoILRPsQ?enablejsapi=1&cc_load_policy=0`, sidebar **1** satır; çok bölümlü `Spider-Man 3` listesi **5** satır ve `Sonraki` akışıyla açıldı, konsol hatası **0**.
+- Korunan sözleşmeler: `/oyun-arsivi` `select[name=sort]` **9**, `/seriler` formu **7**, `select[name=sezon-siralama]` **3**, `.videoCard h3`, `.videoCard .metaLine span:last-child`, `.premiumSeriesCard h3`, `.seasonTitle b`, `.seasonRows .premiumLine`, `Videolar` / `Oynatma Listeleri`. Yeni kalıcı `hyo_*` anahtarı, tablo/DDL veya Supabase yazımı yok; sayaçlar **10 rol / 1319 video / 34 seri / 240 liste / 1 kullanıcı / 7 site ayarı / diğer 4 tablo 0**. Test için yazılan yerel anahtarlar canlı origin'den temizlendi.
+- GitHub `8dc5a01`, Vercel production `dpl_7h4qa51wRHBCuhPXkUMCzLvrbgvD` **Ready**; `/`, `/seriler`, `/koleksiyonlar`, `/oyun-arsivi?sort=newest`, `/api/supabase/durum`, `/api/kapak` HTTP **200**.
+
 ### Büyük seri kapakları ve sezon derinliği — v0.7.0 (29.11.2026)
 
 - Yedek: `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.7.0.zip`; **1.134.576 bayt**, **200 giriş**, hariç giriş **0**, `.env.local` dahil, sürüm `0.7.0`.

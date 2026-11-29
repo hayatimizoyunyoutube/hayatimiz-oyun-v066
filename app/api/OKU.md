@@ -9,6 +9,7 @@ Sunucu tarafı Supabase route'ları. Anahtarlar yalnızca bu katmanda okunur; ta
 - `supabase/islem/route.js` — video, kullanıcı, düzenleme ve site ayarı değişikliklerini ilgili tablolara yansıtır; `kisi:` satırlarını korur.
 - `supabase/kisisel/route.js` — oturum e-postasına ait kişisel alanları `site_ayarlari` içinden okur, yazar veya siler; yönetim rolü yerine geçerli oturum yeterlidir.
 - `supabase/temizle/route.js` — `DELETE` tüm Türkçe tabloları boşaltır; tabloları silmez.
+- `kapak/route.js` — gerçek YouTube kapak adaylarını sunucuda `HEAD` ile doğrular; tarayıcıya yalnızca var olan görsel URL'si gider, API anahtarı kullanılmaz.
 - `youtube/route.js`, `youtube/kanal/route.js`, `youtube/kanal-listeleri/route.js` — gerçek playlist/kanal/listeleri sunucu anahtarıyla okur.
 - `youtube/yeni/route.js` — kanal bilgisi ve uploads listesinin ilk sayfasını okuyup en yeni 12 yayını döner; Shorts'u atlar, arşive yazmaz.
 
@@ -19,6 +20,7 @@ Sunucu tarafı Supabase route'ları. Anahtarlar yalnızca bu katmanda okunur; ta
 - RAWG ve YouTube route'ları da aynı kuralı izler; anahtarlar yalnızca `process.env` üzerinden okunur, istemciye veya JSON yanıtına eklenmez.
 
 ## Güncelleme Geçmişi
+- v0.7.2 — `kapak/route.js` eklendi: `GET /api/kapak?ids=<11 haneli kimlikler>` gerçek YouTube thumbnail adaylarını sunucuda `HEAD` ile doğrular, 20'şer gruplarla en fazla 400 kimliği tarar ve `{ ok, kapaklar }` döner. Geçersiz kimlikler atlanır, hiçbiri yoksa HTTP **400**; bulunamayan adaylarda sıradaki gerçek adaya düşülür, dördü de yoksa `hqdefault.jpg` döner. Tarayıcıya yalnızca var olan görsel URL'si gider, API anahtarı kullanılmaz ve konsol 404'ü oluşmaz.
 - v0.6.9 — `supabase/kisisel/route.js` eklendi; profil fotoğrafı ve diğer kişisel alanlar oturum bazlı eşitleniyor. `supabase/islem` ve `supabase/veri` tam eşitlemeleri `kisi:` satırlarını koruyor.
 - v0.5.9 — `youtube/yeni/route.js` korundu; çağrı artık yalnızca yönetim panelinden yapılır, sunucu anahtarı ve salt okunur sınırlar değişmedi.
 - v0.5.8 — `youtube/yeni/route.js` eklendi; ilk sayfa ve 12 yayın sınırı, kota dostu salt okuma.

@@ -12,6 +12,7 @@ Bu klasördeki dosyalar, ilgili klasörün görevini destekleyen tam kaynak dosy
 - Değişiklikler MASTER OKU.md ve PROJE-MANIFESTO.md'ye işlenir.
 
 ## Güncelleme Geçmişi
+- v0.7.2 — Seri banner'ı `184px → 104px` (mobil `92px`), küçük kapak `88px → 64px`; kart arka plan kapak katmanı kaldırıldı, overlay hafifletildi. `SeriesPanel` hâlâ `seriKapakAdaylari()` üzerinden gerçek YouTube kapaklarını ve 200 px altı placeholder korumasını kullanıyor. Korunan `.premiumSeriesCard h3`, `.seasonTitle b`, `.seasonRows .premiumLine` ve 7/3 seçenek sayıları değişmedi; canlıda 34 kart, 34/34 banner, 659 sezon satırı, kırık **0**, konsol hatası **0**.
 - v0.7.1 — Büyük banner seçimi artık gerçek görsel çözünürlüğünü ölçüyor; YouTube 404 placeholder'ı (120×90) başarısız sayılıp sıradaki gerçek adaya geçiliyor. Korunan seçici ve sayı sözleşmeleri değişmedi; normal veride 34/34 banner `maxresdefault`, kırık **0**, konsol hatası **0**.
 - v0.7.0 — Her seri kartı gerçek YouTube kapaklı geniş `.premiumSeriesBanner` ile açılıyor; `.premiumCover` büyütüldü. `youtubeKapakAdaylari()` önce `maxresdefault`, sonra `sddefault` / `hqdefault` / `mqdefault` basamaklarını dener, özel kapak korunur, görsel yüklenmezse sıradaki adaya geçilir. Korunan `.premiumSeriesCard h3`, `.seasonTitle b`, `.seasonRows .premiumLine` ve 7/3 seçenek sayıları değişmedi; 34 kart / 34 banner / 659 sezon satırı doğrulandı.
 - v0.6.2 — Premium seri kartı ve sezon satırları gerçek YouTube kapaklarını `videoKapağı()` ile gösteriyor. Korunan `.premiumSeriesCard h3`, `.seasonTitle b`, `.seasonRows .premiumLine`, form `select[name=sort]` (7 seçenek / `az`) ve `select[name=sezon-siralama]` (3 seçenek) değişmedi.
@@ -21,4 +22,4 @@ Bu klasördeki dosyalar, ilgili klasörün görevini destekleyen tam kaynak dosy
 - v0.1.0 — Aşama 2: klasör ve OKU.md oluşturuldu.
 
 ## Son Değişiklik Tarihi
-- 28.11.2026
+- 29.11.2026

@@ -1,11 +1,12 @@
 # CANLIYA-HAZIRLIK.md
 
 > Hazırlanma tarihi: 29.11.2026  
-> Şu anki paket sürümü: **v0.7.1**  
+> Şu anki paket sürümü: **v0.7.2**  
 > Bu dosya canlıya geçiş durum özetidir. Commit, push ve Vercel production deploy tamamlandı. Supabase verisi dışa aktarıldı, satırlar sıfırlandı ve kullanıcı DROP SQL'ini kendi çalıştırdı; ardından `v0.6.6` CREATE SQL'i çalıştırıldı. 10 tablo boş olarak geri kuruldu ve doğrulandı. 3100/3000 yerel depolaması da tamamen temizlendi. GitHub: `https://github.com/hayatimizoyunyoutube/hayatimiz-oyun-v066`; canlı: `https://hayatimiz-oyun-five.vercel.app`.
 
 ## 1. Bu turda yapılanlar
 
+- `v0.7.2`: Kullanıcı seri kapaklarının çok büyük olmadan net görünmesini, liste kapaklarının tam/net görünmesini ve oynatma listelerinin siteden izlenebilmesini istedi. Seri banner'ı **184px → 104px** (mobil **92px**), küçük kapak **88px → 64px**; kart arka planındaki kapak katmanı kaldırıldı, overlay hafifletildi. Liste kapak alanı **120px → 150px** ve `object-fit: contain` ile 16:9 görsel tam gösteriliyor. Yeni `/api/kapak/route.js` gerçek YouTube adaylarını sunucuda `HEAD` ile doğruluyor; tarayıcı yalnızca var olan görseli istiyor, böylece YouTube 404 placeholder kaynaklı konsol hatası kalktı. `PlaylistCard` birincil aksiyonu `/izle?liste=<id>&id=<videoId>`; `📺 YouTube'da Aç` ikincil kaldı, `izleSayfa()` liste sırasını kuyruk olarak kullanıyor. GitHub `8dc5a01`, Vercel production `dpl_7h4qa51wRHBCuhPXkUMCzLvrbgvD` **Ready**; canlı başlık `v0.7.2`, `/`, `/seriler`, `/koleksiyonlar`, `/oyun-arsivi?sort=newest`, `/api/supabase/durum`, `/api/kapak` HTTP **200**. Canlı tarayıcıda gerçek Supabase verisiyle **34** seri kartı, banner **459×104**, küçük kapak **62×62**, **34/34** yüklü, kırık **0**; **240** liste kartı / **240** kapak, kırık **0**, doğal örnek **1280×720**, kutu **457×150**. `/api/kapak?ids=kZpUoILRPsQ,QK5mWU3qZpc` canlıda `maxresdefault.jpg` ve `sddefault.jpg` döndürdü; önceki tek 404 kaynağı (`QK5mWU3qZpc/maxresdefault.jpg`) bu yolla giderildi. Sitede izleme `Ready Or Not Dark Waters DLC` (1 video) ve `Spider-Man 3` (5 video, `Sonraki` kuyruğu) ile geçti. 9/7/3 seçenek, korunan seçiciler, `Videolar` / `Oynatma Listeleri` etiketleri ve Supabase sayaçları değişmedi; konsol hatası **0**. Test için yazılan yerel anahtarlar canlı origin'den temizlendi.
 - `v0.7.1`: Canlı doğrulamada YouTube'un bazı videolarda `maxresdefault` / `sddefault` için HTTP 404 döndürüp gövdeye 120×90 placeholder JPEG koyduğu görüldü; tarayıcı `load` ürettiği için eski `onError` fallback'i çalışmıyordu. `SeriesPanel` artık adayları gerçekten yükleyip `naturalWidth` ölçüyor; YouTube görseli 200 px altındaysa sıradaki adaya geçiyor, özel kapaklar korunuyor. Gerçek Rick Astley videosu (`oHg5SJYRHA0`) ile doğrulama: `maxresdefault` ve `sddefault` placeholder, `hqdefault` **480×360** yüklendi. Normal veride 34/34 banner `maxresdefault`, kırık **0**, konsol hatası **0**. GitHub `3e6df91`, Vercel production `dpl_FAbA3mHyfo5AwUc72zXsVb8gWser` **Ready**; canlı başlık `v0.7.1`, HTTP 200, Supabase sayaçları korundu.
 - `v0.7.0`: `/seriler` sayfasında seri kartları büyütüldü ve her kart gerçek YouTube kapaklı geniş bir banner'la açılıyor. Kapak çözünürlüğü `maxresdefault` → `sddefault` → `hqdefault` → `mqdefault` sırasıyla deneniyor; özel/harici kapak değiştirilmiyor, sahte kapak üretilmiyor.
 - `v0.7.0`: Yönetim seri düzenleme ekranına sezon görünümü eklendi. `?seri=Astroneer&sezon=4` doğrudan 4. sezonu açıyor; video tablosu ve sıra önizlemesi o sezonla daralıyor. Sezon paneline ekleme, satır başına düzenleme/kalıcı silme/seriden çıkarma eklendi. Video formu `sezonNo` ve `sezonAdı` bilgisini bağlamdan alıyor, kayıt sonrası aynı seri/sezona dönüyor. Filtre `secilenler`, `sıralar` ve `sezonHaritası` verisini daraltmıyor; `⬇️ Kaydet` diğer sezonları temizlemiyor.
@@ -52,6 +53,8 @@
 | `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.7.0-1.zip` | `v0.7.0` canlı doğrulama notları öncesi durum | **1.138.775 bayt**, **200 giriş**, sürüm `0.7.0` |
 | `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.7.0-2.zip` | `v0.7.1` placeholder fallback düzeltmesi öncesi durum | **1.139.637 bayt**, **200 giriş**, sürüm `0.7.0` |
 | `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.7.1.zip` | `v0.7.1` doküman güncellemesi öncesi durum | **1.140.081 bayt**, **200 giriş**, sürüm `0.7.1` |
+| `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.7.1-1.zip` | `v0.7.2` kapak/oynatma değişiklikleri öncesi durum | **1.142.154 bayt**, **200 giriş**, sürüm `0.7.1` |
+| `yedek/hayatimiz-oyun-yedek-2026-11-29-v0.7.2.zip` | `v0.7.2` doküman güncellemesi öncesi durum | **1.143.966 bayt**, **201 giriş**, sürüm `0.7.2`, `/api/kapak/route.js` dahil |
 | `yedek/localstorage-temizlik-2026-11-29-v0.6.5.json` | Yerel depolama anahtar metadata kaydı | Oturum değerleri kaydedilmedi |
 | `yedek/supabase-veri-2026-11-29.json` | Supabase 10 tablonun tamamı | **2.307.995 bayt** |
 
@@ -106,6 +109,7 @@ Kullanıcı ardından “Sadece DROP, geri oluşturma yok” seçti. `public/sql
 
 | Sürüm | Özet |
 | --- | --- |
+| **v0.7.2** | Ölçülü seri kapakları (banner 104px / mobil 92px / küçük kapak 64px), tam liste kapakları (150px contain) ve sitede oynatma. Yeni `/api/kapak` sunucu doğrulamasıyla konsol hatası **0**. GitHub `8dc5a01`, Vercel production `dpl_7h4qa51wRHBCuhPXkUMCzLvrbgvD` **Ready**. |
 | **v0.7.1** | YouTube 404 placeholder kapaklarında gerçek çözünürlük ölçümüyle fallback; özel kapaklar korunuyor. GitHub `3e6df91`, Vercel production `dpl_FAbA3mHyfo5AwUc72zXsVb8gWser` **Ready**. |
 | **v0.7.0** | Seri kartlarında büyük gerçek YouTube banner'ı; yönetimde sezon seçimine göre bölüm görüntüleme/ekleme/düzenleme/silme/çıkarma. Video formu sezon bağlamını koruyor, yeni tablo/DDL/`hyo_*` anahtarı yok. GitHub `af46bfd`, Vercel production `dpl_5NBZEya8NYpSDgPxYzAtvwAT6My5` **Ready**. |
 | **v0.6.9** | Profil fotoğrafı ve 13 kişisel alan `site_ayarlari` içinde `kisi:<e-posta>:<alan>` anahtarlarıyla Supabase'e eşitleniyor; girişte geri yükleme ve silmede satır silme var. Temizlik işareti sürümden bağımsız. |

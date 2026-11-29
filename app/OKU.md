@@ -10,7 +10,7 @@ Next.js App Router kökü. Yerleşim, stiller, ikon, API hazırlığı ve sayfa 
 - `icon.png` — 64×64 gerçek logo favicon'u; yer tutucu `icon.svg` kaldırıldı.
 - `apple-icon.png` — 180×180 gerçek logo, iOS ana ekran ikonu.
 - `../public/hayatimiz-logo.png` — 512×512 şeffaf zeminli kaynak logo; üst barda `next/image` ile kullanılır.
-- `api/` — Supabase durum/veri/temizleme route'ları; RAWG ve YouTube için ayrılmış alanlar.
+- `api/` — Supabase durum/veri/temizleme route'ları, gerçek kapak doğrulama (`kapak/route.js`); RAWG ve YouTube için ayrılmış alanlar.
 - `(site)/` — public rotalar.
 - `yonetim/` — yönetim rotaları.
 
@@ -21,6 +21,7 @@ Next.js App Router kökü. Yerleşim, stiller, ikon, API hazırlığı ve sayfa 
 - Değişiklikler MASTER OKU.md ve PROJE-MANIFESTO.md'ye işlenir.
 
 ## Güncelleme Geçmişi
+- v0.7.2 — `app/api/kapak/route.js` eklendi: gerçek YouTube kimlikleri için `maxresdefault → sddefault → hqdefault → mqdefault` adaylarını sunucuda `HEAD` ile doğrular, 20'şer gruplarla en fazla 400 kimliği tarar; tarayıcı 404 placeholder isteği yapmaz. `globals.css` içinde `.premiumSeriesBanner` `104px` (mobil `92px`), `.premiumCover` `64px`, `.playlistKapak` `150px` / `object-fit: contain`; seri kartı arka plan kapak katmanı kaldırıldı. Korunan seçiciler ve 9/7/3 seçenek sayıları değişmedi.
 - v0.7.0 — `globals.css` içine `.premiumSeriesBanner` ve büyütülmüş `.premiumCover` stilleri eklendi; `.seasonGorunumSecici`, `.seasonDetailPanel`, `.seasonDetailRows .seasonDetailRow` yönetim sezon panelini biçimlendiriyor. Mevcut `.videoCard`, `.premiumSeriesCard`, yönetim menüsü ve korunan seçiciler değişmedi.
 - v0.6.2 — `globals.css` içine `.adminKapak`, `.adminKapakYok`, `.adminVideoSatir`, `.listeKapakSatir`, `.listeAd`, `.seriesItem .adminVideoSatir` ve `.playlistKapakYok` stilleri eklendi. Mevcut `.playlistKapak`, `.videoCard`, premium seri ve yönetim menüsü stilleri korundu; yeni kapaklar yalnızca gerçek YouTube URL’lerini gösteriyor.
 - v0.6.1 — `globals.css` içinde `.homeVitrin` tek kolonlu ana sayfa vitrini ve `.adminNavGroups` / `.adminNavGroup` / `.adminNavLinks` yönetim grubu stilleri eklendi. `.adminNav` kaydırmada sabit konumunu korudu; `.homeGrid` ve diğer korunan stiller değişmedi.
