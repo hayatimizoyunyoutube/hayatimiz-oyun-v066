@@ -1,5 +1,9 @@
 # PROJE-MANIFESTO.md
 
+## v0.8.0 — YouTube otomatik içe aktarma
+
+- Yeni `/api/youtube/otomatik` rotası: kanalın son 50 yüklemesini okur, youtube_id bazında daha önce kayıtlı olmayan videoları `videolar` tablosuna yazar. Shorts atlanır; seri/sezon adı `seriTahmini` + `sezonAdıBul` ile türetilir; mevcut kayıtlara dokunulmaz, hiçbir video silinmez. `vercel.json` ile günlük cron (03:00 UTC) eklendi; `CRON_SECRET` tanımlıysa istek doğrulanır. Easter Egg “Odası” çapraz referans videoları artık ayrı bir sezon/oda oluşturmaz, ait olduğu oyunun (seriesName) sezonuna bağlanır (İt Takes Two'tan A Way Out Easter Egg Odası → A Way Out). Kod öncesi yedek `yedek/hayatimiz-oyun-yedek-2026-11-30-v0.7.9-1.zip` (**1.175.248 bayt / 202 giriş / 0.7.9**). `npm run test:surum` → `v0.8.0`, `npm run build` hatasız (**40** statik sayfa, **12** API rotası + `/api/youtube/otomatik`). Vercel production **Ready**, canlı başlık `Hayatımız Oyun - v0.8.0`, endpoint testi **50 kontrol / 0 yeni / 50 kayıtlı**, sayaçlar değişmedi, konsol hatası **0**.
+
 ## v0.7.9 — Sezon ve bölüm sıralaması ayrıldı
 
 - Kullanıcı şikâyeti: "sezonlar içinde de ayrı çıkış tarihine göre sırala getir; sezonları sıralıyoruz, içindeki bölümleri de sırala; güncelle deyince 175 bölümü sıralıyor." **Sezon sırası ile sezon içi bölüm sırası artık bağımsız.**

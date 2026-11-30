@@ -2,6 +2,15 @@
 
 ## Kontrol Edilenler
 
+### YouTube otomatik içe aktarma — v0.8.0 (30.11.2026)
+
+- Yedek doğrulandı: `yedek/hayatimiz-oyun-yedek-2026-11-30-v0.7.9-1.zip` (**1.175.248 bayt**, **202 giriş**, `0.7.9`); `.env.local` dahil, hariç giriş **0**, çekirdek **5/5**.
+- `npm run test:surum` → `v0.8.0`; `npm run build` hatasız (Next.js 16.4.6, **40** statik sayfa, **12** API rotası + `/api/youtube/otomatik`). Vercel production deploy **Ready** (b4uti6vnu), canlı başlık `Hayatımız Oyun - v0.8.0`.
+- Endpoint testi (doğrudan canlı origin): `GET /api/youtube/otomatik` → **200**, `{ ok:true, eklenen:0, atlanan:50, toplamKontrol:50 }`. Yeni video eklenmedi (hepsi kayıtlı), mevcut kayıtlara dokunulmadı.
+- Supabase sayaçları değişmedi: `roller 10`, `videolar 1319`, `seriler 34`, `oynatma_listeleri 240`, `kullanicilar 1`, `site_ayarlari 7`, diğerleri `0`.
+- `vercel.json` cron: `/api/youtube/otomatik` günlük `0 3 * * *` (03:00 UTC). `CRON_SECRET` tanımlı değilse endpoint açıktır (dev/test); production'da secret tanımlanması önerilir.
+- Easter Egg “Odası” düzeltmesi: `İt Takes Two'tan A Way Out Easter Egg Odası` artık ayrı bir sezon/oda oluşturmaz, `seriesName` (A Way Out) sezonuna bağlanır.
+
 ### Sezon / bölüm sıralama ayrımı — v0.7.9 (30.11.2026)
 
 - Yedekler doğrulandı: kod öncesi `yedek/hayatimiz-oyun-yedek-2026-11-30-v0.7.8.zip` (**1.170.916 bayt**, **202 giriş**, `0.7.8`), doküman öncesi `yedek/hayatimiz-oyun-yedek-2026-11-30-v0.7.9.zip` (**1.171.970 bayt**, **202 giriş**, `0.7.9`); `.env.local` dahil, `node_modules` / `.next` / `yedek` / `.git` hariç giriş **0**, çekirdek dosyalar **5/5**.
