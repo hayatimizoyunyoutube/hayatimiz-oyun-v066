@@ -3,7 +3,8 @@
 // Yönetim paneli seri yönetimi. Seriler gerçek yerel video kayıtlarından türetilir.
 // Varsayılan olarak seçili serinin oyunları görünür; "Tüm Videolar" ile başka seriden
 // oyun taşınabilir. Oyun sırası sürükle-bırak/↑↓ ile, sezon adı ve sezon sırası
-// aşağıdaki sezon panelinden düzenlenir.
+// sezon panelinden düzenlenir. Sezon sırası ile sezon içi bölüm sırası ayrıdır:
+// tarih güncellemesi yalnızca ilgili kapsamı yazar, 175 bölümü topluca sıralamaz.
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
@@ -11,7 +12,7 @@ import SectionHead from '@/components/ui/SectionHead';
 import StatCard from '@/components/ui/StatCard';
 import { STATUSES } from '@/lib/constants';
 import { yüzde } from '@/lib/utils';
-import { sezonAdıBul, videoKapağı } from '@/lib/youtubeListeler';
+import { sezonAdıBul, videoÇıkışTarihi, videoKapağı } from '@/lib/youtubeListeler';
 
 const YENİ_SERİ = '__yeni__';
 
@@ -19,10 +20,6 @@ function seriyeAitIdler(videolar, ad) {
   return (Array.isArray(videolar) ? videolar : [])
     .filter((video) => String(video.seriesName || '').trim() === ad)
     .map((video) => video.id);
-}
-
-function videoÇıkışTarihi(video) {
-  return String(video?.releaseDate || video?.youtubePublishedAt || '').slice(0, 10) || '9999-12-31';
 }
 
 function sezonHaritasıÜret(videolar, ad) {
@@ -45,8 +42,8 @@ function sezonHaritasıÜret(videolar, ad) {
       if (a.no && b.no && a.no !== b.no) return a.no - b.no;
       if (a.no && !b.no) return -1;
       if (!a.no && b.no) return 1;
-      const aTarih = a.videolar.map(videoÇıkışTarihi).sort()[0];
-      const bTarih = b.videolar.map(videoÇıkışTarihi).sort()[0];
+      const aTarih = a.videolar.map(videoÇıkışTarihi).filter(Boolean).sort()[0] || '9999-12-31';
+      const bTarih = b.videolar.map(videoÇıkışTarihi).filter(Boolean).sort()[0] || '9999-12-31';
       return aTarih.localeCompare(bTarih) || a.ad.localeCompare(b.ad, 'tr');
     })
     .forEach((grup, indis) => {
@@ -185,8 +182,9 @@ export default function AdminSeriesManager({ videolar, baslangicSeri = '', basla
     });
   }
 
-  // Sezonları ve oyun sırasını gerçek çıkış tarihine göre yeniden numaralandırır
-  // ve ayrıca kaydet düğmesine gerek kalmadan kalıcı olarak yazar.
+  // Yalnızca sezonları gerçek çıkış tarihine göre yeniden numaralandırır.
+  // Bölümlerin kayıt sırası (seriesOrder) bilinçli olarak değiştirilmez;
+  // sezon sırası ve bölüm sırası birbirinden ayrı tutulur. Kalıcı yazım anında yapılır.
   function sezonlarıÇıkışTarihineGöreGüncelle() {
     const ad = seriAdı.trim();
     if (!ad) return onBildir('⚠️ Önce seri adı yaz.');
@@ -196,35 +194,67 @@ export default function AdminSeriesManager({ videolar, baslangicSeri = '', basla
       .filter(Boolean);
     const gruplar = new Map();
     kayıtlar.forEach((video) => {
-      const ad = String(sezonHaritası[video.id]?.ad || sezonAdıBul(video) || 'Sezonsuz').trim();
-      if (!gruplar.has(ad)) gruplar.set(ad, { ad, videolar: [] });
-      gruplar.get(ad).videolar.push(video);
+      const sezonAdı = String(sezonHaritası[video.id]?.ad || sezonAdıBul(video) || 'Sezonsuz').trim();
+      if (!gruplar.has(sezonAdı)) gruplar.set(sezonAdı, { ad: sezonAdı, videolar: [] });
+      gruplar.get(sezonAdı).videolar.push(video);
     });
     const sıralıGruplar = [...gruplar.values()].sort((a, b) => {
-      const aTarih = a.videolar.map(videoÇıkışTarihi).sort()[0];
-      const bTarih = b.videolar.map(videoÇıkışTarihi).sort()[0];
+      const aTarih = a.videolar.map(videoÇıkışTarihi).filter(Boolean).sort()[0] || '9999-12-31';
+      const bTarih = b.videolar.map(videoÇıkışTarihi).filter(Boolean).sort()[0] || '9999-12-31';
       return aTarih.localeCompare(bTarih) || a.ad.localeCompare(b.ad, 'tr');
     });
     const yeniHarita = { ...sezonHaritası };
-    const yeniIdler = [];
     sıralıGruplar.forEach((grup, grupIndisi) => {
-      grup.videolar
-        .sort((a, b) => videoÇıkışTarihi(a).localeCompare(videoÇıkışTarihi(b))
-          || String(a.title || '').localeCompare(String(b.title || ''), 'tr'))
-        .forEach((video) => {
-          yeniHarita[video.id] = { ...(yeniHarita[video.id] || {}), ad: grup.ad, no: grupIndisi + 1 };
-          yeniIdler.push(video.id);
-        });
+      grup.videolar.forEach((video) => {
+        yeniHarita[video.id] = { ...(yeniHarita[video.id] || {}), ad: grup.ad, no: grupIndisi + 1 };
+      });
     });
-    const sıralıIdler = yeniIdler.map((id, indis) => ({ id, order: indis + 1 }));
+    // Bölüm sıraları aynen korunur; yalnızca sezon numaraları güncellenir.
+    const sıralıIdler = sıralı.map((video, indis) => ({ id: video.id, order: indis + 1 }));
     if (onKaydet({ eskiAd: mevcutSeri, yeniAd: ad, sıralıIdler, sezonHaritası: yeniHarita }) === false) {
       return onBildir('⚠️ Sezonlar kaydedilemedi; değişiklikler uygulanmadı.');
     }
     setSezonHaritası(yeniHarita);
+    setAktifSeri(ad);
+    setSeriAdı(ad);
+    onBildir(`✅ "${ad}" sezonları çıkış tarihine göre güncellendi; ${sıralıIdler.length} bölümün sırası korundu.`);
+    return undefined;
+  }
+
+  // Yalnızca Sezon Görünümü'nde seçili olan sezonun bölümlerini GERÇEK çıkış
+  // tarihine göre sıralar. Diğer sezonların sırası ve sezon numaraları değişmez.
+  function sezonBölümleriniÇıkışTarihineGöreGüncelle() {
+    const ad = seriAdı.trim();
+    if (!ad) return onBildir('⚠️ Önce seri adı yaz.');
+    if (!aktifSezonNo) return onBildir('⚠️ Önce “Sezon Görünümü”nden bir sezon seç.');
+    const hedefIndis = sezonGrupları.findIndex((grup) => grup.no === aktifSezonNo);
+    const grup = sezonGrupları[hedefIndis];
+    if (!grup || !grup.videolar.length) return onBildir('⚠️ Seçili sezonda sıralanacak bölüm yok.');
+    const sıralıBölümler = [...grup.videolar].sort((a, b) => (
+      (videoÇıkışTarihi(a) || '9999-12-31').localeCompare(videoÇıkışTarihi(b) || '9999-12-31')
+      || String(a.title || '').localeCompare(String(b.title || ''), 'tr')
+    ));
+    // Grup üyeliği sezonHaritası'ndan değil, o anki sezon gruplarından alınır;
+    // böylece haritada numarasız kalan kayıtlar da listeden düşmez.
+    const grupÜyeliği = new Map();
+    sezonGrupları.forEach((sezon, indis) => {
+      sezon.videolar.forEach((video) => grupÜyeliği.set(video.id, indis));
+    });
+    const yeniIdler = [];
+    sezonGrupları.forEach((sezon, indis) => {
+      const kaynak = indis === hedefIndis
+        ? sıralıBölümler
+        : sıralı.filter((video) => grupÜyeliği.get(video.id) === indis);
+      kaynak.forEach((video) => yeniIdler.push(video.id));
+    });
+    const sıralıIdler = yeniIdler.map((id, indis) => ({ id, order: indis + 1 }));
+    if (onKaydet({ eskiAd: mevcutSeri, yeniAd: ad, sıralıIdler, sezonHaritası }) === false) {
+      return onBildir('⚠️ Bölümler kaydedilemedi; değişiklikler uygulanmadı.');
+    }
     sıralaIdleri(yeniIdler);
     setAktifSeri(ad);
     setSeriAdı(ad);
-    onBildir(`✅ "${ad}" sezonları çıkış tarihine göre güncellendi ve kaydedildi.`);
+    onBildir(`✅ "${ad}" · ${aktifSezonNo}. Sezon içindeki ${sıralıBölümler.length} bölüm çıkış tarihine göre sıralandı; diğer sezonlar korundu.`);
     return undefined;
   }
 
@@ -250,12 +280,9 @@ export default function AdminSeriesManager({ videolar, baslangicSeri = '', basla
     sıralaIdleri(ids);
   }
 
+  // Genel sıralamalar yalnızca o anki görünümü değiştirir. Tarih tabanlı
+  // işlemler sezon ve bölüm panellerindeki ayrı düğmelerden yapılır.
   function sırala(tür) {
-    // Tarih sıralaması yalnızca videoları değil, sezon numaralarını da günceller.
-    if (tür === 'tarih') {
-      sezonlarıÇıkışTarihineGöreGüncelle();
-      return;
-    }
     const sıralanacak = [...secilenler];
     const videoBul = (id) => videolar.find((video) => video.id === id);
     if (tür === 'az') sıralanacak.sort((a, b) => String(videoBul(a)?.title || '').localeCompare(String(videoBul(b)?.title || ''), 'tr'));
@@ -411,14 +438,14 @@ export default function AdminSeriesManager({ videolar, baslangicSeri = '', basla
           </div>
           <div className="seriesSeasonPanel">
             <h3>🎞️ Sezon Düzenle</h3>
-            <p className="fieldNote">Seçili oyunlara sezon adı ver; ↑/↓ ile sezon sırasını değiştir. Sezon seçildiğinde yalnızca o sezonun oyunları gösterilir; ekleme, düzenleme ve silme buradan yapılır. Kayıt kümesi tüm sezonları korur.</p>
+            <p className="fieldNote">Seçili oyunlara sezon adı ver; ↑/↓ ile sezon sırasını değiştir. “Sezonları Güncelle” yalnızca sezon numaralarını düzenler; bölüm sıralarını korur. Sezon içindeki bölümleri tarihe göre sıralamak için alttaki ayrı düğmeyi kullan. Kayıt kümesi tüm sezonları korur.</p>
             <button
               className="btn primary"
               type="button"
               disabled={!secilenler.length}
               onClick={sezonlarıÇıkışTarihineGöreGüncelle}
             >
-              📅 Çıkış Tarihine Göre Güncelle ve Kaydet
+              📅 Sezonları Çıkış Tarihine Göre Güncelle ve Kaydet
             </button>
             <label className="field seasonGorunumSecici">
               🎬 Sezon Görünümü
@@ -450,6 +477,13 @@ export default function AdminSeriesManager({ videolar, baslangicSeri = '', basla
               <div className="seasonDetailPanel">
                 <div className="seasonDetailHead">
                   <b>🎞️ {aktifSezonNo}. Sezon · {aktifSezonGrup?.ad || 'Sezonsuz'} ({sıralıGörünür.length} video)</b>
+                  <button
+                    className="btn"
+                    type="button"
+                    onClick={sezonBölümleriniÇıkışTarihineGöreGüncelle}
+                  >
+                    📅 Bu Sezondaki Bölümleri Çıkış Tarihine Göre Sırala ve Kaydet
+                  </button>
                   <Link className="btn primary" href={sezonEkleHref}>➕ Bu Sezona Bölüm Ekle</Link>
                 </div>
                 <div className="seasonDetailRows">
@@ -482,7 +516,15 @@ export default function AdminSeriesManager({ videolar, baslangicSeri = '', basla
             <button className="btn" type="button" onClick={() => sırala('az')}>🔤 Seçilileri A-Z Sırala</button>
             <button className="btn" type="button" onClick={() => sırala('bolum')}>▶️ Bölüme Göre Sırala</button>
             <button className="btn" type="button" onClick={() => sırala('durum')}>📌 Duruma Göre Sırala</button>
-            <button className="btn" type="button" onClick={() => sırala('tarih')}>📅 Çıkış Tarihine Göre Sırala ve Kaydet</button>
+            <button
+              className="btn"
+              type="button"
+              disabled={!aktifSezonNo}
+              onClick={sezonBölümleriniÇıkışTarihineGöreGüncelle}
+              title={aktifSezonNo ? `${aktifSezonNo}. Sezonun bölümleri sıralanır` : 'Önce Sezon Görünümü’nden bir sezon seç'}
+            >
+              📅 Seçili Sezonun Bölümlerini Tarihe Göre Sırala
+            </button>
           </div>
           <div className="seriesTableWrap">
             <table className="table">
@@ -544,7 +586,7 @@ export default function AdminSeriesManager({ videolar, baslangicSeri = '', basla
               </tbody>
             </table>
           </div>
-          <p className="fieldNote">Varsayılan liste yalnızca seçili serinin oyunlarıdır; “Tüm Videolar” ile başka seriden oyun ekleyebilirsin. 🎬 Sezon Görünümü’nden 4. sezonu seçtiğinde tablo ve önizleme yalnızca o sezonu gösterir; ➕ ekleme, ✏️ düzenleme ve 🗑️ silme aynı sezon içinde çalışır. Görünüm filtresi kayıt kümesini daraltmaz; ⬇️ Kaydet tüm sezonları korur. ☰ Önizlemede sürükle-bırak/↑↓ ile oyun sırasını değiştirir, ➖ Seriden Çıkar videosu silmeden serisiz bırakır.</p>
+          <p className="fieldNote">Varsayılan liste yalnızca seçili serinin oyunlarıdır; “Tüm Videolar” ile başka seriden oyun ekleyebilirsin. 🎬 Sezon Görünümü’nden 4. sezonu seçtiğinde tablo ve önizleme yalnızca o sezonu gösterir; ➕ ekleme, ✏️ düzenleme ve 🗑️ silme aynı sezon içinde çalışır. 📅 Tarih düğmeleri artık ayrıdır: “Sezonları Güncelle” yalnızca sezon numaralarını, “Bu Sezondaki Bölümleri Sırala” yalnızca seçili sezonun bölümlerini düzenler; 175 bölümün tamamı tek seferde sıralanmaz. Görünüm filtresi kayıt kümesini daraltmaz; ⬇️ Kaydet tüm sezonları korur. ☰ Önizlemede sürükle-bırak/↑↓ ile oyun sırasını değiştirir, ➖ Seriden Çıkar videosu silmeden serisiz bırakır.</p>
         </div>
 
         <div className="panel seriesPreview">

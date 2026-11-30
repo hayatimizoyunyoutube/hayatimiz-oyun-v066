@@ -2,10 +2,11 @@
 
 // Premium seri kartı. Kapak/banner, ilerleme yüzdesi, sıradaki bölüm ve seri içi oyun listesi gerçek veriden gelir.
 // Sezonlar kapalı başlar; yalnızca kullanıcı açtığı sezonun satırları görünür.
+// “Sezon sırası” ve “Bölüm sırası” ayrı kontrollerdir; ikisi de yalnızca kart içi görünümü etkiler.
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { sezonlarıSırala, seriKapakAdaylari, videoKapağı } from '@/lib/youtubeListeler';
+import { bölümleriSırala, sezonlarıSırala, seriKapakAdaylari, videoKapağı } from '@/lib/youtubeListeler';
 
 const DURUM_SINIFI = {
   'Devam Eden': 'active',
@@ -65,8 +66,14 @@ export default function SeriesPanel({ ad, videolar, sezonlar = [], durum = 'Diğ
   const sınıf = DURUM_SINIFI[durum] || 'other';
   const [acikSezonlar, setAcikSezonlar] = useState([]);
   const [sezonSırası, setSezonSırası] = useState('oyun');
-  // Kart içi tercih yalnızca görüntüleme sırasını değiştirir; açık sezonlar korunur.
-  const sıralıSezonlar = useMemo(() => sezonlarıSırala(sezonlar, sezonSırası), [sezonlar, sezonSırası]);
+  const [bolumSırası, setBolumSırası] = useState('kayıt');
+  // Sezon sırası ve sezon içi bölüm sırası ayrı tercihlerdir. İkisi de yalnızca
+  // kart içi görüntülemeyi değiştirir; açık sezonlar ve kalıcı kayıt korunur.
+  const sıralıSezonlar = useMemo(
+    () => sezonlarıSırala(sezonlar, sezonSırası)
+      .map((sezon) => ({ ...sezon, videolar: bölümleriSırala(sezon.videolar, bolumSırası) })),
+    [sezonlar, sezonSırası, bolumSırası],
+  );
   const sezonAnahtarı = (sezon) => String(sezon.ad);
   const tümüAçık = diziSezonlu && acikSezonlar.length === sıralıSezonlar.length;
   function sezonuDeğiştir(anahtar) {
@@ -93,6 +100,20 @@ export default function SeriesPanel({ ad, videolar, sezonlar = [], durum = 'Diğ
           onChange={(olay) => setSezonSırası(olay.target.value)}
         >
           <option value="oyun">🎮 Oyun sırası</option>
+          <option value="tarih">📅 Çıkış tarihi</option>
+          <option value="az">🔤 A-Z</option>
+        </select>
+      </label>
+      <label className="seasonSortLabel">
+        Bölüm sırası
+        <select
+          className="seasonSortSelect"
+          name="bolum-siralama"
+          aria-label={`${ad} bölüm sıralaması`}
+          value={bolumSırası}
+          onChange={(olay) => setBolumSırası(olay.target.value)}
+        >
+          <option value="kayıt">🎬 Kayıt sırası</option>
           <option value="tarih">📅 Çıkış tarihi</option>
           <option value="az">🔤 A-Z</option>
         </select>
