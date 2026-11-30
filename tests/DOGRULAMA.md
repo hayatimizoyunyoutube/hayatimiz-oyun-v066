@@ -2,6 +2,13 @@
 
 ## Kontrol Edilenler
 
+### Sezon / bölüm sıralama ayrımı — v0.7.9 (30.11.2026)
+
+- Yedekler doğrulandı: kod öncesi `yedek/hayatimiz-oyun-yedek-2026-11-30-v0.7.8.zip` (**1.170.916 bayt**, **202 giriş**, `0.7.8`), doküman öncesi `yedek/hayatimiz-oyun-yedek-2026-11-30-v0.7.9.zip` (**1.171.970 bayt**, **202 giriş**, `0.7.9`); `.env.local` dahil, `node_modules` / `.next` / `yedek` / `.git` hariç giriş **0**, çekirdek dosyalar **5/5**.
+- `npm run test:surum` → `v0.7.9`; `npm run build` hatasız (Next.js 16.4.6, **40** statik sayfa, **12** API rotası). GitHub kod commit `444c490`.
+- Kaynak kontrolü: `bölümleriSırala(videolar, mod)` varsayılan `kayıt`, tarih modu `releaseDate || youtubePublishedAt`, eksik tarih `9999-12-31`; `videoTarihi()` ve `sezonlarıSırala()` davranışı değişmedi. `sırala('tarih')` çağrısı **0**; sezon güncelleme artık `sıralı` üzerinden `order` yazıyor, bölüm güncelleme yalnızca `hedefIndis` grubunu sıralıyor.
+- Canlı doğrulama (doğrudan `https://hayatimiz-oyun-five.vercel.app`): deploy tamamlandıktan sonra `9/7/3` seçenekler, **34/659/194**, yeni `select[name=bolum-siralama]` **34** kartta **3**'er seçenek, korunan seçiciler/etiketler ve konsol hatası **0** ölçülecek. `güncelle` sonrası yalnızca seçili sezonun sırasının değiştiği kontrol edilecek.
+
 ### Mini/PiP kaldırma — v0.7.8 (29.11.2026)
 
 - Doğrulama doğrudan canlı origin `https://hayatimiz-oyun-five.vercel.app` üzerinde yapıldı; yerel sunucu kullanılmadı. Kullanıcı `3` ve `7` numaralı özellikleri beğenmediği için mini/PiP tamamen kaldırıldı; aşağıdaki ölçümler yeni build içindir.

@@ -1,5 +1,13 @@
 # PROJE-MANIFESTO.md
 
+## v0.7.9 — Sezon ve bölüm sıralaması ayrıldı
+
+- Kullanıcı şikâyeti: "sezonlar içinde de ayrı çıkış tarihine göre sırala getir; sezonları sıralıyoruz, içindeki bölümleri de sırala; güncelle deyince 175 bölümü sıralıyor." **Sezon sırası ile sezon içi bölüm sırası artık bağımsız.**
+- `/seriler`: her kartta `name="bolum-siralama"` (`🎬 Kayıt sırası` varsayılan, `📅 Çıkış tarihi`, `🔤 A-Z`). Tarih modu gerçek `releaseDate || youtubePublishedAt`; eksik tarih en sona, tahmini tarih yok. Mevcut `sezon-siralama` (3 seçenek) ve arşiv `sort` (9) / seri formu (7) korundu. Kart içi tercih kalıcı kayda yazılmaz, açık sezonları kapatmaz.
+- `/yonetim/seriler`: "📅 Sezonları Çıkış Tarihine Göre Güncelle" yalnızca `sezonNo` yazar ve bölüm sıralarını korur; "📅 Bu Sezondaki Bölümleri Çıkış Tarihine Göre Sırala" yalnızca Sezon Görünümü'nde seçili sezonun `seriesOrder` değerlerini yazar. Genel `sırala('tarih')` yolu kaldırıldı; hiçbir eylem 175 bölümü tek seferde sıralamaz.
+- Korunanlar: `.videoCard h3`, `.videoCard .metaLine span:last-child`, `.premiumSeriesCard h3`, `.seasonTitle b`, `.seasonRows .premiumLine`, `Videolar` / `Oynatma Listeleri`, `sezonAdı` / `sezonNo` / `seriElle` / `sezonluSeriler()`, `seriyiKaydet` yazıları. Yeni kalıcı `hyo_*` anahtarı, tablo, DDL veya sahte içerik yok.
+- Yedekler: `yedek/hayatimiz-oyun-yedek-2026-11-30-v0.7.8.zip` (**1.170.916 bayt / 202 giriş / 0.7.8**) ve `yedek/hayatimiz-oyun-yedek-2026-11-30-v0.7.9.zip` (**1.171.970 bayt / 202 giriş / 0.7.9**). `npm run test:surum` → `v0.7.9`, `npm run build` hatasız (**40** statik sayfa, **12** API rotası). GitHub kod commit `444c490`; Vercel deploy sonrası canlı ölçümler eklenecek.
+
 ## v0.7.8 — Mini/PiP geri alındı
 
 - Kullanıcı `3` (PiP/mini oynatıcı) ve `7` (`/izle` mini oynatıcı) özelliklerini beğenmedi; **tamamen kaldırıldı**. `SiteApp.js` içindeki `miniOynatici` / `pipOynatici` state’leri, scroll/resize tabanlı sentinel etkisi, `🪟 Mini (PiP)` butonu, iframe `allow` içindeki `picture-in-picture`, `.playerSentinel` ve `.playerYerTutucu` öğeleri ile `globals.css` içindeki `.watchLayout.miniOynatici` kuralları silindi.
