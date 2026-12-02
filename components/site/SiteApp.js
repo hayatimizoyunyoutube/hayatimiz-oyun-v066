@@ -451,7 +451,14 @@ export default function SiteApp() {
     setAramaProfilleri(oku(STORAGE.aramaProfilleri, []));
     const fotoğraflar = oku(STORAGE.profilFotografi, {});
     setProfilFotograflari(fotoğraflar && typeof fotoğraflar === 'object' && !Array.isArray(fotoğraflar) ? fotoğraflar : {});
-    setDegisiklikGecmisi(oku(STORAGE.degisiklikGecmisi, []));
+    const hamGecmis = oku(STORAGE.degisiklikGecmisi, []);
+    const temizGecmis = gecmisTemizle(hamGecmis);
+    // Eski sürümlerin şişirdiği anlık görüntüler ilk açılışta temizlenir;
+    // böylece depolama kotası YouTube çekimini engellemez.
+    if (temizGecmis.length !== (Array.isArray(hamGecmis) ? hamGecmis.length : 0)) {
+      yazStore(STORAGE.degisiklikGecmisi, temizGecmis);
+    }
+    setDegisiklikGecmisi(temizGecmis);
     const konumlar = oku(STORAGE.izlemeKonumu, {});
     konumRef.current = konumlar && typeof konumlar === 'object' && !Array.isArray(konumlar) ? konumlar : {};
     setIzlemeKonumlari(konumRef.current);
@@ -827,10 +834,40 @@ export default function SiteApp() {
   function izlenenAnahtar(anahtar) {
     return [...GECmis_IZLENEN].some((kök) => anahtar === kök || String(anahtar).startsWith(`${kök}:`));
   }
+  // Geçmiş anlık görüntüleri sınırlı tutulur: videolar/listeler gibi büyük
+  // koleksiyonların tamamı her yazımda kopyalanırsa localStorage kotası dolar
+  // ve sonraki kayıtlar (ör. YouTube çekimi) sessizce başarısız olur.
+  // Büyük alanlar geçmişe alınmaz; olay yine Aktivite Kaydı'nda görünür.
+  const GECMIS_EN_FAZLA = 30;
+  const GECMIS_ANAHTAR_SINIRI = 60000;
+  const GECMIS_TOPLAM_SINIRI = 600000;
+  function gecmisBoyut(değer) {
+    try {
+      return JSON.stringify(değer ?? null).length;
+    } catch {
+      return Number.POSITIVE_INFINITY;
+    }
+  }
+  // Eski sürümlerde birikmiş dev anlık görüntüleri de temizler.
+  function gecmisTemizle(kayıtlar) {
+    const sonuç = [];
+    let toplam = 0;
+    for (const kayıt of (Array.isArray(kayıtlar) ? kayıtlar : [])) {
+      if (sonuç.length >= GECMIS_EN_FAZLA) break;
+      if (!kayıt || typeof kayıt !== 'object') continue;
+      const boyut = gecmisBoyut(kayıt);
+      if (!Number.isFinite(boyut) || boyut > GECMIS_ANAHTAR_SINIRI * 2) continue;
+      if (toplam + boyut > GECMIS_TOPLAM_SINIRI) continue;
+      sonuç.push(kayıt);
+      toplam += boyut;
+    }
+    return sonuç;
+  }
   // Yalnızca gerçekleşen yazımlardan önce/sonra görüntüsü alınır; geçmiş kendisi izlenmez.
   function gecmisKaydet(olay, detay, değişimler) {
     const geçerli = (Array.isArray(değişimler) ? değişimler : [])
       .filter(({ anahtar }) => izlenenAnahtar(anahtar))
+      .filter(({ once, son }) => gecmisBoyut(once) <= GECMIS_ANAHTAR_SINIRI && gecmisBoyut(son) <= GECMIS_ANAHTAR_SINIRI)
       .map(({ anahtar, once, son }) => ({ anahtar, once: once ?? null, son: son ?? null }));
     if (!geçerli.length) return;
     const kayıt = {
@@ -843,7 +880,8 @@ export default function SiteApp() {
       once: Object.fromEntries(geçerli.map(({ anahtar, once: eski }) => [anahtar, eski])),
       son: Object.fromEntries(geçerli.map(({ anahtar, son: yeni }) => [anahtar, yeni])),
     };
-    const sonraki = [kayıt, ...oku(STORAGE.degisiklikGecmisi, [])].slice(0, 30);
+    const sonraki = gecmisTemizle([kayıt, ...oku(STORAGE.degisiklikGecmisi, [])]);
+    if (!sonraki.length) return;
     if (yaz(STORAGE.degisiklikGecmisi, sonraki)) setDegisiklikGecmisi(sonraki);
   }
   function aktiviteKaydet(olay, detay = '') {
@@ -903,12 +941,34 @@ export default function SiteApp() {
       bildir(`⚠️ Supabase kullanıcıları güncellenemedi: ${hata.message || 'Bilinmeyen hata'}`);
     }
   }
+  // Video + liste yazımı tek adımda ve geri alınabilir şekilde yapılır.
+  // Böylece video kaydı başarısızken geride yalnızca oynatma listelerinin kalması
+  // (arşivin boş görünmesi) engellenir; kotaysa şişmiş geçmiş temizlenip yeniden denenir.
   function videolarıKaydet(sonraki, olay = '', detay = '', listeler = null) {
-    // Önce kalıcı yazım yapılır; başarısızsa state ve Supabase güncellenmez,
-    // böylece "kayıt başarılı" mesajı gerçek bir kaydı temsil eder.
-    if (!yaz(STORAGE.videos, sonraki)) {
-      bildir(YAZIM_HATASI);
-      return false;
+    const yazımlar = [[STORAGE.videos, sonraki]];
+    if (listeler) yazımlar.push([STORAGE.oynatmaListeleri, listeler]);
+    const öncekiler = yazımlar.map(([anahtar]) => [anahtar, oku(anahtar, null)]);
+    const uygula = () => yazımlar.every(([anahtar, değer]) => yaz(anahtar, değer));
+    const geriAl = () => öncekiler.forEach(([anahtar, değer]) => {
+      if (değer === null) {
+        try { window.localStorage.removeItem(anahtar); } catch { /* depolama kapalı */ }
+      } else {
+        yazStore(anahtar, değer);
+      }
+    });
+    if (!uygula()) {
+      geriAl();
+      const hamGecmis = oku(STORAGE.degisiklikGecmisi, []);
+      const temizGecmis = gecmisTemizle(hamGecmis).slice(0, 3);
+      const kazanç = (Array.isArray(hamGecmis) ? hamGecmis.length : 0) - temizGecmis.length;
+      if (kazanç > 0 && yazStore(STORAGE.degisiklikGecmisi, temizGecmis)) {
+        setDegisiklikGecmisi(temizGecmis);
+      }
+      if (!uygula()) {
+        geriAl();
+        bildir(YAZIM_HATASI);
+        return false;
+      }
     }
     const kaldırılan = videolar
       .filter((kayıt) => !sonraki.some((video) => video.id === kayıt.id))
@@ -921,6 +981,7 @@ export default function SiteApp() {
         : []),
     ]);
     setVideolar(sonraki);
+    if (listeler) setYoutubeListeleri(listeler);
     if (olay) aktiviteKaydet(olay, detay);
     if (olay) supabeseYansit(sonraki, kaldırılan, listeler);
     return true;
@@ -1016,6 +1077,9 @@ export default function SiteApp() {
       const foto = değer && typeof değer === 'object' && !Array.isArray(değer) ? değer[eposta] : değer;
       gonderilecek = foto || null;
     }
+    // Sunucunun gövde sınırına (HTTP 413) takılmamak için çok büyük kişisel
+    // değerler buluta yansıtılmaz; yerel kayıt korunur ve işlem devam eder.
+    if (gecmisBoyut({ [alan]: gonderilecek }) > 300000) return;
     try {
       await supabaseApi('kisisel', { method: 'POST', body: { veri: { [alan]: gonderilecek } } });
       kisiselHataRef.current = '';
@@ -1326,18 +1390,13 @@ export default function SiteApp() {
       const eskiSeriler = new Map(yerel.map((video) => [video.id, video.seriesName]));
       const düzeltilen = güncelVideolar.filter((video) => eskiSeriler.has(video.id) && eskiSeriler.get(video.id) !== video.seriesName).length;
 
-      if (listeBaşarılı) {
-        if (!yaz(STORAGE.oynatmaListeleri, listeler)) {
-          bildir(YAZIM_HATASI);
-          return false;
-        }
-        setYoutubeListeleri(listeler);
-      }
+      // Videolar ve listeler birlikte yazılır: biri başarısız olursa ikisi de geri alınır,
+      // böylece "yalnızca listeler geldi, videolar gelmedi" durumu oluşmaz.
       if (!videolarıKaydet(
         güncelVideolar,
         mod === 'senkronize' ? 'YouTube senkronizasyonu' : 'YouTube kanalı çekildi',
         `${yeniler.length} yeni yayın, ${düzeltilen} seri düzeltmesi`,
-        listeler,
+        listeBaşarılı ? listeler : null,
       )) return false;
 
       // Düzenleme işaretleri korunur; çekim takibi de gerçek yayınlarla yenilenir.

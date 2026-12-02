@@ -1,5 +1,14 @@
 # PROJE-MANIFESTO.md
 
+## v0.8.3 — “YouTube Kanalını Çek” videoları ve canlı yayınları geri getiriyor
+
+- Kullanıcı, kanal çekiminde yalnızca oynatma listelerinin geldiğini; videoların, tamamlanmış canlı yayınların ve serilerin gelmediğini bildirdi.
+- Kök neden `gecmisKaydet()`: her çekimde videoların ve listelerin **tam kopyası** `hyo_degisiklik_gecmisi_v1` içine yazılıyordu. Birkaç çekimde bu anahtar **4,4 MB**'a, toplam depolama **14,21 MB**'a çıktı; `localStorage` kotası dolunca video yazımı başarısız oluyor, oynatma listeleri videolardan **önce** yazıldığı için geriye yalnızca listeler kalıyordu.
+- Düzeltmeler: (1) değişiklik geçmişi 60 KB'den büyük alanları anlık görüntüye almıyor, toplam **600 KB / 30 kayıt** ile sınırlı; eski şişmiş kayıtlar ilk açılışta otomatik temizleniyor. (2) `videolarıKaydet()` video + oynatma listelerini **tek adımda ve geri alınabilir** yazıyor; kota hatasında geçmiş temizlenip bir kez yeniden deniyor, yine olmazsa ikisi de eski hâline dönüyor. (3) `kanalÇek()` önce videoları yazıyor, listeleri sonra ekliyor. (4) Büyük kişisel değerler **HTTP 413** üretmesin diye buluta yansıtılmıyor.
+- Canlı doğrulama (`hayatimiz-oyun-five.vercel.app`, v0.8.3): temiz yerel depoda **📥 YouTube Kanalını Çek** → **1322** video / **241** liste / **1075** canlı yayın; arşiv **1322** `.videoCard h3` (sort **9**), `/seriler` **34** kart / **661** `.seasonRows .premiumLine` / **195** `.seasonTitle b` (form sort **7**, `sezon-siralama` **3**), `/koleksiyonlar` **241** `.playlistCard`; yönetim panelindeki aynı buton da başarılı oldu ve `/yonetim/duzenleme-takibi` sayfasına yönlendirdi.
+- Depolama **14,21 MB → 1,49 MB**; değişiklik geçmişi **0** dev kayıt; Supabase **1322** video / **34** seri / **241** liste / **1** kullanıcı / **10** rol; konsol hatası **0**.
+- Yedekler: kod öncesi `yedek/hayatimiz-oyun-yedek-2026-12-02-v0.8.2-1.zip` (**1.190.377 bayt / 203 giriş**), `yedek/supabase-veri-2026-12-02-v0.8.2-kanal-oncesi.json` (**1.184.581 bayt**). Vercel `hayatimiz-oyun-jxagnf5yn` **Ready**, canlı başlık `v0.8.3`.
+
 ## v0.8.2 — Yerel + Supabase içeriğini tamamen boşaltma
 
 - Kullanıcı “Tabloları Boşalt” sonrası sitenin hâlâ dolu görünmesini bildirdi; Supabase boşalsa da site `localStorage`’dan okuduğu için 1352 video kalıyordu.

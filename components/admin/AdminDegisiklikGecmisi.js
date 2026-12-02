@@ -44,7 +44,7 @@ export default function AdminDegisiklikGecmisi({ girdiler = [], onGeriAl, onBild
     <section className="panel degisiklikGecmisi">
       <SectionHead
         title="🕰️ Değişiklik Geçmişi"
-        text="Gerçek yazımlardan alınan son 30 anlık görüntü. Geri alma yalnızca açık onayla uygulanır; her adım yeniden kaydedilir."
+        text="Gerçek yazımlardan alınan son 30 anlık görüntü. Videolar ve oynatma listeleri gibi büyük koleksiyonlar yer kaplamaması için anlık görüntüye alınmaz; bu işlemler Aktivite Kaydı'nda görünür. Geri alma yalnızca açık onayla uygulanır; her adım yeniden kaydedilir."
       />
       <p className="dataHealthStatus">{kayıtlar.length} gerçek kayıt • geri alma iki adımlı onay ister</p>
       {!kayıtlar.length ? <p className="muted">Henüz gerçek değişiklik kaydı yok; örnek geçmiş üretilmez.</p> : null}

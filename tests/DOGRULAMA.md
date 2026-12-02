@@ -2,6 +2,14 @@
 
 ## Kontrol Edilenler
 
+### YouTube kanalı çekimi düzeltmesi — v0.8.3 (02.12.2026)
+
+- Sorun: **📥 YouTube Kanalını Çek** yalnızca oynatma listelerini getiriyor; videolar, tamamlanmış canlı yayınlar ve seriler gelmiyordu.
+- Kök neden: `gecmisKaydet()` her çekimde videoların/listelerin tam kopyasını `hyo_degisiklik_gecmisi_v1` içine yazıyordu. Birkaç çekimde anahtar **4,4 MB**, toplam depolama **14,21 MB** oldu; `localStorage` kotası dolunca `yaz(STORAGE.videos)` başarısız oldu. Listeler videolardan önce yazıldığı için geride yalnızca listeler kaldı.
+- Düzeltme: geçmiş 60 KB'den büyük alanları anlık görüntüye almıyor, 600 KB / 30 kayıtla sınırlı ve eski şişmiş kayıtlar ilk açılışta temizleniyor; `videolarıKaydet()` video + listeleri tek adımda geri alınabilir yazıyor, kota hatasında geçmişi temizleyip yeniden deniyor; `kanalÇek()` önce videoları yazıyor; büyük kişisel değerler **HTTP 413** üretmiyor.
+- Canlı sonuç: **1322** video / **241** liste / **1075** canlı yayın; arşiv **1322** kart (sort **9**), `/seriler` **34** kart / **661** sezon satırı / **195** başlık (form sort **7**, `sezon-siralama` **3**), `/koleksiyonlar` **241** liste; yönetim paneli butonu Düzenleme Takibi'ne yönlendirdi; depolama **1,49 MB**, Supabase **1322/34/241**, kullanıcı **1**, rol **10**, konsol hatası **0**.
+- Yedekler: `yedek/hayatimiz-oyun-yedek-2026-12-02-v0.8.2-1.zip` (**1.190.377 bayt / 203 giriş**), `yedek/supabase-veri-2026-12-02-v0.8.2-kanal-oncesi.json` (**1.184.581 bayt**). Vercel `hayatimiz-oyun-jxagnf5yn` **Ready**, canlı başlık `Hayatımız Oyun - v0.8.3`.
+
 ### Yerel + Supabase tam boşaltma — v0.8.2 (02.12.2026)
 
 - Sorun: “Tabloları Boşalt” Supabase’i sıfırlıyor, site `localStorage`’dan okuduğu için 1352 video göstermeye devam ediyordu.
