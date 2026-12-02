@@ -2,6 +2,16 @@
 
 ## Kontrol Edilenler
 
+### İçerikleri sıfırla ve yeniden getir — v0.8.1 (02.12.2026)
+
+- Yedekler doğrulandı: `yedek/hayatimiz-oyun-yedek-2026-12-02-v0.8.1.zip` (**1.184.627 bayt**, **203 giriş**, `0.8.1`), `.env.local` dahil, hariç giriş **0**, çekirdek dosyalar (yeni `app/api/supabase/yenile/route.js`, `lib/youtubeIceAktarma.js`, `AdminSupabaseManager.js`) ZIP içinde; `yedek/supabase-veri-2026-12-02-v0.8.1.json` (**2.511.744 bayt**).
+- `GET /api/supabase/yenile` (yönetim oturumu): **200**, `{ ok:true, kanalId:'UCkzOmlfOsJDvOjAStzjy1pg', kanalVideo:1352, mevcutVideo:1319, mevcutSeri:34, mevcutListe:240 }`.
+- `POST /api/supabase/yenile`: **200**, ~20 sn; **1319** video / **34** seri / **240** liste silindi, **1352** video / **34** seri / **240** liste yazıldı. Hiç video gelirse silme yapılmaz; yazma hatasında geri yükleme yolu mevcut.
+- Yeniden yazma sonrası `GET /api/supabase/veri`: **1352** video, **240** liste; yedek dökümüyle `youtube_id` bazında `seriesName` farkı **0**; Easter Egg kaydı `A Way Out` / `seriElle true` / `sezonNo 0`; `A Way Out` **11**, `It Takes Two` **9** video.
+- `/api/supabase/durum`: `roller 10`, `videolar 1352`, `seriler 34`, `oynatma_listeleri 240`, `kullanicilar 1`, `site_ayarlari 7`, diğerleri `0`.
+- Canlı site: arşivde **1352** `.videoCard h3` ve **1352** `.videoCard .metaLine span:last-child`, arşiv `select[name=sort]` **9**; `/seriler` **34** `.premiumSeriesCard`, **667** `.seasonRows .premiumLine`, **199** `.seasonTitle b`, form `select[name=sort]` **7**, `select[name=sezon-siralama]` **34×3**, `select[name=bolum-siralama]` **34**; `Videolar` / `Oynatma Listeleri` metinleri mevcut; buton `/yonetim/supabase` içinde görünür ve uyarı metni var; konsol hatası **0**.
+- Vercel production deploy `hayatimiz-oyun-5e090d3d6` **Ready**; canlı başlık `Hayatımız Oyun - v0.8.1`, `GET /api/supabase/yenile` önizlemesi `1352 / 1352 / 34 / 240`.
+
 ### YouTube otomatik içe aktarma — v0.8.0 (30.11.2026)
 
 - Yedek doğrulandı: `yedek/hayatimiz-oyun-yedek-2026-11-30-v0.7.9-1.zip` (**1.175.248 bayt**, **202 giriş**, `0.7.9`); `.env.local` dahil, hariç giriş **0**, çekirdek **5/5**.

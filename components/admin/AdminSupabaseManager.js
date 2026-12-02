@@ -154,12 +154,34 @@ export default function AdminSupabaseManager({ payload, onVeri, onBildir }) {
                 type="button"
                 disabled={Boolean(islem) || !hazir}
                 onClick={() => calistir(
+                  'Sıfırla ve Yeniden Getir',
+                  async () => {
+                    const önizleme = await supabaseApi('yenile');
+                    const onay = typeof window !== 'undefined' && window.confirm(
+                      `Tüm içerik silinip YouTube'dan yeniden getirilecek.\n\nKanalda ${önizleme.kanalVideo} video bulundu, arşivde ${önizleme.mevcutVideo} video var.\n\nElle düzenlenmiş seri/sezon kararları ve izlenme bilgileri korunur. Devam edilsin mi?`,
+                    );
+                    if (!onay) return { mesaj: 'İşlem iptal edildi; hiçbir kayıt silinmedi.' };
+                    const sonuç = await supabaseApi('yenile', { method: 'POST' });
+                    const veri = await supabaseApi('veri');
+                    if (onVeri(veri.veri) === false) {
+                      throw new Error('Yeniden getirildi ancak yerel depolamaya yazılamadı; sayfayı yenileyip Supabase\'den Çek deneyin.');
+                    }
+                    return { mesaj: sonuç.mesaj };
+                  },
+                )}
+              >🔄 İçerikleri Sıfırla ve Yeniden Getir</button>
+              <button
+                className="btn danger"
+                type="button"
+                disabled={Boolean(islem) || !hazir}
+                onClick={() => calistir(
                   'Boşaltma',
                   () => supabaseApi('temizle', { method: 'DELETE' }),
                   'Tüm Türkçe tablolar boşaltılacak. Bu işlem yerel veriyi etkilemez. Devam edilsin mi?',
                 )}
               >🧹 Tabloları Boşalt</button>
             </div>
+            <p className="muted">🔄 <b>Sıfırla ve Yeniden Getir:</b> Supabase'deki videolar, seriler ve oynatma listeleri boşaltılır; kanalın tüm YouTube videoları (tamamlanmış canlı yayınlar dahil) yeniden eklenir. İşlem öncesi kayıtlar bellekte yedeklenir, hata olursa geri yüklenir.</p>
           </section>
 
           <section className={mesajSinifi}>

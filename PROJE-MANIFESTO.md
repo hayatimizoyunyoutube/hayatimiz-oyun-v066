@@ -1,5 +1,14 @@
 # PROJE-MANIFESTO.md
 
+## v0.8.1 — İçerikleri sıfırla ve YouTube'dan yeniden getir
+
+- Yönetim ekranına (`/yonetim/supabase` → İşlemler) **“🔄 İçerikleri Sıfırla ve Yeniden Getir”** butonu eklendi. Buton önce `GET /api/supabase/yenile` ile kanal video sayısını gösterir ve onay ister; onaydan sonra `POST` aynı rotada tam sıfırlama yapar.
+- Rota sırası: kanalın **tüm** yüklemelerini çek (normal video + tamamlanmış canlı yayın) → hiç video yoksa hiçbir şey silme → mevcut satırları belleğe yedekle → videolar → seriler → oynatma listeleri sil → YouTube'dan gelen videoları, serileri ve listeleri yeniden yaz. Yazma hatasında eski satırlar geri yüklenir; oturum `x-hyo-oturum` ile doğrulanır, API anahtarı istemciye gitmez.
+- `youtube_id` bazında kullanıcı emeği korunur: `watched`, `releaseDate`, `status`, `genre`, `platforms`, `rawgId`/`rawgSlug`/`steamAppId`/`score`/`metaSource`/`story`/`characters`/`tags`, `canliYayin` ve `seriElle` + `seriesName`/`sezonAdı`/`sezonNo`. İsteğe bağlı `yedek` gövdesiyle JSON dökümündeki seri kararları `youtube_id` üzerinden taşınabilir.
+- Ortak YouTube mantığı `lib/youtubeIceAktarma.js` içine alındı (`kanalYüklemeleriniÇek`, `videoKaydıÜret`, `shortsMu`, `temizleMetin`); günlük `/api/youtube/otomatik` cron'u da bunu kullanır.
+- Canlı doğrulama: kanalda **1352** video; **1319** eski video / **34** seri / **240** liste silinip **1352** video / **34** seri / **240** liste yazıldı. Yedek dökümüyle `seriesName` farkı **0**, Easter Egg `A Way Out`; arşiv **1352** kart, `/seriler` **34** kart / **667** satır / **199** başlık, arşiv sıralaması **9**, seri formu **7**, `sezon-siralama` **3**, konsol hatası **0**.
+- Yedekler: `yedek/hayatimiz-oyun-yedek-2026-12-02-v0.8.1.zip` (**1.184.627 bayt / 203 giriş**, `.env.local` dahil, hariç giriş **0**) ve `yedek/supabase-veri-2026-12-02-v0.8.1.json` (**2.511.744 bayt**).
+
 ## v0.8.0 — YouTube otomatik içe aktarma
 
 - Yeni `/api/youtube/otomatik` rotası: kanalın son 50 yüklemesini okur, youtube_id bazında daha önce kayıtlı olmayan videoları `videolar` tablosuna yazar. Shorts atlanır; seri/sezon adı `seriTahmini` + `sezonAdıBul` ile türetilir; mevcut kayıtlara dokunulmaz, hiçbir video silinmez. `vercel.json` ile günlük cron (03:00 UTC) eklendi; `CRON_SECRET` tanımlıysa istek doğrulanır. Easter Egg “Odası” çapraz referans videoları artık ayrı bir sezon/oda oluşturmaz, ait olduğu oyunun (seriesName) sezonuna bağlanır (İt Takes Two'tan A Way Out Easter Egg Odası → A Way Out). Kod öncesi yedek `yedek/hayatimiz-oyun-yedek-2026-11-30-v0.7.9-1.zip` (**1.175.248 bayt / 202 giriş / 0.7.9**). `npm run test:surum` → `v0.8.0`, `npm run build` hatasız (**40** statik sayfa, **12** API rotası + `/api/youtube/otomatik`). Vercel production **Ready**, canlı başlık `Hayatımız Oyun - v0.8.0`, endpoint testi **50 kontrol / 0 yeni / 50 kayıtlı**, sayaçlar değişmedi, konsol hatası **0**.
