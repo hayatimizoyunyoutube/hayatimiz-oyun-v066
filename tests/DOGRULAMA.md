@@ -10,7 +10,7 @@
 - Yeniden yazma sonrası `GET /api/supabase/veri`: **1352** video, **240** liste; yedek dökümüyle `youtube_id` bazında `seriesName` farkı **0**; Easter Egg kaydı `A Way Out` / `seriElle true` / `sezonNo 0`; `A Way Out` **11**, `It Takes Two` **9** video.
 - `/api/supabase/durum`: `roller 10`, `videolar 1352`, `seriler 34`, `oynatma_listeleri 240`, `kullanicilar 1`, `site_ayarlari 7`, diğerleri `0`.
 - Canlı site: arşivde **1352** `.videoCard h3` ve **1352** `.videoCard .metaLine span:last-child`, arşiv `select[name=sort]` **9**; `/seriler` **34** `.premiumSeriesCard`, **667** `.seasonRows .premiumLine`, **199** `.seasonTitle b`, form `select[name=sort]` **7**, `select[name=sezon-siralama]` **34×3**, `select[name=bolum-siralama]` **34**; `Videolar` / `Oynatma Listeleri` metinleri mevcut; buton `/yonetim/supabase` içinde görünür ve uyarı metni var; konsol hatası **0**.
-- Vercel production deploy `hayatimiz-oyun-5e090d3d6` **Ready**; canlı başlık `Hayatımız Oyun - v0.8.1`, `GET /api/supabase/yenile` önizlemesi `1352 / 1352 / 34 / 240`.
+- Vercel production deploy `hayatimiz-oyun-5e090d3d6` **Ready**; canlı başlık `Hayatımız Oyun - v0.8.1`, `GET /api/supabase/yenile` önizlemesi `1352 / 1352 / 34 / 240`. GitHub `502d2df`, yerel ve `origin/main` SHA eşleşiyor.
 
 ### YouTube otomatik içe aktarma — v0.8.0 (30.11.2026)
 
