@@ -8,7 +8,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 
-import { kanalYüklemeleriniÇek, videoKaydıÜret } from '@/lib/youtubeIceAktarma';
+import { kanalListeleriniÇek, kanalYüklemeleriniÇek, videoKaydıÜret } from '@/lib/youtubeIceAktarma';
 import { ayarlarDurumu, supabaseOku, supabaseSil, supabaseYaz } from '@/lib/supabase/istemci';
 import { TABLO_ANAHTARLARI, yereldenTablolara } from '@/lib/supabase/donusum';
 import { yazmaYetkili } from '@/lib/supabase/yetki';
@@ -119,7 +119,7 @@ export async function POST(request) {
 
   try {
     // 1) Önce kanalın tamamı çekilir. Hiç video gelmezse silme yapılmaz.
-    const { kanalId, videolar } = await kanalÖnizlemesi(request);
+    const { anahtar, kanalId, videolar } = await kanalÖnizlemesi(request);
     if (videolar.length === 0) {
       return Response.json({ ok: false, mesaj: 'Kanalda video bulunamadı; hiçbir kayıt silinmedi.' }, { status: 502 });
     }
@@ -155,7 +155,13 @@ export async function POST(request) {
     });
     const tablolar = yereldenTablolara({ videolar: yeniYerel });
     // Gerçek YouTube oynatma listeleri video kimliklerinden bağımsızdır; varsa aynen geri yazılır.
-    const yeniListeler = eskiListeler.length ? eskiListeler : tablolar.oynatma_listeleri;
+    // Arşivde liste yoksa (ör. tam boşaltma sonrası) kanalın gerçek listeleri YouTube'dan çekilir.
+    let yeniListeler = eskiListeler;
+    if (!yeniListeler.length) {
+      const gerçekListeler = await kanalListeleriniÇek(anahtar, kanalId).catch(() => []);
+      const listeliTablolar = yereldenTablolara({ videolar: yeniYerel, oynatmaListeleri: gerçekListeler });
+      yeniListeler = listeliTablolar.oynatma_listeleri;
+    }
 
     // 4) Eski içerik silinir.
     silmeBaşladı = true;

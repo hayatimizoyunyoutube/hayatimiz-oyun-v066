@@ -27,7 +27,7 @@ function saat() {
   return new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 }
 
-export default function AdminSupabaseManager({ payload, onVeri, onBildir }) {
+export default function AdminSupabaseManager({ payload, onVeri, onBildir, onIcerikBosalt }) {
   const [durum, setDurum] = useState(null);
   const [mesaj, setMesaj] = useState('');
   const [hata, setHata] = useState('');
@@ -175,13 +175,23 @@ export default function AdminSupabaseManager({ payload, onVeri, onBildir }) {
                 type="button"
                 disabled={Boolean(islem) || !hazir}
                 onClick={() => calistir(
-                  'Boşaltma',
-                  () => supabaseApi('temizle', { method: 'DELETE' }),
-                  'Tüm Türkçe tablolar boşaltılacak. Bu işlem yerel veriyi etkilemez. Devam edilsin mi?',
+                  'Tüm içeriği boşalt',
+                  async () => {
+                    // Videolar ve listeler boş gönderilir: Supabase'deki içerik silinir,
+                    // kullanıcılar ve site ayarları yerel kayıttan geri yazılır.
+                    const bosPayload = { ...payload, videolar: [], oynatmaListeleri: [] };
+                    await supabaseApi('veri', { method: 'POST', body: bosPayload });
+                    if (typeof onIcerikBosalt === 'function' && onIcerikBosalt() === false) {
+                      throw new Error('Supabase boşaltıldı ancak bu tarayıcıdaki içerik silinemedi; sayfayı yenileyip tekrar deneyin.');
+                    }
+                    return { mesaj: 'Supabase ve bu tarayıcıdaki tüm videolar, oynatma listeleri ve seriler silindi. Kullanıcılar ve site ayarları korundu.' };
+                  },
+                  'Supabase’deki ve bu tarayıcıdaki TÜM videolar, oynatma listeleri ve seriler silinecek.\n\nKullanıcı hesapları ve site ayarları korunur. Bu işlem geri alınamaz; içerik ancak “Sıfırla ve Yeniden Getir” ile geri gelir.\n\nDevam edilsin mi?',
                 )}
-              >🧹 Tabloları Boşalt</button>
+              >🧨 İçerikleri Tamamen Boşalt (Yerel + Supabase)</button>
             </div>
             <p className="muted">🔄 <b>Sıfırla ve Yeniden Getir:</b> Supabase'deki videolar, seriler ve oynatma listeleri boşaltılır; kanalın tüm YouTube videoları (tamamlanmış canlı yayınlar dahil) yeniden eklenir. İşlem öncesi kayıtlar bellekte yedeklenir, hata olursa geri yüklenir.</p>
+            <p className="muted">🧨 <b>İçerikleri Tamamen Boşalt:</b> Videolar, oynatma listeleri ve seriler hem Supabase'den hem de bu tarayıcının yerel depolamasından silinir; site boş kalır. Kullanıcı hesapları ve site ayarları silinmez. İçeriği geri getirmek için “Sıfırla ve Yeniden Getir” kullanılır.</p>
           </section>
 
           <section className={mesajSinifi}>

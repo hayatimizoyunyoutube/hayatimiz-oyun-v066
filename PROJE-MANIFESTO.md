@@ -1,5 +1,13 @@
 # PROJE-MANIFESTO.md
 
+## v0.8.2 — Yerel + Supabase içeriğini tamamen boşaltma
+
+- Kullanıcı “Tabloları Boşalt” sonrası sitenin hâlâ dolu görünmesini bildirdi; Supabase boşalsa da site `localStorage`’dan okuduğu için 1352 video kalıyordu.
+- Eski “🧹 Tabloları Boşalt” kaldırıldı; yerine `/yonetim/supabase` → İşlemler içinde **“🧨 İçerikleri Tamamen Boşalt (Yerel + Supabase)”** eklendi. Videolar, oynatma listeleri ve seriler hem Supabase’den hem bu tarayıcıdan silinir; kullanıcı hesapları ve site ayarları korunur, site anında boşalır.
+- “🔄 Sıfırla ve Yeniden Getir” artık arşivde oynatma listesi yoksa kanalın **gerçek** YouTube listelerini `lib/youtubeIceAktarma.js` → `kanalListeleriniÇek()` ile çeker; tam boşaltma sonrasında listeler videolardan türetilmez.
+- Canlı doğrulama: boşaltma sonrası `videolar 0`, `seriler 0`, `oynatma_listeleri 0`, `kullanicilar 1`, `roller 10`, `site_ayarlari 3`; arşiv **0** kart, `/seriler` **0** kart, `/koleksiyonlar` **0**, konsol hatası **0**. Yeniden getirme testi: **1352** video / **26** seri / **241** gerçek liste.
+- Yedekler: `yedek/hayatimiz-oyun-yedek-2026-12-02-v0.8.1-1.zip` (**1.187.431 bayt / 203 giriş**), `yedek/hayatimiz-oyun-yedek-2026-12-02-v0.8.2.zip` (**1.188.584 bayt / 203 giriş**), `yedek/supabase-veri-2026-12-02-v0.8.2.json` (**551 bayt**). Vercel `hayatimiz-oyun-8e9smoc4c` **Ready**, canlı başlık `v0.8.2`.
+
 ## v0.8.1 — İçerikleri sıfırla ve YouTube'dan yeniden getir
 
 - Yönetim ekranına (`/yonetim/supabase` → İşlemler) **“🔄 İçerikleri Sıfırla ve Yeniden Getir”** butonu eklendi. Buton önce `GET /api/supabase/yenile` ile kanal video sayısını gösterir ve onay ister; onaydan sonra `POST` aynı rotada tam sıfırlama yapar.

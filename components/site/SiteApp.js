@@ -3583,9 +3583,26 @@ export default function SiteApp() {
         aktiviteKaydet('Supabase verisi çekildi', `${gelenVideolar.length} oyun • ${gelenKullanicilar.length} kullanıcı`);
         return true;
       }
+      // Videolar, listeler ve seriler yalnızca bu tarayıcıdan silinir; kullanıcılar,
+      // oturum ve site ayarları korunur. Supabase tarafı aynı işlemde boşaltılır.
+      function supabaseIcerikBosalt() {
+        const takip = oku(STORAGE.duzenlemeTakibi, { kanal: null, videolar: [], sonCekim: '' });
+        const sonrakiTakip = { ...takip, videolar: [] };
+        const yazimlar = [
+          [STORAGE.videos, []],
+          [STORAGE.oynatmaListeleri, []],
+          [STORAGE.duzenlemeTakibi, sonrakiTakip],
+        ];
+        if (!cokluKaydet(yazimlar)) return false;
+        setVideolar([]);
+        setYoutubeListeleri([]);
+        setDüzenleme(sonrakiTakip);
+        aktiviteKaydet('İçerik boşaltıldı', 'Videolar, oynatma listeleri ve seriler bu tarayıcıdan silindi');
+        return true;
+      }
       return (
         <AdminShell title="🗄️ Supabase" pathname={pathname} admin={admin} oturum={oturum} maintenance={bakim}>
-          <AdminSupabaseManager payload={supabasePayload} onVeri={supabaseVeriUygula} onBildir={bildir} />
+          <AdminSupabaseManager payload={supabasePayload} onVeri={supabaseVeriUygula} onBildir={bildir} onIcerikBosalt={supabaseIcerikBosalt} />
         </AdminShell>
       );
     }

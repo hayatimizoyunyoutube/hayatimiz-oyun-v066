@@ -2,6 +2,14 @@
 
 ## Kontrol Edilenler
 
+### Yerel + Supabase tam boşaltma — v0.8.2 (02.12.2026)
+
+- Sorun: “Tabloları Boşalt” Supabase’i sıfırlıyor, site `localStorage`’dan okuduğu için 1352 video göstermeye devam ediyordu.
+- Yeni buton: **“🧨 İçerikleri Tamamen Boşalt (Yerel + Supabase)”**. `POST /api/supabase/veri` ile videolar/listeler boş gönderilir (Supabase içeriği silinir, kullanıcılar ve ayarlar yerelden geri yazılır), ardından `hyo_videos_v1`, `hyo_oynatma_listeleri_v1` ve `hyo_duzenleme_takibi_v1` temizlenip React state’i sıfırlanır.
+- “🔄 Sıfırla ve Yeniden Getir” için `kanalListeleriniÇek()` eklendi: arşivde liste yoksa kanalın gerçek YouTube listeleri sayfalanarak çekilir; testte **241** liste döndü, videoların seri türetimi **26** seri üretti.
+- Canlı sonuç (boşaltma): `videolar 0`, `seriler 0`, `oynatma_listeleri 0`, `kullanicilar 1`, `roller 10`, `site_ayarlari 3`, `bakim_ayarlari 1`; arşiv **0** `.videoCard h3`, `/seriler` **0** kart, `/koleksiyonlar` **0**, arşiv sort **9**, seri formu sort **7**, konsol hatası **0**.
+- Vercel `hayatimiz-oyun-8e9smoc4c` **Ready**, canlı başlık `Hayatımız Oyun - v0.8.2`. Yedekler: `yedek/hayatimiz-oyun-yedek-2026-12-02-v0.8.1-1.zip` (**1.187.431 bayt / 203 giriş**), `yedek/hayatimiz-oyun-yedek-2026-12-02-v0.8.2.zip` (**1.188.584 bayt / 203 giriş**), `yedek/supabase-veri-2026-12-02-v0.8.2.json` (**551 bayt**).
+
 ### İçerikleri sıfırla ve yeniden getir — v0.8.1 (02.12.2026)
 
 - Yedekler doğrulandı: `yedek/hayatimiz-oyun-yedek-2026-12-02-v0.8.1.zip` (**1.184.627 bayt**, **203 giriş**, `0.8.1`), `.env.local` dahil, hariç giriş **0**, çekirdek dosyalar (yeni `app/api/supabase/yenile/route.js`, `lib/youtubeIceAktarma.js`, `AdminSupabaseManager.js`) ZIP içinde; `yedek/supabase-veri-2026-12-02-v0.8.1.json` (**2.511.744 bayt**).
